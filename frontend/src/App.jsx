@@ -3,7 +3,7 @@ import useSession from './hooks/authentication/useSession';
 import RouteContent from './components/app-core/RouteContent';
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import appTheme from './theme';
-import { lazy, use, useCallback, useRef, useState } from 'react';
+import { lazy, useCallback, useRef, useState } from 'react';
 import {
   BrowserRouter as Router,
   Navigate,
@@ -18,10 +18,7 @@ import SettingsDialog from './components/app-core/SettingsDialog';
 import AppSettings from './components/app/AppSettings';
 import AppSnackbar from './components/app-core/AppSnackbar';
 import AuthenticatedRoute from './components/app-core/AuthenticatedRoute';
-import McpRouteGuard, {
-  McpAvailabilityContext,
-  McpAvailabilityProvider,
-} from './components/app-core/McpAvailability';
+import McpRouteGuard, { McpAvailabilityProvider } from './components/app-core/McpAvailability';
 import NavigationBridge from './components/app-core/NavigationBridge';
 import { usePageGestures } from './hooks/gestures/usePageGestures';
 
@@ -44,11 +41,10 @@ function ApplicationSession({ showSnackbar }) {
   const { accessToken } = useSession();
   const connectionsRoute = useMatch('/connections');
   const approvalRoute = useMatch('/connections/authorize');
-  const connectionsEnabled = use(McpAvailabilityContext) === 'enabled';
   const gesturesEnabled = Boolean(accessToken) && !drawerOpen && !settingsOpen;
   const openDrawer = () => setDrawerOpen(true);
   const { gestureRef } = usePageGestures({
-    active: !approvalRoute && !(connectionsRoute && connectionsEnabled),
+    active: !approvalRoute && !connectionsRoute,
     enabled: gesturesEnabled,
     onOpenDrawer: openDrawer,
     drawerGestureRef,
@@ -91,7 +87,7 @@ function ApplicationSession({ showSnackbar }) {
           <Route
             path="/connections"
             element={
-              <McpRouteGuard allowPreview>
+              <McpRouteGuard>
                 <AuthenticatedRoute>
                   <ConnectedApps
                     gesturesEnabled={gesturesEnabled}

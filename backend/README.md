@@ -1,12 +1,12 @@
 # 🐍 Mera Mera no Mi Chest backend
 
-The Django backend provides the shared account, password recovery and notification APIs used by the template’s applications.
+Django manages Sabo’s feeders, snack history, accounts, notifications and feedback.
 
 ## 🧭 Structure
 
 Start at the project URL configuration to trace a request to its Django app. The architecture guide lists folder owners and test locations. [Root routes](config/urls.py) · [Backend layout](../docs/ARCHITECTURE.md#backend)
 
-Signed-in users manage their own feeders at `/api/feeders/`. Creating a feeder requires a name and an HTTP or HTTPS `connection_url`, such as `http://kitchen-feeder.local`. Existing feeders keep their names and snack history and can be assigned a URL through Edit feeder. The snack action currently records a timestamp locally. Saving the URL does not contact the device.
+Signed-in users manage their own feeders at `/api/feeders/`. Creating a feeder requires a name and an HTTP or HTTPS `connection_url`, such as `http://kitchen-feeder.local`. Existing feeders keep their names and snack history and can be assigned a URL through Edit feeder. POST to `/api/feeders/{id}/dispense/` to record the server time in `last_snack_at`. Migration 0003 preserves existing timestamps. Saving the URL does not contact the device.
 
 | To change | Start here |
 | --- | --- |
@@ -55,7 +55,7 @@ Local runs load `backend/.env` and use `backend/db.sqlite3` unless `DJANGO_SQLIT
 | `/auth/forgot-password/` | `email` | The same confirmation for known and unknown accounts. |
 | `/auth/reset-password/` | `uid`, `token`, `password` | Sets the new password for a valid link. |
 
-Account requests normalize email and preserve password whitespace. Invalid credential or reset-link types return HTTP 400. Registration validates the password against the prospective user and rejects duplicate identities. Account creation, required onboarding and session issuance commit together. Reset validates the new password against the existing user. [Routes](apps/authentication/urls.py) · [Serializers](apps/authentication/serializers.py) · [Views](apps/authentication/views.py) · [Account tests](apps/authentication/tests/)
+Account requests normalize email and preserve password whitespace. Invalid credential or reset-link types return HTTP 400. Registration validates the password against the prospective user and rejects duplicate identities. Account creation and session issuance commit together. Reset validates the new password against the existing user. [Routes](apps/authentication/urls.py) · [Serializers](apps/authentication/serializers.py) · [Views](apps/authentication/views.py) · [Account tests](apps/authentication/tests/)
 
 <a id="-notification-api"></a>
 
@@ -75,17 +75,16 @@ Bulk mark-read and clear operations run in atomic transactions and accept empty
 recipient lists. Authentication and recipient scoping apply to both actions.
 
 Notifications retain a generic event type, title, message, optional actor, and
-optional frontend `target_path`. Future application apps can create them
-without depending on a template-owned domain model.
+optional frontend `target_path`. Use a relative path to a page in this app.
 
 ### Account settings API
 
-Opening Settings reads `GET /api/settings/` with the signed-in user's JWT. The template has no product preferences, so the response is `{}`. Reading defaults leaves the database untouched. An explicit `PATCH /api/settings/` with `{}` creates or reuses that account's settings record. Unsupported fields and non-object payloads return HTTP 400.
+Opening Settings reads `GET /api/settings/` with the signed-in user's JWT. Mera has no account preferences yet, so the response is `{}`. Reading defaults leaves the database untouched. An explicit `PATCH /api/settings/` with `{}` creates or reuses that account's settings record. Unsupported fields and non-object payloads return HTTP 400.
 
 ## ✉️ Email
 
 Local development keeps Django's console backend. Resend API delivery uses the
-maintained `django-anymail==15.2` backend:
+maintained `django-anymail` backend pinned in [pyproject.toml](pyproject.toml).
 
 ```env
 DJANGO_EMAIL_BACKEND=anymail.backends.resend.EmailBackend
@@ -150,4 +149,4 @@ See [Docker dependency maintenance](../deploy/README.md#development-dependency-r
 
 ## 🚀 Production
 
-The template provides an example release configuration for adopting apps. The deployment guide owns host settings, proxy trust and release acceptance. [Production releases](../deploy/README.md#-production-releases) · [Release checks](../deploy/README.md#release-checks)
+Mera has no production host yet. The deployment guide owns host settings, proxy trust and release acceptance. [Production releases](../deploy/README.md#-production-releases) · [Release checks](../deploy/README.md#release-checks)

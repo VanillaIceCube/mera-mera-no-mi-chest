@@ -28,8 +28,8 @@ export async function deleteFeeder(id) {
   if (!response.ok) throw new Error('Could not delete the feeder. Try again.');
 }
 
-export async function dispenseDemoSnack(id) {
-  const response = await apiFetch(`/api/feeders/${id}/demo-snack/`, { method: 'POST' });
+export async function dispenseSnack(id) {
+  const response = await apiFetch(`/api/feeders/${id}/dispense/`, { method: 'POST' });
   if (!response.ok) throw new Error('Could not record the snack.');
   return response.json();
 }

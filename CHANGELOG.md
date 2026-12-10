@@ -14,6 +14,10 @@
 
 ### Changed
 
+- `DJANGO_FEEDBACK_PUBLIC_ENABLED` now controls public feedback on its own. Background triage remains independent.
+- MCP action reviews use general warnings for paid actions and display the current records without meal-specific wording.
+- When MCP is off, connection links return to Sabo’s Galley. The installed app uses the Galley name and colors.
+- The feeder endpoint is now `POST /api/feeders/{id}/dispense/`. It records `last_snack_at` without contacting hardware. Migration 0003 keeps existing snack times.
 - Sign-in, registration, password recovery, navigation, and dialogs now use the Galley’s cream paper, navy borders, and warm red accents.
 - The frontend guide now points to the feeder dashboard, drawer controls, and shared loading logic.
 - The feedback form and MCP tool open the shared Feedback Board for issues labeled `user-feedback`.

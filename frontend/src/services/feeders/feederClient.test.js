@@ -1,5 +1,5 @@
 import { apiFetch } from '../http/requestClient';
-import { deleteFeeder, dispenseDemoSnack, listFeeders, saveFeeder } from './feederClient';
+import { deleteFeeder, dispenseSnack, listFeeders, saveFeeder } from './feederClient';
 
 vi.mock('../http/requestClient', () => ({ apiFetch: vi.fn() }));
 
@@ -9,7 +9,7 @@ const porch = { name: 'Porch', connectionUrl: 'http://porch.local' };
 
 test('lists feeders and forwards the caller’s abort signal', async () => {
   const { signal } = new AbortController();
-  const feeders = [{ id: 2, name: 'Porch', last_demo_snack: null }];
+  const feeders = [{ id: 2, name: 'Porch', last_snack_at: null }];
   apiFetch.mockResolvedValueOnce(Response.json(feeders));
   await expect(listFeeders(signal)).resolves.toEqual(feeders);
   expect(apiFetch).toHaveBeenCalledExactlyOnceWith('/api/feeders/', { signal });
@@ -68,15 +68,15 @@ test.each(['{}', 'Service unavailable'])(
 );
 
 test('posts the snack request to the selected feeder and returns its updated record', async () => {
-  const updated = { id: 7, name: 'Kitchen', last_demo_snack: '2026-12-09T18:00:00Z' };
+  const updated = { id: 7, name: 'Kitchen', last_snack_at: '2026-12-09T18:00:00Z' };
   apiFetch.mockResolvedValueOnce(Response.json(updated));
-  await expect(dispenseDemoSnack(7)).resolves.toEqual(updated);
-  expect(apiFetch).toHaveBeenCalledExactlyOnceWith('/api/feeders/7/demo-snack/', {
+  await expect(dispenseSnack(7)).resolves.toEqual(updated);
+  expect(apiFetch).toHaveBeenCalledExactlyOnceWith('/api/feeders/7/dispense/', {
     method: 'POST',
   });
 });
 
 test('rejects a failed dispense request', async () => {
   apiFetch.mockResolvedValueOnce(new Response(null, { status: 404 }));
-  await expect(dispenseDemoSnack(7)).rejects.toThrow('Could not record the snack.');
+  await expect(dispenseSnack(7)).rejects.toThrow('Could not record the snack.');
 });

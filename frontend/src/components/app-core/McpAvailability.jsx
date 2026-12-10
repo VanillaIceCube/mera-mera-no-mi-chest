@@ -25,10 +25,10 @@ export function McpAvailabilityProvider({ signedIn, children }) {
   return <McpAvailabilityContext value={availability}>{children}</McpAvailabilityContext>;
 }
 
-export default function McpRouteGuard({ children, allowPreview = false }) {
+export default function McpRouteGuard({ children }) {
   const availability = use(McpAvailabilityContext);
   if (availability === 'loading') return <p role="status">Loading connections…</p>;
   if (availability === 'error') throw new Error('Could not check MCP availability.');
-  if (availability === 'disabled' && !allowPreview) return <Navigate to="/" replace />;
+  if (availability === 'disabled') return <Navigate to="/" replace />;
   return children;
 }

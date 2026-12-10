@@ -43,9 +43,9 @@ class FeederViewSet(
                 {"name": ["You already have a feeder with this name."]}
             ) from None
 
-    @action(detail=True, methods=["post"], url_path="demo-snack")
-    def demo_snack(self, request, pk=None):
+    @action(detail=True, methods=["post"])
+    def dispense(self, request, pk=None):
         feeder = self.get_object()
-        feeder.last_demo_snack = timezone.now()
-        feeder.save(update_fields=["last_demo_snack"])
+        feeder.last_snack_at = timezone.now()
+        feeder.save(update_fields=["last_snack_at"])
         return Response(self.get_serializer(feeder).data)

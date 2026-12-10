@@ -24,7 +24,7 @@ class FeederTests(APITestCase):
         )
         self.client.force_authenticate(other)
         self.assertEqual(self.client.get("/api/feeders/").data, [])
-        self.assertEqual(self.client.post(f"{self.detail}demo-snack/").status_code, 404)
+        self.assertEqual(self.client.post(f"{self.detail}dispense/").status_code, 404)
         self.assertEqual(
             self.client.patch(self.detail, {"name": "Mine"}).status_code, 404
         )
@@ -34,7 +34,7 @@ class FeederTests(APITestCase):
         created = self.client.post("/api/feeders/", payload)
         self.assertEqual(created.status_code, 201)
         self.assertEqual(created.data["name"], "Kitchen")
-        self.assertIsNone(created.data["last_demo_snack"])
+        self.assertIsNone(created.data["last_snack_at"])
         self.assertEqual(Feeder.objects.get(owner=other).pk, created.data["id"])
 
     def test_duplicate_names_ignore_case_on_create_and_edit(self):
@@ -63,14 +63,24 @@ class FeederTests(APITestCase):
                 self.assertEqual(response.status_code, 400)
                 self.assertIn("connection_url", response.data)
 
+    def test_dispense_records_a_server_timestamp_for_only_the_selected_feeder(self):
+        porch = Feeder.objects.create(owner=self.owner, name="Porch")
+        response = self.client.post(f"{self.detail}dispense/")
+        self.assertEqual(response.status_code, 200)
+        self.kitchen.refresh_from_db()
+        porch.refresh_from_db()
+        self.assertIsNotNone(self.kitchen.last_snack_at)
+        self.assertIsNone(porch.last_snack_at)
+        self.assertEqual(response.data, FeederSerializer(self.kitchen).data)
+
     def test_existing_feeder_can_get_an_address_without_losing_snack_history(self):
         self.assertEqual(self.client.get("/api/feeders/").data[0]["connection_url"], "")
-        snack = self.client.post(f"{self.detail}demo-snack/")
-        self.assertIsNotNone(snack.data["last_demo_snack"])
+        snack = self.client.post(f"{self.detail}dispense/")
+        self.assertIsNotNone(snack.data["last_snack_at"])
         payload = {"name": "Galley", "connection_url": "http://192.168.1.42:8080"}
         updated = self.client.patch(self.detail, payload)
         self.assertEqual(updated.status_code, 200)
-        self.assertEqual(updated.data["last_demo_snack"], snack.data["last_demo_snack"])
+        self.assertEqual(updated.data["last_snack_at"], snack.data["last_snack_at"])
         self.kitchen.refresh_from_db()
         self.assertEqual(self.kitchen.name, payload["name"])
         self.assertEqual(self.kitchen.connection_url, payload["connection_url"])
@@ -78,10 +88,10 @@ class FeederTests(APITestCase):
     def test_edit_started_before_a_snack_preserves_the_new_timestamp(self):
         edit = FeederSerializer(self.kitchen, data={"name": "Galley"}, partial=True)
         edit.is_valid(raise_exception=True)
-        snack = self.client.post(f"{self.detail}demo-snack/")
+        snack = self.client.post(f"{self.detail}dispense/")
         edit.save()
         saved = self.client.get("/api/feeders/").data[0]
-        self.assertEqual(saved["last_demo_snack"], snack.data["last_demo_snack"])
+        self.assertEqual(saved["last_snack_at"], snack.data["last_snack_at"])
 
     def test_delete_only_removes_the_selected_feeder(self):
         porch = Feeder.objects.create(owner=self.owner, name="Porch")

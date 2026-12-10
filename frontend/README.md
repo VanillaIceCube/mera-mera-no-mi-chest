@@ -9,7 +9,7 @@ Start with the entry points below. The architecture guide covers folder ownershi
 | To change | Start here |
 | --- | --- |
 | Routes and layout | [App](src/App.jsx) |
-| Account settings | [Shared dialog](src/components/app-core/SettingsDialog.jsx), [template preferences](src/components/app/AppSettings.jsx) |
+| Account settings | [Shared dialog](src/components/app-core/SettingsDialog.jsx), [account preferences](src/components/app/AppSettings.jsx) |
 | Header and notifications | [AppHeader](src/components/app-core/AppHeader.jsx), [NotificationsMenu](src/components/app-core/NotificationsMenu.jsx) |
 | Sign-in, registration, and password reset | [AuthForm](src/components/app-core/AuthForm.jsx) and [route pages](src/pages/authentication/) |
 | Shared colors, typography, and component styles | [Theme](src/theme.js) |
@@ -67,7 +67,7 @@ Protected requests add the stored JWT when the caller omits authorization. Publi
 
 `useNotifications` owns unread state, retries and item or bulk action locks. Ignore stale responses after unmount, an account switch or a newer mutation. Token rotation preserves pending work. Keep failed actions retryable and navigate only after a valid mark-read response. [Notification hook](src/hooks/notifications/useNotifications.js)
 
-At `/connections/authorize?approval_id=<opaque UUID>`, load the preview with the app JWT, render untrusted content as text and submit the signed ticket only after an explicit decision. A stale ticket requires a fresh preview. Serve this page in a top-level window with `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `no-store` and `no-referrer`. Derived apps supply their own approval handler. [MCP consent and approval](../backend/apps/mcp/README.md#browser-consent-and-credentials)
+At `/connections/authorize?approval_id=<opaque UUID>`, load the preview with the app JWT, render untrusted content as text and submit the signed ticket only after an explicit decision. A stale ticket requires a fresh preview. Serve this page in a top-level window with `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `no-store` and `no-referrer`. Mera has no action approval handler yet. With MCP disabled, connection links return to the dashboard. [MCP consent and approval](../backend/apps/mcp/README.md#browser-consent-and-credentials)
 
 ### Connections response contract
 
@@ -83,7 +83,7 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 - Set the cream surfaces, navy text, red actions and focus styles in `src/theme.js`. Component styles use the theme’s CSS variables.
 - Replace `public/mera-mera-no-mi-chest-mark.svg` for the wordmark icon and browser install surfaces. Update the connector copy in `backend/apps/mcp/chatgpt/assets/logo.svg`, the browser title and theme color in `index.html`, and install metadata in `public/manifest.json`.
-- The dashboard and sign-in forms use a single column capped at 400 px. The dashboard uses the app name as its main heading. Authentication pages use the form title. The `.galley-brand` styles in `src/theme.js` keep the wordmark consistent.
+- The dashboard and sign-in forms use a single column capped at 400 px. The dashboard heading is **Sabo’s Galley**. Authentication pages use the form title. The `.galley-brand` styles in `src/theme.js` keep the wordmark consistent.
 
 ### Authentication
 
@@ -96,7 +96,7 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 ### Application shell
 
-- Home lets the signed-in user choose a feeder and dispense a snack. The drawer provides feeder management, a Home link, Settings and Send feedback when feedback is enabled.
+- Home lets the signed-in user choose a feeder and record a snack time. Hardware control is still in development. The drawer provides feeder management, a Home link, Settings and Send feedback when feedback is enabled.
 - The header contains notifications and the profile menu. The profile menu includes Logout and, when MCP is enabled, Connected Apps.
 - Add future product routes behind `AuthenticatedRoute` unless they are
   intentionally public.

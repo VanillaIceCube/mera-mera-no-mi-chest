@@ -1,12 +1,14 @@
 # Mera Mera no Mi Chest
 
-Mera Mera no Mi Chest is a JudeVerse app in development for Richard's dog, Sabo. Its purpose is to control Sabo's custom dog feeder.
+Mera Mera no Mi Chest is a JudeVerse app for Richard’s dog, Sabo. In **Sabo’s Galley**, choose a feeder and tap **Dispense snack** to record its last snack time. Add, edit or remove feeders in the drawer.
+
+The app stores each feeder’s address. Hardware control is still in development, so tapping the button does not send a signal to a feeder.
 
 The app is built from [FullStackTemplate](https://github.com/VanillaIceCube/fullstack-template/tree/18fb91c5950e51658261feb34248592f810e7fe9), alongside [Notoli](https://github.com/VanillaIceCube/notoli) and [MacroMapper](https://github.com/VanillaIceCube/macromapper).
 
 ## Local development
 
-Follow the [Docker setup](deploy/README.md#-local-development) to start React and Django at `http://mera-mera-no-mi-chest.localhost:3000`. The starter includes accounts, notifications, account settings and an optional MCP connector.
+Follow the [Docker setup](deploy/README.md#-local-development) to start React and Django at `http://mera-mera-no-mi-chest.localhost:3000`. Sign in and open the drawer to add your first feeder. Give it a name and an HTTP or HTTPS address, such as `http://kitchen-feeder.local`.
 
 ## Development and review
 

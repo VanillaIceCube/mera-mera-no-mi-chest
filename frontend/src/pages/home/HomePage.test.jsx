@@ -2,28 +2,28 @@ import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HomePage from './HomePage';
 import { renderWithProviders } from '../../test-helpers/utils';
-import { listFeeders, dispenseDemoSnack } from '../../services/feeders/feederClient';
+import { listFeeders, dispenseSnack } from '../../services/feeders/feederClient';
 
 vi.mock('../../services/feeders/feederClient', () => ({
   listFeeders: vi.fn(),
-  dispenseDemoSnack: vi.fn(),
+  dispenseSnack: vi.fn(),
 }));
 
 test('dispenses one snack to the selected feeder and keeps the other unit independent', async () => {
   const user = userEvent.setup();
-  const kitchen = { id: 1, name: 'Kitchen', last_demo_snack: null };
-  const porch = { id: 2, name: 'Porch', last_demo_snack: null };
+  const kitchen = { id: 1, name: 'Kitchen', last_snack_at: null };
+  const porch = { id: 2, name: 'Porch', last_snack_at: null };
   listFeeders.mockResolvedValue([kitchen, porch]);
   const snack = Promise.withResolvers();
-  dispenseDemoSnack.mockReturnValueOnce(snack.promise);
+  dispenseSnack.mockReturnValueOnce(snack.promise);
   renderWithProviders(<HomePage />);
   await user.click(await screen.findByRole('radio', { name: 'Porch' }));
   await user.dblClick(screen.getByRole('button', { name: 'Dispense snack' }));
-  expect(dispenseDemoSnack).toHaveBeenCalledExactlyOnceWith(2);
+  expect(dispenseSnack).toHaveBeenCalledExactlyOnceWith(2);
   expect(screen.getByRole('radio', { name: 'Kitchen' })).toBeDisabled();
   expect(screen.getByRole('status')).toHaveTextContent('Snack in progress…');
   expect(screen.getByRole('status')).not.toHaveTextContent(/demo/i);
-  await act(async () => snack.resolve({ ...porch, last_demo_snack: new Date().toISOString() }));
+  await act(async () => snack.resolve({ ...porch, last_snack_at: new Date().toISOString() }));
   expect(await screen.findByText(/Last snack/)).toBeVisible();
   await user.click(screen.getByRole('radio', { name: 'Kitchen' }));
   expect(screen.getByRole('status')).toHaveTextContent('No snacks yet');

@@ -6,7 +6,7 @@ import RouteContent from './RouteContent';
 
 vi.mock('../../services/connections/connectionsClient', () => ({ discoverMcp: vi.fn() }));
 
-function openRoute(path = '/connections', allowPreview = false) {
+function openRoute(path = '/connections') {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <McpAvailabilityProvider signedIn={false}>
@@ -16,7 +16,7 @@ function openRoute(path = '/connections', allowPreview = false) {
             <Route
               path="/connections"
               element={
-                <McpRouteGuard allowPreview={allowPreview}>
+                <McpRouteGuard>
                   <p>Connection page</p>
                 </McpRouteGuard>
               }
@@ -58,10 +58,4 @@ test('offers recovery when discovery fails', async () => {
   discoverMcp.mockRejectedValue(new TypeError('offline'));
   openRoute();
   expect(await screen.findByRole('button', { name: 'Reload page' })).toBeVisible();
-});
-
-test('allows the template preview with MCP disabled', async () => {
-  discoverMcp.mockResolvedValue('disabled');
-  openRoute('/connections', true);
-  expect(await screen.findByText('Connection page')).toBeVisible();
 });

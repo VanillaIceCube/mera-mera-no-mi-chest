@@ -16,7 +16,7 @@ For a local Django preview, set `DJANGO_FEEDBACK_PUBLIC_ENABLED=1`, `DJANGO_FEED
 
 Run the feedback migrations, create the `user-feedback` label and install Clerk Kent with Issues write access on the public destination. The production manifest sets `DJANGO_FEEDBACK_REPOSITORY`. The release uses the source commit as the version unless `DJANGO_FEEDBACK_APP_VERSION` supplies a public release name.
 
-Both switches default to off. Configure them separately in the repository’s Actions settings.
+Public posting and background triage both default to off. Set them independently in the repository’s Actions settings. For local environments that used `DJANGO_FEEDBACK_ENABLED=0` to block submissions, set `DJANGO_FEEDBACK_PUBLIC_ENABLED=0` before upgrading.
 
 | Feature | Repository variable | Required credentials |
 | --- | --- | --- |

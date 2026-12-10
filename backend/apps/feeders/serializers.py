@@ -8,8 +8,8 @@ from .models import Feeder
 class FeederSerializer(serializers.ModelSerializer):
     class Meta:
         model = Feeder
-        fields = ["id", "name", "connection_url", "last_demo_snack"]
-        read_only_fields = ["id", "last_demo_snack"]
+        fields = ["id", "name", "connection_url", "last_snack_at"]
+        read_only_fields = ["id", "last_snack_at"]
         # Older feeders can have no address. New addresses must be nonempty.
         extra_kwargs = {"connection_url": {"required": True, "allow_blank": False}}
 

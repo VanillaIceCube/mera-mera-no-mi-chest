@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import EastRounded from '@mui/icons-material/EastRounded';
 import RestaurantRounded from '@mui/icons-material/RestaurantRounded';
 import useFeederList from '../../hooks/feeders/useFeederList';
-import { dispenseDemoSnack } from '../../services/feeders/feederClient';
+import { dispenseSnack } from '../../services/feeders/feederClient';
 import styles from './HomePage.module.css';
 
 const snackTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
@@ -29,7 +29,7 @@ export default function HomePage({ initialFeederId, onOpenDrawer }) {
     try {
       // Keep a fast local response visible long enough to absorb a second tap.
       const [updated] = await Promise.all([
-        dispenseDemoSnack(selected.id),
+        dispenseSnack(selected.id),
         new Promise((resolve) => window.setTimeout(resolve, 800)),
       ]);
       setFeeders((current) =>
@@ -98,7 +98,7 @@ export default function HomePage({ initialFeederId, onOpenDrawer }) {
             </button>
             <div className={styles.status} role="status" aria-atomic="true">
               <strong>{selected.name}</strong>
-              <span>{snackStatus(busy, selected.last_demo_snack)}</span>
+              <span>{snackStatus(busy, selected.last_snack_at)}</span>
             </div>
             {error && <p role="alert">{error}</p>}
           </>

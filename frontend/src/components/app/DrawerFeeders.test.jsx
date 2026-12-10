@@ -46,7 +46,7 @@ test('trims the name and submits only once while the save is pending', async () 
   expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
   expect(onSelectFeeder).not.toHaveBeenCalled();
 
-  const feeder = { id: 7, name: 'Pantry', last_demo_snack: null };
+  const feeder = { id: 7, name: 'Pantry', last_snack_at: null };
   await act(async () => pending.resolve(feeder));
   expect(onSelectFeeder).toHaveBeenCalledExactlyOnceWith(feeder);
 });
