@@ -7,7 +7,10 @@ export function repositoryIssuesUrl(repository) {
 }
 
 export function feedbackBoardUrl(repository) {
-  return repositoryIssuesUrl(repository);
+  const issuesUrl = repositoryIssuesUrl(repository);
+  return repository.toLowerCase() === 'vanillaicecube/mera-mera-no-mi-chest'
+    ? issuesUrl + '/views/MDQ6VmlldzM5Mjg5'
+    : issuesUrl;
 }
 
 export async function loadFeedbackRepository(signal) {

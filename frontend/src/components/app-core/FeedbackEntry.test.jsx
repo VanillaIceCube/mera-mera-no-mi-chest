@@ -25,7 +25,7 @@ test('validates a keyboard-opened form and keeps the draft and request ID on ret
   );
   expect(dialog.getByRole('link', { name: 'GitHub Issues' })).toHaveAttribute(
     'href',
-    'https://github.com/VanillaIceCube/mera-mera-no-mi-chest/issues',
+    'https://github.com/VanillaIceCube/mera-mera-no-mi-chest/issues/views/MDQ6VmlldzM5Mjg5',
   );
   await user.click(send);
   expect(dialog.getByText('Enter a description.')).toBeVisible();
