@@ -2,70 +2,89 @@ from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
 from .models import Feeder
+from .serializers import FeederSerializer
 
 
 class FeederTests(APITestCase):
-    def test_feeders_and_snacks_are_private_to_each_account(self):
-        owner = get_user_model().objects.create_user(
+    def setUp(self):
+        self.owner = get_user_model().objects.create_user(
             username="owner", email="owner@example.test"
         )
+        self.client.force_authenticate(self.owner)
+        self.kitchen = Feeder.objects.create(owner=self.owner, name="Kitchen")
+        self.detail = f"/api/feeders/{self.kitchen.pk}/"
+
+    def test_anonymous_requests_require_login(self):
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get("/api/feeders/").status_code, 401)
+
+    def test_another_account_cannot_access_the_feeder_or_its_snacks(self):
         other = get_user_model().objects.create_user(
             username="other", email="other@example.test"
         )
-        self.assertEqual(self.client.get("/api/feeders/").status_code, 401)
-        self.client.force_authenticate(owner)
-        kitchen = {"name": " Kitchen ", "connection_url": "http://kitchen-feeder.local"}
-        response = self.client.post("/api/feeders/", kitchen)
-        self.assertEqual(response.status_code, 201)
-        feeder = response.data
-        self.assertEqual(feeder["name"], "Kitchen")
-        self.assertIsNone(feeder["last_demo_snack"])
-        self.assertEqual(
-            self.client.post(
-                "/api/feeders/", {**kitchen, "name": "kitchen"}
-            ).status_code,
-            400,
-        )
-        snack_url = f"/api/feeders/{feeder['id']}/demo-snack/"
-        self.assertIsNotNone(self.client.post(snack_url).data["last_demo_snack"])
         self.client.force_authenticate(other)
         self.assertEqual(self.client.get("/api/feeders/").data, [])
-        self.assertEqual(self.client.post(snack_url).status_code, 404)
-        detail = f"/api/feeders/{feeder['id']}/"
-        self.assertEqual(self.client.patch(detail, {"name": "Mine"}).status_code, 404)
-        self.assertEqual(self.client.delete(detail).status_code, 404)
-        self.assertEqual(self.client.post("/api/feeders/", kitchen).status_code, 201)
-        self.assertIsNone(Feeder.objects.get(owner=other).last_demo_snack)
+        self.assertEqual(self.client.post(f"{self.detail}demo-snack/").status_code, 404)
+        self.assertEqual(
+            self.client.patch(self.detail, {"name": "Mine"}).status_code, 404
+        )
+        self.assertEqual(self.client.delete(self.detail).status_code, 404)
 
-    def test_manage_existing_units_and_validate_addresses(self):
-        owner = get_user_model().objects.create_user(username="owner")
-        self.client.force_authenticate(owner)
-        kitchen = Feeder.objects.create(owner=owner, name="Kitchen")
-        porch = Feeder.objects.create(owner=owner, name="Porch")
-        detail = f"/api/feeders/{kitchen.pk}/"
-        self.assertEqual(self.client.get("/api/feeders/").data[0]["connection_url"], "")
+        payload = {"name": " Kitchen ", "connection_url": "http://kitchen-feeder.local"}
+        created = self.client.post("/api/feeders/", payload)
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.data["name"], "Kitchen")
+        self.assertIsNone(created.data["last_demo_snack"])
+        self.assertEqual(Feeder.objects.get(owner=other).pk, created.data["id"])
+
+    def test_duplicate_names_ignore_case_on_create_and_edit(self):
+        porch = Feeder.objects.create(owner=self.owner, name="Porch")
+        payload = {"name": "kitchen", "connection_url": "http://porch.local"}
+        created = self.client.post("/api/feeders/", payload)
+        edited = self.client.patch(f"/api/feeders/{porch.pk}/", payload)
+        for response in (created, edited):
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(
+                response.data["name"], ["You already have a feeder with this name."]
+            )
+
+    def test_new_feeders_require_an_http_address_without_secrets_or_fragments(self):
         for url in [
             "",
             "not-a-url",
             "ftp://kitchen.local",
             "http://user:secret@kitchen.local",
+            "https://kitchen.local/?token=example",
+            "http://kitchen.local/#fragment",
         ]:
             with self.subTest(url=url):
                 payload = {"name": "Office", "connection_url": url}
-                self.assertEqual(
-                    self.client.post("/api/feeders/", payload).status_code, 400
-                )
-        self.assertEqual(self.client.patch(detail, {"name": "porch"}).status_code, 400)
-        timestamp = self.client.post(f"{detail}demo-snack/").data["last_demo_snack"]
+                response = self.client.post("/api/feeders/", payload)
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("connection_url", response.data)
+
+    def test_existing_feeder_can_get_an_address_without_losing_snack_history(self):
+        self.assertEqual(self.client.get("/api/feeders/").data[0]["connection_url"], "")
+        snack = self.client.post(f"{self.detail}demo-snack/")
+        self.assertIsNotNone(snack.data["last_demo_snack"])
         payload = {"name": "Galley", "connection_url": "http://192.168.1.42:8080"}
-        updated = self.client.patch(detail, payload)
+        updated = self.client.patch(self.detail, payload)
         self.assertEqual(updated.status_code, 200)
-        self.assertEqual(updated.data["last_demo_snack"], timestamp)
-        self.assertEqual(
-            self.client.get("/api/feeders/").data[0]["connection_url"],
-            payload["connection_url"],
-        )
-        self.assertEqual(self.client.delete(detail).status_code, 204)
-        self.assertEqual(
-            [unit["id"] for unit in self.client.get("/api/feeders/").data], [porch.pk]
-        )
+        self.assertEqual(updated.data["last_demo_snack"], snack.data["last_demo_snack"])
+        self.kitchen.refresh_from_db()
+        self.assertEqual(self.kitchen.name, payload["name"])
+        self.assertEqual(self.kitchen.connection_url, payload["connection_url"])
+
+    def test_edit_started_before_a_snack_preserves_the_new_timestamp(self):
+        edit = FeederSerializer(self.kitchen, data={"name": "Galley"}, partial=True)
+        edit.is_valid(raise_exception=True)
+        snack = self.client.post(f"{self.detail}demo-snack/")
+        edit.save()
+        saved = self.client.get("/api/feeders/").data[0]
+        self.assertEqual(saved["last_demo_snack"], snack.data["last_demo_snack"])
+
+    def test_delete_only_removes_the_selected_feeder(self):
+        porch = Feeder.objects.create(owner=self.owner, name="Porch")
+        self.assertEqual(self.client.delete(self.detail).status_code, 204)
+        remaining = self.client.get("/api/feeders/").data
+        self.assertEqual([feeder["id"] for feeder in remaining], [porch.pk])

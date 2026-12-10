@@ -10,8 +10,7 @@
 
 ### Changed
 
-- Notifications, Profile, Settings, and Send feedback now use the Galley’s cream paper, navy borders, and warm red accents.
-
-- Sign-in, registration, password recovery, the navigation drawer and its feeder dialogs now use the Sabo’s Galley design. The drawer lists your feeders and their controls.
+- Sign-in, registration, password recovery, navigation, and dialogs now use the Galley’s cream paper, navy borders, and warm red accents.
+- The frontend guide now points to the feeder dashboard, drawer controls, and shared loading logic.
 - The feedback form and MCP tool open the shared Feedback Board for issues labeled `user-feedback`.
 - Clerk Kent can link Mera Mera no Mi Chest issues to related feedback across JudeVerse applications.

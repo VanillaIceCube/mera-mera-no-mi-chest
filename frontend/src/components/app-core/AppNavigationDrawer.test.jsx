@@ -17,7 +17,7 @@ beforeEach(() => clearSession());
 
 describe('AppNavigationDrawer', () => {
   test('omits account settings when signed out on /login/', () => {
-    renderWithProviders(<AppNavigationDrawer open setOpen={vi.fn()} onFeederAdded={vi.fn()} />, {
+    renderWithProviders(<AppNavigationDrawer open setOpen={vi.fn()} onSelectFeeder={vi.fn()} />, {
       routeEntries: ['/login/'],
     });
     expect(screen.getByRole('navigation')).toBeVisible();
@@ -29,7 +29,7 @@ describe('AppNavigationDrawer', () => {
     const user = userEvent.setup();
     const setOpen = vi.fn();
     startSession({ access: 'access', refresh: 'refresh' });
-    renderWithProviders(<AppNavigationDrawer open setOpen={setOpen} onFeederAdded={vi.fn()} />);
+    renderWithProviders(<AppNavigationDrawer open setOpen={setOpen} onSelectFeeder={vi.fn()} />);
 
     expect(screen.getByRole('heading', { name: 'Sabo’s Galley' })).toBeVisible();
     expect(screen.getByRole('region', { name: 'Feeders' })).toBeVisible();

@@ -80,7 +80,8 @@ function ApplicationSession({ showSnackbar }) {
         open={drawerOpen}
         setOpen={setDrawerOpen}
         drawerGestureRef={drawerGestureRef}
-        onFeederAdded={(feeder) => {
+        onSelectFeeder={(feeder) => {
+          // Reload the list even when editing the feeder already selected on Home.
           setFeederSelection(({ revision }) => ({ id: feeder?.id, revision: revision + 1 }));
           setDrawerOpen(false);
           navigate('/');
@@ -190,7 +191,7 @@ function ApplicationSession({ showSnackbar }) {
                 <HomePage
                   key={feederSelection.revision}
                   initialFeederId={feederSelection.id}
-                  onOpenDrawer={() => setDrawerOpen(true)}
+                  onOpenDrawer={openDrawer}
                 />
               </AuthenticatedRoute>
             }

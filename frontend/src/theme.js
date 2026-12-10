@@ -1,7 +1,6 @@
 import { createTheme } from '@mui/material/styles';
 
 const colors = {
-  canvas: '#fcf5e3',
   surface: '#fcf5e3',
   field: '#fffaf0',
   ink: '#172d37',
@@ -21,7 +20,7 @@ export default createTheme({
   palette: {
     primary: { main: colors.action, dark: colors.hover, contrastText: colors.surface },
     text: { primary: colors.ink, secondary: colors.secondary },
-    background: { default: colors.canvas, paper: colors.surface },
+    background: { default: colors.surface, paper: colors.surface },
     divider: colors.rule,
     error: { main: '#b42318' },
     success: { main: '#166534' },
@@ -41,7 +40,7 @@ export default createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         ':root': {
-          '--page-background': colors.canvas,
+          '--page-background': colors.surface,
           '--page-text': colors.ink,
           '--surface-background': colors.surface,
           '--field-background': colors.field,
@@ -50,6 +49,28 @@ export default createTheme({
           '--secondary-text': colors.secondary,
           '--divider': colors.rule,
           '--action': colors.action,
+          '--action-hover': colors.hover,
+          '--action-text': '#fff9e8',
+          '--action-disabled': '#715641',
+        },
+        '.galley-brand': {
+          textAlign: 'center',
+          borderBlock: '4px double #96815b',
+          padding: '22px 0',
+          '& .eyebrow': {
+            margin: 0,
+            color: '#79522b',
+            fontSize: '0.72rem',
+            fontWeight: 700,
+            letterSpacing: '0.15em',
+            textTransform: 'uppercase',
+          },
+          '& .wordmark': {
+            margin: '4px 0 0',
+            font: '500 clamp(48px, 13vw, 68px)/1.04 Georgia, serif',
+            letterSpacing: '-0.065em',
+            '& em': { color: colors.action },
+          },
         },
         ':focus-visible, .MuiButtonBase-root.Mui-focusVisible': {
           outline: '2px solid ' + colors.action,

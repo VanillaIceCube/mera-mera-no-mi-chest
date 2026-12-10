@@ -22,7 +22,7 @@ export default function AppNavigationDrawer({
   setOpen,
   onOpenSettings,
   drawerGestureRef,
-  onFeederAdded,
+  onSelectFeeder,
 }) {
   const { accessToken } = useSession();
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -48,8 +48,8 @@ export default function AppNavigationDrawer({
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          bgcolor: '#fcf5e3',
-          color: '#172d37',
+          bgcolor: 'background.paper',
+          color: 'text.primary',
         }}
       >
         <Stack
@@ -75,20 +75,23 @@ export default function AppNavigationDrawer({
             to="/"
             end
             onClick={() => setOpen(false)}
-            sx={{ borderRadius: 1, '&[aria-current="page"]': { bgcolor: '#f4dc9d' } }}
+            sx={{
+              borderRadius: 1,
+              '&[aria-current="page"]': { bgcolor: 'var(--selected-background)' },
+            }}
           >
             <ListItemIcon sx={{ minWidth: 38, color: 'inherit' }}>
               <HomeIcon fontSize="small" />
             </ListItemIcon>
             <ListItemText primary="Home" />
           </ListItemButton>
-          {accessToken && onFeederAdded && (
+          {accessToken && onSelectFeeder && (
             <Box component="section" aria-label="Feeders" sx={{ py: 1.5 }}>
               <Divider sx={{ mb: 2 }} />
               <Typography component="h3" variant="subtitle2" sx={{ px: 2, pb: 0.5 }}>
                 Feeders
               </Typography>
-              <DrawerFeeders onAdded={onFeederAdded} />
+              <DrawerFeeders onSelectFeeder={onSelectFeeder} />
             </Box>
           )}
         </Box>

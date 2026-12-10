@@ -1,15 +1,11 @@
 import { apiFetch } from '../http/requestClient';
-import {
-  addFeeder,
-  deleteFeeder,
-  dispenseDemoSnack,
-  listFeeders,
-  updateFeeder,
-} from './feederClient';
+import { deleteFeeder, dispenseDemoSnack, listFeeders, saveFeeder } from './feederClient';
 
 vi.mock('../http/requestClient', () => ({ apiFetch: vi.fn() }));
 
 beforeEach(() => apiFetch.mockReset());
+
+const porch = { name: 'Porch', connectionUrl: 'http://porch.local' };
 
 test('lists feeders and forwards the caller’s abort signal', async () => {
   const { signal } = new AbortController();
@@ -24,10 +20,10 @@ test('rejects a failed list request instead of treating it as an empty list', as
   await expect(listFeeders()).rejects.toThrow('Could not load your feeders.');
 });
 
-test('posts the feeder name as JSON and returns the created feeder', async () => {
+test('posts the feeder name and URL and returns the created feeder', async () => {
   const feeder = { id: 2, name: 'Porch' };
   apiFetch.mockResolvedValueOnce(Response.json(feeder, { status: 201 }));
-  await expect(addFeeder('Porch', 'http://porch.local')).resolves.toEqual(feeder);
+  await expect(saveFeeder(porch)).resolves.toEqual(feeder);
   expect(apiFetch).toHaveBeenCalledExactlyOnceWith('/api/feeders/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -38,14 +34,16 @@ test('posts the feeder name as JSON and returns the created feeder', async () =>
 test('surfaces the server’s name validation error', async () => {
   const message = 'You already have a feeder with this name.';
   apiFetch.mockResolvedValueOnce(Response.json({ name: [message] }, { status: 400 }));
-  await expect(addFeeder('Porch')).rejects.toThrow(message);
+  await expect(saveFeeder(porch)).rejects.toThrow(message);
 });
 
 test('sends edits to the selected feeder and surfaces URL errors', async () => {
   apiFetch.mockResolvedValueOnce(
     Response.json({ connection_url: ['Enter a valid URL.'] }, { status: 400 }),
   );
-  await expect(updateFeeder(4, 'Porch', 'invalid')).rejects.toThrow('Enter a valid URL.');
+  await expect(saveFeeder({ id: 4, name: 'Porch', connectionUrl: 'invalid' })).rejects.toThrow(
+    'Enter a valid URL.',
+  );
   expect(apiFetch).toHaveBeenCalledExactlyOnceWith('/api/feeders/4/', {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
@@ -65,7 +63,7 @@ test.each(['{}', 'Service unavailable'])(
   'handles an unstructured save error (%s)',
   async (body) => {
     apiFetch.mockResolvedValueOnce(new Response(body, { status: 503 }));
-    await expect(addFeeder('Porch')).rejects.toThrow('Could not save the feeder. Try again.');
+    await expect(saveFeeder(porch)).rejects.toThrow('Could not save the feeder. Try again.');
   },
 );
 

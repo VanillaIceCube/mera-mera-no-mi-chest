@@ -1,6 +1,6 @@
 # 🖥️ Mera Mera no Mi Chest frontend
 
-The React frontend uses Vite and Material UI for authentication, navigation and the starter home page.
+Sabo’s Galley uses React, Vite and Material UI. Signed-in users can manage feeders and record simulated snacks.
 
 ## 🧭 Structure
 
@@ -13,7 +13,9 @@ Start with the entry points below. The architecture guide covers folder ownershi
 | Header and notifications | [AppHeader](src/components/app-core/AppHeader.jsx), [NotificationsMenu](src/components/app-core/NotificationsMenu.jsx) |
 | Sign-in, registration, and password reset | [AuthForm](src/components/app-core/AuthForm.jsx) and [route pages](src/pages/authentication/) |
 | Shared colors, typography, and component styles | [Theme](src/theme.js) |
-| Home page | [HomePage](src/pages/home/HomePage.jsx) |
+| Feeder selection and snacks | [HomePage](src/pages/home/HomePage.jsx) |
+| Add, edit, or delete a feeder | [DrawerFeeders](src/components/app/DrawerFeeders.jsx) |
+| Loading and saving feeders | [Feeder list hook](src/hooks/feeders/useFeederList.js) and [API client](src/services/feeders/feederClient.js) |
 
 ## 💻 Local development
 
@@ -48,8 +50,8 @@ to another route clears that route's error state. The build emits separate page
 chunks; shared vendor code remains part of the signed-out dependency graph.
 
 Public routes are `/login`, `/register`, `/forgot-password`, and
-`/reset-password?uid=...&token=...`. `/` is the protected starter page. Unknown
-routes resolve to that protected page.
+`/reset-password?uid=...&token=...`. The feeder dashboard at `/` requires sign-in.
+Unknown routes redirect there.
 
 Authentication-page destinations use React Router links with real `href` values,
 keyboard activation and native new-tab behavior. Connected Apps is discoverable
@@ -81,9 +83,9 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 ### Foundations
 
-- Blueprint uses a mist canvas, white surfaces, ink text and cobalt actions. Set the palette, typography and focus treatment in `src/theme.js`. Component styles consume the CSS variables exposed by the theme.
+- Set the cream surfaces, navy text, red actions and focus styles in `src/theme.js`. Component styles use the theme’s CSS variables.
 - Replace `public/mera-mera-no-mi-chest-mark.svg` for the wordmark icon and browser install surfaces. Update the connector copy in `backend/apps/mcp/chatgpt/assets/logo.svg`, the browser title and theme color in `index.html`, and install metadata in `public/manifest.json`.
-- At 900 px the auth layout switches from a compact wordmark above the form to a two-column layout with a cobalt construction grid. The form column is capped at 400 px.
+- The dashboard and sign-in forms use a single column capped at 400 px. The dashboard uses the app name as its main heading. Authentication pages use the form title. The `.galley-brand` styles in `src/theme.js` keep the wordmark consistent.
 
 ### Authentication
 

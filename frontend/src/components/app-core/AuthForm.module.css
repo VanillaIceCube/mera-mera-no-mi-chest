@@ -1,16 +1,14 @@
 .page,
 .embedded {
-  --galley-ink: #172d37;
-  --galley-red: #ab3321;
-  background: #fcf5e3;
-  color: var(--galley-ink);
+  background: var(--page-background);
+  color: var(--surface-text);
   padding: clamp(24px, 8vw, 76px) 18px 48px;
 }
 .page {
   min-height: 100svh;
 }
 .embedded {
-  border: 1px solid #b9aa8e;
+  border: 1px solid var(--divider);
   border-radius: 6px;
   padding: 24px 18px;
 }
@@ -18,61 +16,32 @@
   max-width: 400px;
   margin-inline: auto;
 }
-.identity {
-  border-block: 4px double #96815b;
-  padding: 22px 0;
-  text-align: center;
-}
-.eyebrow {
-  margin: 0;
-  color: #79522b;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-.wordmark {
-  margin: 4px 0 0;
-  font:
-    500 clamp(48px, 13vw, 68px)/1.04 Georgia,
-    serif;
-  letter-spacing: -0.065em;
-}
-.wordmark em {
-  color: var(--galley-red);
-}
-.column {
+.form {
   margin-top: 28px;
-}
-.form :global(.MuiInputLabel-root.Mui-focused) {
-  color: var(--galley-red);
-}
-.form :global(.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline) {
-  border-color: var(--galley-red);
 }
 .form .submit {
   min-height: 52px;
   width: calc(100% - 3px);
-  border: 2px solid var(--galley-ink);
+  border: 2px solid var(--surface-text);
   border-radius: 6px;
-  background-color: var(--galley-red);
-  color: #fff9e8;
-  box-shadow: 3px 3px var(--galley-ink);
+  background-color: var(--action);
+  color: var(--action-text);
+  box-shadow: 3px 3px var(--surface-text);
   font-size: 1.05rem;
   font-weight: 700;
 }
 .form .submit:hover {
-  background-color: #912817;
+  background-color: var(--action-hover);
 }
 .form .submit:disabled {
-  background-color: #715641;
-  color: #fff9e8;
+  background-color: var(--action-disabled);
+  color: var(--action-text);
   box-shadow: none;
 }
 .link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--galley-red);
+  color: var(--action);
   text-underline-offset: 3px;
 }

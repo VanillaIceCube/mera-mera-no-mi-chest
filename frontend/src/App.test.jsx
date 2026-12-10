@@ -15,9 +15,11 @@ describe('App', () => {
   });
 
   test('shows the protected application shell to signed-in users', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([])));
     sessionStorage.setItem('accessToken', 'token');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([])));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json([])),
+    );
     render(<App />);
 
     expect(await screen.findByText('Mera Mera no Mi Chest')).toBeInTheDocument();
@@ -65,7 +67,6 @@ describe('real session route lifecycle', () => {
             }),
           );
         if (url.includes('/api/expired/')) return Promise.resolve(reply({}, 401));
-        if (url.includes('/diary/')) return Promise.resolve(reply({ meals: [], totals: [] }));
         return Promise.resolve(reply([]));
       }),
     );

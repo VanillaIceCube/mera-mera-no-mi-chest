@@ -1,41 +1,13 @@
 .canvas {
-  --ink: #172d37;
-  --paper: #fcf5e3;
-  --red: #ab3321;
   min-height: calc(100svh - 64px);
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--page-background);
+  color: var(--surface-text);
   padding: clamp(24px, 8vw, 76px) 18px 48px;
   font-family: system-ui, sans-serif;
 }
 .page {
   max-width: 400px;
   margin: 0 auto;
-}
-.intro {
-  text-align: center;
-  border-block: 4px double #96815b;
-  padding: 22px 0;
-}
-.intro p {
-  margin: 0;
-}
-.eyebrow {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  color: #79522b;
-}
-.intro h1 {
-  margin: 4px 0 0;
-  font:
-    500 clamp(48px, 13vw, 68px)/1.04 Georgia,
-    serif;
-  letter-spacing: -0.065em;
-}
-.intro em {
-  color: var(--red);
 }
 .units {
   padding: 0;
@@ -61,19 +33,19 @@
   padding: 7px 11px;
   border: 1px solid #97876b;
   border-radius: 5px;
-  background: #fffaf0;
+  background: var(--field-background);
   cursor: pointer;
   overflow-wrap: anywhere;
   font-weight: 600;
 }
 .choices label:has(:checked) {
-  border-color: var(--ink);
-  background: #f4dc9d;
-  box-shadow: inset 0 0 0 1px var(--ink);
+  border-color: var(--surface-text);
+  background: var(--selected-background);
+  box-shadow: inset 0 0 0 1px var(--surface-text);
 }
 .choices input {
   margin: 0;
-  accent-color: var(--ink);
+  accent-color: var(--surface-text);
   width: 17px;
   height: 17px;
   flex: none;
@@ -86,11 +58,11 @@
   gap: 10px;
   width: calc(100% - 3px);
   min-height: 52px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--surface-text);
   border-radius: 6px;
-  background: var(--red);
-  color: #fff9e8;
-  box-shadow: 3px 3px var(--ink);
+  background: var(--action);
+  color: var(--action-text);
+  box-shadow: 3px 3px var(--surface-text);
   font:
     700 1.05rem/1.3 system-ui,
     sans-serif;
@@ -101,12 +73,12 @@
   padding: 0 20px;
 }
 .action:disabled {
-  background: #715641;
+  background: var(--action-disabled);
   cursor: wait;
 }
 .action:active:not(:disabled) {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px var(--ink);
+  box-shadow: 1px 1px var(--surface-text);
 }
 .status {
   display: flex;
@@ -114,14 +86,14 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 5px 12px;
-  border-top: 3px double #b9aa8e;
+  border-top: 3px double var(--divider);
   padding-top: 12px;
   margin-top: 20px;
   font-size: 0.83rem;
   overflow-wrap: anywhere;
 }
 .status span {
-  color: #43565a;
+  color: var(--secondary-text);
 }
 .empty h2 {
   font:

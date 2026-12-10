@@ -32,15 +32,17 @@ A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client
 | `public/` | Put assets served by URL here, such as the web manifest and browser icon referenced by `index.html`. Connector listing artwork has a separate home under `backend/apps/mcp/chatgpt/assets/`. |
 | `src/` | `index.jsx` mounts React, `App.jsx` composes routes, providers and the shell, and `theme.js` defines Material UI styles and document defaults through `CssBaseline`. Put page-specific layout with the page or component. |
 | `src/components/app-core/` | Shared shell and controls, including the header, drawer, auth form, route guard, route content, navigation bridge, notification menu, [date picker](../frontend/src/components/app-core/Calendar.jsx), and [Settings dialog](../frontend/src/components/app-core/SettingsDialog.jsx). Keep route-level composition in `src/pages/`. |
-| `src/components/app/` | [AppSettings](../frontend/src/components/app/AppSettings.jsx) loads account preferences and supplies the dialog's content. Add product-specific settings here. |
+| `src/components/app/` | Product UI, including feeder management in the drawer and [AppSettings](../frontend/src/components/app/AppSettings.jsx) for account preferences. |
 | `src/pages/authentication/` | Route-level login, registration, forgotten-password and reset screens. Register new route paths in `App.jsx`. |
 | `src/pages/connections/` | Connected Apps and OAuth consent screens. The optional action review uses the same Connections page. |
-| `src/pages/home/` | The template's signed-in landing page. |
+| `src/pages/home/` | The signed-in dashboard owns feeder selection and snack status. |
 | `src/hooks/authentication/` | Reactive session access and guards for work that may finish after the account or route changes. |
+| `src/hooks/feeders/` | The home page and drawer each load a fresh list on mount through `useFeederList`. The hook handles cancellation and retry. |
 | `src/hooks/gestures/` | Shared touch recognition for the navigation drawer and page refresh. The drawer and refresh indicator render feedback in `src/components/app-core/`. |
 | `src/hooks/notifications/` | Notification loading and state. Put its HTTP calls under `src/services/notifications/`. |
 | `src/services/authentication/` | Auth requests, post-login return paths for connected apps, and browser session storage. |
 | `src/services/connections/` | Consent, approval and connection-management requests. |
+| `src/services/feeders/` | Feeder and snack requests through the authenticated HTTP client. |
 | `src/services/http/` | Authenticated transport, token refresh, response parsing and API errors. |
 | `src/services/navigation/` | Imperative navigation from outside React through the router or native browser. |
 | `src/services/notifications/` | Calls to the notification endpoints. |
@@ -69,6 +71,7 @@ Start at [`triage.run`](../backend/apps/feedback/triage.py) to follow a publishe
 | `apps/` | Register Django apps in `config/settings.py`. For REST apps, mount the app’s `urls.py` in `config/urls.py`, put HTTP handling in `views.py` and request validation in `serializers.py`. Keep persisted models in `models.py`, schema history in `migrations/` and multi-module behavior suites under `tests/`. |
 | `apps/authentication/` | Custom user model, admin registration, account serializers, registration, login and password recovery. Put schema changes in `migrations/` and behavior tests under `tests/`, grouped by flow. |
 | `apps/notifications/` | Notification model, admin registration, serialization and recipient-scoped API. Put endpoint behavior in `views.py`, routes in `urls.py`, model migrations in `migrations/` and regression cases in `tests/`. |
+| `apps/feeders/` | Account-owned feeders and their last snack times. The viewset scopes queries to the signed-in owner. The serializer validates addresses and limits edits to submitted fields. |
 | `apps/settings/` | Per-account settings model and validation shared by the authenticated REST endpoint and scoped MCP tools. |
 | `apps/feedback/` | `services.py` saves private feedback and handles public submissions from REST and MCP. `publishing.py` publishes and recovers GitHub issues. `tasks.py` queues and retries work. `triage.py` applies a saved or new classification to the report and its related issues. Put behavior tests in `tests/`. |
 | `apps/mcp/` | The MCP guide and packages for the shared implementation, starter tool registry and connector materials. Use the locations below for each. |

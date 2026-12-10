@@ -23,45 +23,43 @@ export default function AuthForm({
   return (
     <Frame className={embedded ? styles.embedded : styles.page}>
       <div className={styles.layout}>
-        <header className={styles.identity}>
-          <p className={styles.eyebrow}>Richard’s dog feeder</p>
-          <p className={styles.wordmark}>
+        <header className="galley-brand">
+          <p className="eyebrow">Richard’s dog feeder</p>
+          <p className="wordmark">
             Sabo’s <em>Galley</em>
           </p>
         </header>
-        <div className={styles.column}>
-          <Box
-            component="form"
-            className={styles.form}
-            aria-label={title}
-            autoComplete={embedded ? 'off' : 'on'}
-            onSubmit={(event) => {
-              event.preventDefault();
-              onSubmit();
-            }}
-          >
-            <Typography component={embedded ? 'h2' : 'h1'} variant="h4" sx={{ mb: 3 }}>
-              {title}
-            </Typography>
-            <Stack spacing={2.5}>
-              {children}
-              <Button
-                className={styles.submit}
-                fullWidth
-                type="submit"
-                disabled={isSubmitting}
-                variant="contained"
-              >
-                {submitLabel}
-              </Button>
-              {footer && (
-                <Typography variant="body2" color="text.secondary">
-                  {footer}
-                </Typography>
-              )}
-            </Stack>
-          </Box>
-        </div>
+        <Box
+          component="form"
+          className={styles.form}
+          aria-label={title}
+          autoComplete={embedded ? 'off' : 'on'}
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSubmit();
+          }}
+        >
+          <Typography component={embedded ? 'h2' : 'h1'} variant="h4" sx={{ mb: 3 }}>
+            {title}
+          </Typography>
+          <Stack spacing={2.5}>
+            {children}
+            <Button
+              className={styles.submit}
+              fullWidth
+              type="submit"
+              disabled={isSubmitting}
+              variant="contained"
+            >
+              {submitLabel}
+            </Button>
+            {footer && (
+              <Typography variant="body2" color="text.secondary">
+                {footer}
+              </Typography>
+            )}
+          </Stack>
+        </Box>
       </div>
     </Frame>
   );

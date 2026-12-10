@@ -1,3 +1,4 @@
+import { getResponseErrorMessage } from '../http/apiResponse';
 import { apiFetch } from '../http/requestClient';
 
 export async function listFeeders(signal) {
@@ -6,27 +7,20 @@ export async function listFeeders(signal) {
   return response.json();
 }
 
-async function saveFeeder(url, method, name, connectionUrl) {
+export async function saveFeeder({ id, name, connectionUrl }) {
+  const creating = id == null;
+  const url = creating ? '/api/feeders/' : `/api/feeders/${id}/`;
   const response = await apiFetch(url, {
-    method,
+    method: creating ? 'POST' : 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name, connection_url: connectionUrl }),
   });
   if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
     throw new Error(
-      body.name?.[0] || body.connection_url?.[0] || 'Could not save the feeder. Try again.',
+      await getResponseErrorMessage(response, 'Could not save the feeder. Try again.'),
     );
   }
   return response.json();
-}
-
-export function addFeeder(name, connectionUrl) {
-  return saveFeeder('/api/feeders/', 'POST', name, connectionUrl);
-}
-
-export function updateFeeder(id, name, connectionUrl) {
-  return saveFeeder(`/api/feeders/${id}/`, 'PATCH', name, connectionUrl);
 }
 
 export async function deleteFeeder(id) {
