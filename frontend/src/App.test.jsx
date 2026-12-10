@@ -1,0 +1,275 @@
+import userEvent from '@testing-library/user-event';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import App from './App';
+
+describe('App', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    window.history.replaceState({}, '', '/');
+  });
+
+  test('redirects signed-out users to login', async () => {
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument();
+  });
+
+  test('shows the protected application shell to signed-in users', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([])));
+    sessionStorage.setItem('accessToken', 'token');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([])));
+    render(<App />);
+
+    expect(await screen.findByText('Full Stack Template')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Welcome to Full Stack Template!' }),
+    ).toBeVisible();
+    expect(screen.getByLabelText('notifications')).toBeInTheDocument();
+    expect(screen.getByLabelText('user profile')).toBeInTheDocument();
+    expect(screen.getByLabelText('menu')).toBeInTheDocument();
+  });
+});
+
+describe('real session route lifecycle', () => {
+  const SessionApp = App;
+
+  const reply = (body, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  const credentials = {
+    access: 'access',
+    refresh: 'refresh',
+    username: 'Reader',
+    email: 'reader@example.com',
+  };
+  let mcpEnabled;
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+    mcpEnabled = true;
+    window.history.replaceState({}, '', '/login');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url) => {
+        if (url.endsWith('/.well-known/oauth-protected-resource/mcp')) {
+          return Promise.resolve(
+            mcpEnabled ? reply({ resource: 'http://localhost:8000/mcp' }) : reply({}, 404),
+          );
+        }
+        if (url.includes('/auth/login/') || url.includes('/auth/register/'))
+          return Promise.resolve(reply(credentials));
+        if (url.includes('/auth/mcp/authorize/'))
+          return Promise.resolve(
+            reply({
+              ticket: 'ticket',
+              application: { name: 'Reader app', client_id: 'client' },
+              user: { username: 'Reader' },
+              permissions: [],
+            }),
+          );
+        if (url.includes('/api/expired/')) return Promise.resolve(reply({}, 401));
+        if (url.includes('/diary/')) return Promise.resolve(reply({ meals: [], totals: [] }));
+        return Promise.resolve(reply([]));
+      }),
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  async function submitPendingAuthRequest(page) {
+    const pending = Promise.withResolvers();
+    const defaultFetch = fetch.getMockImplementation();
+    fetch.mockImplementation((url, options) =>
+      url.endsWith('/auth/' + page + '/') ? pending.promise : defaultFetch(url, options),
+    );
+    const query = page === 'reset-password' ? '?uid=user&token=reset' : '';
+    window.history.replaceState({}, '', '/' + page + query);
+    render(<SessionApp />);
+    const form = await screen.findByRole('form');
+    for (const label of ['Email', 'Password', 'Confirm Password', 'New Password']) {
+      const input = screen.queryByLabelText(label, { exact: true });
+      if (input)
+        fireEvent.change(input, {
+          target: { value: label === 'Email' ? credentials.email : 'password123' },
+        });
+    }
+    fireEvent.submit(form);
+    expect(fetch.mock.calls.some(([url]) => url.endsWith('/auth/' + page + '/'))).toBe(true);
+    return pending;
+  }
+
+  describe.each(['login', 'register', 'forgot-password', 'reset-password'])(
+    '%s request lifecycle',
+    (page) => {
+      test.each(['success', 'failure'])(
+        'ignores a late %s after leaving the form',
+        async (outcome) => {
+          const pending = await submitPendingAuthRequest(page);
+          const destination = page === 'login' ? '/register' : '/login';
+          await userEvent.click(
+            screen.getByRole('link', {
+              name: page === 'login' ? /create account/i : /sign in|login|log in/i,
+            }),
+          );
+          expect(window.location.pathname).toBe(destination);
+          await act(async () => {
+            if (outcome === 'success') pending.resolve(reply(credentials));
+            else pending.reject(new Error('Abandoned request'));
+          });
+          expect(window.location.pathname).toBe(destination);
+          expect(sessionStorage.getItem('accessToken')).toBeNull();
+          expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        },
+      );
+    },
+  );
+
+  test('a late login response cannot replace the new account', async () => {
+    const pending = await submitPendingAuthRequest('login');
+    const { startSession } = await import('./services/authentication/sessionState');
+    act(() => startSession({ access: 'new-access', refresh: 'new-refresh' }));
+    await act(async () => pending.resolve(reply(credentials)));
+    expect(sessionStorage.getItem('accessToken')).toBe('new-access');
+    expect(window.location.pathname).toBe('/login');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  test.each(['login', 'register'])(
+    '%s reports a current request’s storage failure',
+    async (page) => {
+      const pending = await submitPendingAuthRequest(page);
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('Storage unavailable');
+      });
+      await act(async () => pending.resolve(reply(credentials)));
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Unable to access browser session storage.',
+      );
+      expect(sessionStorage.getItem('accessToken')).toBeNull();
+      expect(window.location.pathname).toBe('/' + page);
+    },
+  );
+
+  test.each(['login', 'register'])(
+    'keeps the real %s success message across the session transition',
+    async (page) => {
+      window.history.replaceState({}, '', `/${page}`);
+      render(<SessionApp />);
+      const user = userEvent.setup();
+      await user.type(await screen.findByRole('textbox', { name: 'Email' }), 'reader@example.com');
+      await user.type(screen.getByLabelText('Password', { exact: true }), 'password123');
+      if (page === 'register') {
+        await user.type(screen.getByRole('textbox', { name: /Username/ }), 'Reader');
+        await user.type(screen.getByLabelText('Confirm Password'), 'password123');
+      }
+      await user.click(
+        screen.getByRole('button', {
+          name: page === 'login' ? /^Login$/i : /^(Register|Create account)$/i,
+        }),
+      );
+      expect(
+        await screen.findByText(
+          page === 'login' ? 'Welcome Reader!' : /Account created! Welcome to/,
+        ),
+      ).toBeVisible();
+      expect(await screen.findByLabelText('user profile')).toBeVisible();
+      expect(sessionStorage.getItem('accessToken')).toBe('access');
+    },
+  );
+
+  test('shows the queued logout message after the session shell and lazy Login change', async () => {
+    const { startSession } = await import('./services/authentication/sessionState');
+    startSession(credentials);
+    window.history.replaceState({}, '', '/');
+    render(<SessionApp />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByLabelText('user profile'));
+    await user.click(screen.getByText('Logout'));
+    expect(await screen.findByRole('heading', { name: 'Login' })).toBeVisible();
+    expect(await screen.findByText('Logout Successful :)')).toBeVisible();
+    expect(sessionStorage.getItem('pendingSnackbar')).toBeNull();
+  });
+
+  test('shows expiry feedback after a reactive guard redirects to lazy Login', async () => {
+    sessionStorage.setItem('accessToken', 'expired');
+    window.history.replaceState({}, '', '/');
+    render(<SessionApp />);
+    expect(await screen.findByLabelText('user profile')).toBeVisible();
+    const { apiFetch } = await import('./services/http/requestClient');
+    await act(() => apiFetch('/api/expired/'));
+    expect(await screen.findByRole('heading', { name: 'Login' })).toBeVisible();
+    expect(await screen.findByText('Your session expired. Please log in again.')).toBeVisible();
+  });
+
+  test('keeps a consent link in place while discovery is pending or unavailable', async () => {
+    const pending = Promise.withResolvers();
+    const defaultFetch = fetch.getMockImplementation();
+    fetch.mockImplementation((url, options) =>
+      url.endsWith('/.well-known/oauth-protected-resource/mcp')
+        ? pending.promise
+        : defaultFetch(url, options),
+    );
+    const path = '/connections/authorize?state=keep%26this';
+    window.history.replaceState({}, '', path);
+    render(<SessionApp />);
+    expect(await screen.findByText('Loading connections…')).toBeVisible();
+    expect(window.location.pathname + window.location.search).toBe(path);
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/.well-known/oauth-protected-resource/mcp'),
+      expect.objectContaining({ credentials: 'omit', headers: { Accept: 'application/json' } }),
+    );
+    await act(() => pending.resolve(reply({}, 503)));
+    expect(await screen.findByRole('button', { name: 'Reload page' })).toBeVisible();
+    expect(window.location.pathname + window.location.search).toBe(path);
+    expect(fetch.mock.calls.some(([url]) => url.includes('/auth/mcp/'))).toBe(false);
+  });
+
+  test('disabled MCP redirects old connection links without fetching consent', async () => {
+    mcpEnabled = false;
+    window.history.replaceState({}, '', '/connections/authorize?client_id=reader');
+    render(<SessionApp />);
+    expect(await screen.findByRole('heading', { name: 'Login' })).toBeVisible();
+    expect(screen.queryByText('Connect this application')).not.toBeInTheDocument();
+    expect(fetch.mock.calls.some(([url]) => url.includes('/auth/mcp/'))).toBe(false);
+    expect(window.location.pathname).toBe('/login');
+    expect(new URLSearchParams(window.location.search).get('next') || '').not.toContain(
+      '/connections',
+    );
+  });
+
+  test('retains the complete consent query through lazy login and account publication', async () => {
+    const pending = '/connections/authorize?state=keep%26this&client_id=reader';
+    window.history.replaceState({}, '', pending);
+    render(<SessionApp />);
+    const user = userEvent.setup();
+    await user.type(await screen.findByRole('textbox', { name: 'Email' }), 'reader@example.com');
+    expect(new URLSearchParams(window.location.search).get('next')).toBe(pending);
+    await user.type(screen.getByLabelText('Password', { exact: true }), 'password123');
+    await user.click(screen.getByRole('button', { name: 'Login' }));
+    expect(await screen.findByText('Connect this application')).toBeVisible();
+    expect(`${window.location.pathname}${window.location.search}`).toBe(pending);
+    expect(await screen.findByText('Signed in as Reader')).toBeVisible();
+  });
+
+  test('account replacement closes account menus and presents only the current profile', async () => {
+    const { startSession } = await import('./services/authentication/sessionState');
+    startSession(credentials);
+    window.history.replaceState({}, '', '/');
+    render(<SessionApp />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByLabelText('user profile'));
+    expect(screen.getByText('reader@example.com')).toBeVisible();
+    act(() =>
+      startSession({
+        access: 'next',
+        refresh: 'next-r',
+        username: 'Next',
+        email: 'next@example.com',
+      }),
+    );
+    expect(screen.queryByText('reader@example.com')).not.toBeInTheDocument();
+    await user.click(screen.getByLabelText('user profile'));
+    expect(screen.getByText('next@example.com')).toBeVisible();
+  });
+});

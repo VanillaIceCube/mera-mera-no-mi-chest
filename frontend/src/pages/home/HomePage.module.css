@@ -1,0 +1,83 @@
+.welcome {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  overflow: hidden;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: var(--surface-background);
+}
+.intro {
+  align-self: center;
+  padding: clamp(24px, 4vw, 52px);
+}
+.intro .title {
+  font-size: clamp(1.875rem, 3.1vw, 2.875rem);
+  line-height: 1.08;
+}
+.title span {
+  display: block;
+}
+.drawing {
+  display: grid;
+  min-height: 320px;
+  place-items: center;
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--action) 5%, var(--surface-background));
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--action) 22%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 14px 14px;
+}
+.stack {
+  position: relative;
+  width: 136px;
+  height: 136px;
+}
+.stack > div {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--action);
+  border-radius: 9px;
+  transform: translateY(var(--lift)) rotate(-30deg) skewX(30deg) scaleY(0.865);
+}
+.baseSheet {
+  --lift: 32px;
+  background: color-mix(in srgb, var(--action) 17%, var(--surface-background));
+}
+.gridSheet {
+  --lift: 0;
+  background-color: var(--surface-background);
+  background-image:
+    linear-gradient(to right, var(--divider) 1px, transparent 1px),
+    linear-gradient(var(--divider) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.coverSheet {
+  --lift: -32px;
+  display: grid;
+  place-items: center;
+  background: var(--action);
+}
+.coverSheet img {
+  width: 60%;
+  height: 60%;
+}
+@media (max-width: 650px) {
+  .welcome {
+    grid-template-columns: 1fr;
+  }
+  .drawing {
+    min-height: 162px;
+  }
+  .stack {
+    width: 92px;
+    height: 92px;
+  }
+  .baseSheet {
+    --lift: 20px;
+  }
+  .coverSheet {
+    --lift: -20px;
+  }
+}

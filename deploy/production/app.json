@@ -1,0 +1,108 @@
+{
+  "contract_version": 1,
+  "app": "fullstacktemplate",
+  "domain": "app.example.com",
+  "services": {
+    "backend": "backend",
+    "frontend": "frontend"
+  },
+  "containers": {
+    "backend": "fullstacktemplate-backend",
+    "frontend": "fullstacktemplate-frontend"
+  },
+  "database": {
+    "filename": "db.sqlite3",
+    "directory": "sqlite",
+    "target": "/data/db.sqlite3"
+  },
+  "egress": "fullstacktemplate_default",
+  "backend_networks": [
+    "fullstacktemplate-ingress",
+    "fullstacktemplate_default"
+  ],
+  "frontend_networks": [
+    "fullstacktemplate-ingress",
+    "fullstacktemplate_default"
+  ],
+  "backend_addresses": {},
+  "backend_required_env": [],
+  "frontend_port_bindings": [
+    []
+  ],
+  "gateway": {
+    "container": "host-ingress-proxy",
+    "project": "host-ingress",
+    "addresses": {},
+    "networks": {
+      "fullstacktemplate-ingress": {
+        "internal": false,
+        "subnet": "172.31.240.0/24",
+        "allowed": [
+          "host-ingress-proxy",
+          "fullstacktemplate-backend",
+          "fullstacktemplate-frontend"
+        ],
+        "required": [
+          "host-ingress-proxy",
+          "fullstacktemplate-backend",
+          "fullstacktemplate-frontend"
+        ]
+      }
+    }
+  },
+  "environment": {
+    "required": [
+      "DJANGO_SECRET_KEY",
+      "DJANGO_EMAIL_BACKEND",
+      "DJANGO_EMAIL_HOST_KEY",
+      "DJANGO_DEFAULT_FROM_EMAIL"
+    ],
+    "defaults": {
+      "DJANGO_EMAIL_HOST": "smtp.resend.com",
+      "DJANGO_EMAIL_PORT": "587",
+      "DJANGO_EMAIL_USE_TLS": "1",
+      "DJANGO_EMAIL_HOST_USER": "resend",
+      "DJANGO_EMAIL_TIMEOUT": "10",
+      "DJANGO_FEEDBACK_PUBLIC_ENABLED": "0",
+      "DJANGO_FEEDBACK_APP_VERSION": "",
+      "CLERK_KENT_APP_ID": "",
+      "CLERK_KENT_PRIVATE_KEY_JSON": "",
+      "FEEDBACK_TRIAGE_ENABLED": "0",
+      "FEEDBACK_TRIAGE_MODEL": "",
+      "FEEDBACK_SEARCH_REPOS": "",
+      "CLERK_KENT_OPENAI_API_KEY": ""
+    },
+    "fixed": {
+      "DJANGO_DEBUG": "0",
+      "DJANGO_MCP_ENABLED": "0",
+      "DJANGO_SQLITE_PATH": "/data/db.sqlite3",
+      "DJANGO_ALLOWED_HOSTS": "app.example.com",
+      "DJANGO_CORS_ALLOWED_ORIGINS": "https://app.example.com",
+      "DJANGO_CSRF_TRUSTED_ORIGINS": "https://app.example.com",
+      "DJANGO_FRONTEND_BASE_URL": "https://app.example.com",
+      "DJANGO_FEEDBACK_REPOSITORY": "VanillaIceCube/fullstack-template"
+    }
+  },
+  "readiness": {
+    "direct_url": "http://127.0.0.1:8000/api/notifications/",
+    "direct_status": 401,
+    "public": [
+      {
+        "path": "/",
+        "status": 200,
+        "body_contains": "<html",
+        "ignore_case": true
+      },
+      {
+        "path": "/api/notifications/",
+        "status": 401,
+        "content_type": "application/json",
+        "body_contains": "detail"
+      }
+    ]
+  },
+  "workflow": {
+    "extra_env": {},
+    "deployment_records": true
+  }
+}

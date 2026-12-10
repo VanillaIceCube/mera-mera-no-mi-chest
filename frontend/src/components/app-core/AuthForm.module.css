@@ -1,0 +1,110 @@
+.page {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  padding: clamp(24px, 6vw, 88px);
+}
+.layout {
+  width: min(100%, 980px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  background: var(--surface-background);
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: clamp(32px, 4vw, 56px);
+  min-height: 480px;
+  color: var(--surface-background);
+  background-color: var(--action);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 10%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 10%) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.wordmark {
+  font-size: clamp(2.75rem, 5vw, 4rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+}
+.column {
+  display: grid;
+  place-items: center;
+  padding: clamp(32px, 4vw, 64px);
+}
+.form {
+  width: min(100%, 400px);
+}
+.link {
+  color: var(--action);
+  text-underline-offset: 3px;
+}
+@media (max-width: 899.95px) {
+  .page {
+    background: var(--surface-background);
+    padding: 32px 16px;
+    align-content: start;
+  }
+  .layout {
+    display: block;
+    max-width: 400px;
+    border: 0;
+    overflow: visible;
+  }
+  .identity {
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 0;
+    color: var(--surface-text);
+    background: transparent;
+  }
+  .identity img {
+    width: 32px;
+    height: 32px;
+  }
+  .wordmark {
+    font-size: 1.125rem;
+    letter-spacing: -0.025em;
+  }
+  .column {
+    display: block;
+    padding: clamp(40px, 9vh, 88px) 0 24px;
+  }
+}
+
+.embedded .layout {
+  max-width: 100%;
+}
+.embedded .identity {
+  min-height: 320px;
+}
+.embedded .wordmark {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+}
+@media (max-width: 899.95px) {
+  .embedded {
+    background: var(--surface-background);
+    padding: 20px;
+    border: 1px solid var(--divider);
+    border-radius: 10px;
+  }
+  .embedded .identity {
+    min-height: 0;
+  }
+  .embedded .wordmark {
+    font-size: 1.125rem;
+  }
+  .embedded .column {
+    padding: 24px 0 0;
+  }
+}
