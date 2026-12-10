@@ -126,7 +126,7 @@ To run the same case in touch-enabled Chromium, install it once with
 
 ## 🛠️ Maintenance
 
-Use `package.json` for supported dependency ranges and `package-lock.json` for installed versions. Keep shared React dependencies aligned across the three apps and product-specific packages in their owning app. [Package manifest](package.json) · [Lockfile](package-lock.json)
+Use `package.json` for supported dependency ranges and `package-lock.json` for installed versions. Keep shared React dependencies aligned across FullStackTemplate and its applications and product-specific packages in their owning app. [Package manifest](package.json) · [Lockfile](package-lock.json)
 
 <a id="minimatch-override"></a>
 
