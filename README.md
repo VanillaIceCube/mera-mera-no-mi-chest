@@ -1,6 +1,8 @@
 # Mera Mera no Mi Chest
 
-A JudeVerse application built from [FullStackTemplate](https://github.com/VanillaIceCube/fullstack-template/tree/18fb91c5950e51658261feb34248592f810e7fe9), alongside [Notoli](https://github.com/VanillaIceCube/notoli) and [MacroMapper](https://github.com/VanillaIceCube/macromapper).
+Mera Mera no Mi Chest is a JudeVerse app in development for Richard's dog, Sabo. Its purpose is to control Sabo's custom dog feeder.
+
+The app is built from [FullStackTemplate](https://github.com/VanillaIceCube/fullstack-template/tree/18fb91c5950e51658261feb34248592f810e7fe9), alongside [Notoli](https://github.com/VanillaIceCube/notoli) and [MacroMapper](https://github.com/VanillaIceCube/macromapper).
 
 ## Local development
 
