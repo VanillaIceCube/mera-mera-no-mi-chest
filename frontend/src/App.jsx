@@ -1,32 +1,28 @@
 import { getSessionVersion } from './services/authentication/sessionState';
-import { sendSampleNotification } from './services/notifications/notificationApiClient';
-import useSession, { useSessionGuard } from './hooks/authentication/useSession';
+import useSession from './hooks/authentication/useSession';
 import RouteContent from './components/app-core/RouteContent';
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import appTheme from './theme';
-import { lazy, use, useCallback, useRef, useState } from 'react';
-import { BrowserRouter as Router, Navigate, Route, Routes, useMatch } from 'react-router';
+import { lazy, useCallback, useRef, useState } from 'react';
+import {
+  BrowserRouter as Router,
+  Navigate,
+  Route,
+  Routes,
+  useMatch,
+  useNavigate,
+} from 'react-router';
 import AppHeader from './components/app-core/AppHeader';
 import AppNavigationDrawer from './components/app-core/AppNavigationDrawer';
 import SettingsDialog from './components/app-core/SettingsDialog';
 import AppSettings from './components/app/AppSettings';
 import AppSnackbar from './components/app-core/AppSnackbar';
 import AuthenticatedRoute from './components/app-core/AuthenticatedRoute';
-import McpRouteGuard, {
-  McpAvailabilityContext,
-  McpAvailabilityProvider,
-} from './components/app-core/McpAvailability';
+import McpRouteGuard, { McpAvailabilityProvider } from './components/app-core/McpAvailability';
 import NavigationBridge from './components/app-core/NavigationBridge';
 import { usePageGestures } from './hooks/gestures/usePageGestures';
 
-const AccountAccessPage = lazy(() => import('./pages/authentication/AccountAccessPage'));
-const SettingsDemoPage = lazy(() => import('./pages/components/SettingsDemoPage'));
-const RecoveryPage = lazy(() => import('./pages/components/RecoveryPage'));
-const NotificationsPage = lazy(() => import('./pages/services/NotificationsPage'));
-const EmailPage = lazy(() => import('./pages/services/EmailPage'));
 const HomePage = lazy(() => import('./pages/home/HomePage'));
-const CalendarPage = lazy(() => import('./pages/components/CalendarPage'));
-const StatusMessagesPage = lazy(() => import('./pages/components/StatusMessagesPage'));
 const ForgotPassword = lazy(() => import('./pages/authentication/ForgotPassword'));
 const Login = lazy(() => import('./pages/authentication/Login'));
 const Register = lazy(() => import('./pages/authentication/Register'));
@@ -37,40 +33,37 @@ const OAuthConsent = lazy(() =>
 );
 
 function ApplicationSession({ showSnackbar }) {
+  const navigate = useNavigate();
+  const [feederSelection, setFeederSelection] = useState({ id: null, revision: 0 });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerGestureRef = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [notificationRevision, setNotificationRevision] = useState(0);
-  const isCurrentSession = useSessionGuard();
   const { accessToken } = useSession();
   const connectionsRoute = useMatch('/connections');
   const approvalRoute = useMatch('/connections/authorize');
-  const connectionsEnabled = use(McpAvailabilityContext) === 'enabled';
   const gesturesEnabled = Boolean(accessToken) && !drawerOpen && !settingsOpen;
   const openDrawer = () => setDrawerOpen(true);
   const { gestureRef } = usePageGestures({
-    active: !approvalRoute && !(connectionsRoute && connectionsEnabled),
+    active: !approvalRoute && !connectionsRoute,
     enabled: gesturesEnabled,
     onOpenDrawer: openDrawer,
     drawerGestureRef,
   });
-  async function sendSample() {
-    await sendSampleNotification();
-    if (isCurrentSession()) setNotificationRevision((revision) => revision + 1);
-  }
 
   return (
     <>
       <NavigationBridge />
-      <AppHeader
-        title="Mera Mera no Mi Chest"
-        setDrawerOpen={setDrawerOpen}
-        notificationRevision={notificationRevision}
-      />
+      <AppHeader title="Mera Mera no Mi Chest" setDrawerOpen={setDrawerOpen} />
       <AppNavigationDrawer
         open={drawerOpen}
         setOpen={setDrawerOpen}
         drawerGestureRef={drawerGestureRef}
+        onSelectFeeder={(feeder) => {
+          // Reload the list even when editing the feeder already selected on Home.
+          setFeederSelection(({ revision }) => ({ id: feeder?.id, revision: revision + 1 }));
+          setDrawerOpen(false);
+          navigate('/');
+        }}
         onOpenSettings={() => {
           setDrawerOpen(false);
           setSettingsOpen(true);
@@ -94,7 +87,7 @@ function ApplicationSession({ showSnackbar }) {
           <Route
             path="/connections"
             element={
-              <McpRouteGuard allowPreview>
+              <McpRouteGuard>
                 <AuthenticatedRoute>
                   <ConnectedApps
                     gesturesEnabled={gesturesEnabled}
@@ -105,66 +98,6 @@ function ApplicationSession({ showSnackbar }) {
               </McpRouteGuard>
             }
           />
-          <Route
-            path="/components/calendar"
-            element={
-              <AuthenticatedRoute>
-                <CalendarPage />
-              </AuthenticatedRoute>
-            }
-          />
-          <Route
-            path="/components/status-messages"
-            element={
-              <AuthenticatedRoute>
-                <StatusMessagesPage showSnackbar={showSnackbar} />
-              </AuthenticatedRoute>
-            }
-          />
-          <Route
-            path="/components/feedback"
-            element={<Navigate to="/components/status-messages" replace />}
-          />
-          <Route
-            path="/pages/account-access"
-            element={
-              <AuthenticatedRoute>
-                <AccountAccessPage />
-              </AuthenticatedRoute>
-            }
-          />
-          <Route
-            path="/components/settings-dialog"
-            element={
-              <AuthenticatedRoute>
-                <SettingsDemoPage />
-              </AuthenticatedRoute>
-            }
-          />
-          <Route
-            path="/components/loading-recovery"
-            element={
-              <AuthenticatedRoute>
-                <RecoveryPage />
-              </AuthenticatedRoute>
-            }
-          />
-          <Route
-            path="/services/notifications"
-            element={
-              <AuthenticatedRoute>
-                <NotificationsPage sendSample={sendSample} />
-              </AuthenticatedRoute>
-            }
-          />
-          <Route
-            path="/services/email"
-            element={
-              <AuthenticatedRoute>
-                <EmailPage />
-              </AuthenticatedRoute>
-            }
-          />
           <Route path="/login" element={<Login showSnackbar={showSnackbar} />} />
           <Route path="/register" element={<Register showSnackbar={showSnackbar} />} />
           <Route path="/forgot-password" element={<ForgotPassword showSnackbar={showSnackbar} />} />
@@ -173,7 +106,11 @@ function ApplicationSession({ showSnackbar }) {
             path="/"
             element={
               <AuthenticatedRoute>
-                <HomePage onOpenComponents={() => setDrawerOpen(true)} />
+                <HomePage
+                  key={feederSelection.revision}
+                  initialFeederId={feederSelection.id}
+                  onOpenDrawer={openDrawer}
+                />
               </AuthenticatedRoute>
             }
           />

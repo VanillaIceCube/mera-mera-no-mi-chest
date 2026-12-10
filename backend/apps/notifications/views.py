@@ -4,7 +4,6 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from .models import Notification
 from .serializers import NotificationSerializer
@@ -47,19 +46,3 @@ class NotificationViewSet(viewsets.ModelViewSet):
         with transaction.atomic():
             deleted, _ = self.get_queryset().delete()
         return Response({"deleted": deleted}, status=status.HTTP_200_OK)
-
-
-class SampleNotificationView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def post(self, request):
-        notification = Notification.objects.create(
-            recipient=request.user,
-            event_type=Notification.EVENT_SYSTEM,
-            title="Your sample notification",
-            message="Open the calendar to choose a date.",
-            target_path="/components/calendar",
-        )
-        return Response(
-            NotificationSerializer(notification).data, status=status.HTTP_201_CREATED
-        )

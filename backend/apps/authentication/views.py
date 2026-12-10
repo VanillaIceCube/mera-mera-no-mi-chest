@@ -12,7 +12,7 @@ from django.db import IntegrityError, transaction
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import status
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -116,22 +116,6 @@ class EmailTokenObtainPairView(TokenObtainPairView):
     serializer_class = EmailTokenObtainPairSerializer
 
 
-def _password_reset_email(reset_link):
-    return "Reset your Mera Mera no Mi Chest password", (
-        "We received a request to reset your password.\n\n"
-        f"Use this link to reset it:\n{reset_link}\n\n"
-        "If you did not request this, you can ignore this email."
-    )
-
-
-class PasswordResetEmailPreview(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        subject, body = _password_reset_email("https://example.test/reset-password")
-        return Response({"subject": subject, "body": body})
-
-
 class ForgotPasswordView(APIView):
     permission_classes = [AllowAny]
 
@@ -144,10 +128,14 @@ class ForgotPasswordView(APIView):
         user = User.objects.filter(email__iexact=email, is_active=True).first()
         if user and user.has_usable_password():
             reset_link = _build_password_reset_link(user)
-            subject, body = _password_reset_email(reset_link)
+            body = (
+                "We received a request to reset your password.\n\n"
+                f"Use this link to reset it:\n{reset_link}\n\n"
+                "If you did not request this, you can ignore this email."
+            )
             try:
                 send_mail(
-                    subject,
+                    "Reset your Mera Mera no Mi Chest password",
                     body,
                     settings.DEFAULT_FROM_EMAIL,
                     [user.email],

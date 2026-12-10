@@ -2,36 +2,36 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mera-mera-no-mi-chest",
   "version": "0.1.0",
-  "description": "Starter ChatGPT package for a derived application; initialize and enable MCP before use.",
+  "description": "Check your Mera Mera no Mi Chest connection, access account settings and submit public feedback.",
   "author": {
     "name": "Jude Andrew Alaba",
     "url": "https://github.com/VanillaIceCube"
   },
-  "homepage": "https://app.example.com",
+  "homepage": "https://sabo.judeandrewalaba.com",
   "repository": "https://github.com/vanillaicecube/mera-mera-no-mi-chest",
   "keywords": [
     "mcp",
-    "template",
-    "development"
+    "dog feeder",
+    "feedback"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Mera Mera no Mi Chest",
-        "shortDescription": "Connect your application",
-        "longDescription": "Connect to Mera Mera no Mi Chest. Initialize the application, implement its tools, configure its HTTPS origin, enable MCP, and register the public OAuth client before connecting. The template supports a connection check, account settings and posting public feedback on GitHub.",
+        "shortDescription": "Connect to Sabo’s Galley",
+        "longDescription": "Check your connection to Sabo’s Galley, access account settings and post feedback publicly on GitHub. This connector cannot operate a feeder.",
         "developerName": "Jude Andrew Alaba",
         "category": "Developer Tools",
         "capabilities": [
           "Read",
           "Write"
         ],
-        "websiteURL": "https://app.example.com",
+        "websiteURL": "https://sabo.judeandrewalaba.com",
         "supportURL": "https://github.com/vanillaicecube/mera-mera-no-mi-chest/issues",
         "composerIcon": "./assets/logo.svg",
         "logo": "./assets/logo.svg",
         "defaultPrompt": [
-          "Check my application connection."
+          "Check my connection to Sabo’s Galley."
         ]
       }
     }

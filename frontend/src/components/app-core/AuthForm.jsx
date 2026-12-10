@@ -10,56 +10,48 @@ export function AuthLink({ to, children }) {
   );
 }
 
-export default function AuthForm({
-  title,
-  onSubmit,
-  isSubmitting,
-  submitLabel,
-  footer,
-  children,
-  embedded = false,
-}) {
-  const Frame = embedded ? 'section' : 'main';
+export default function AuthForm({ title, onSubmit, isSubmitting, submitLabel, footer, children }) {
   return (
-    <Frame className={embedded ? styles.embedded : styles.page}>
+    <main className={styles.page}>
       <div className={styles.layout}>
-        <div className={styles.identity}>
-          <img
-            alt=""
-            src={import.meta.env.BASE_URL + 'mera-mera-no-mi-chest-mark.svg'}
-            width="52"
-            height="52"
-          />
-          <span className={styles.wordmark}>Mera Mera no Mi Chest</span>
-        </div>
-        <div className={styles.column}>
-          <Box
-            component="form"
-            className={styles.form}
-            aria-label={title}
-            autoComplete={embedded ? 'off' : 'on'}
-            onSubmit={(event) => {
-              event.preventDefault();
-              onSubmit();
-            }}
-          >
-            <Typography component={embedded ? 'h2' : 'h1'} variant="h4" sx={{ mb: 3 }}>
-              {title}
-            </Typography>
-            <Stack spacing={2.5}>
-              {children}
-              <Button fullWidth type="submit" disabled={isSubmitting} variant="contained">
-                {submitLabel}
-              </Button>
-              {footer && (
-                <Typography variant="body2" color="text.secondary">
-                  {footer}
-                </Typography>
-              )}
-            </Stack>
-          </Box>
-        </div>
+        <header className="galley-brand">
+          <p className="eyebrow">Richard’s dog feeder</p>
+          <p className="wordmark">
+            Sabo’s <em>Galley</em>
+          </p>
+        </header>
+        <Box
+          component="form"
+          className={styles.form}
+          aria-label={title}
+          autoComplete="on"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSubmit();
+          }}
+        >
+          <Typography component="h1" variant="h4" sx={{ mb: 3 }}>
+            {title}
+          </Typography>
+          <Stack spacing={2.5}>
+            {children}
+            <Button
+              className={styles.submit}
+              fullWidth
+              type="submit"
+              disabled={isSubmitting}
+              variant="contained"
+            >
+              {submitLabel}
+            </Button>
+            {footer && (
+              <Typography variant="body2" color="text.secondary">
+                {footer}
+              </Typography>
+            )}
+          </Stack>
+        </Box>
       </div>
-    </Frame>
+    </main>
   );
 }

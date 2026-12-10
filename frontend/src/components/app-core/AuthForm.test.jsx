@@ -13,7 +13,8 @@ describe('AuthForm', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Recover access' })).toBeVisible();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByText('Mera Mera no Mi Chest')).toBeVisible();
+    expect(screen.getByText('Richard’s dog feeder')).toBeVisible();
+    expect(screen.getByText('Galley').parentElement).toHaveTextContent('Sabo’s Galley');
     expect(screen.getByText('Enter your email to receive a reset link.')).toBeVisible();
   });
 

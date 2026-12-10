@@ -1,6 +1,6 @@
 # 🔌 Mera Mera no Mi Chest MCP
 
-FullStackTemplate provides the shared MCP transport and OAuth framework used by Notoli, MacroMapper and [Mera Mera no Mi Chest](https://github.com/VanillaIceCube/mera-mera-no-mi-chest). Its optional application registry exposes a connection check, account settings and public feedback.
+FullStackTemplate provides the shared MCP transport and OAuth framework used by Notoli, MacroMapper and [Mera Mera no Mi Chest](https://github.com/VanillaIceCube/mera-mera-no-mi-chest). Mera’s connector supports connection checks, account settings and public feedback. It cannot operate a feeder.
 
 ## 🧭 Structure
 
@@ -33,16 +33,16 @@ before tool dispatch. Exception bodies, tokens and record identifiers never ente
 these challenges. App-owned `permissions.py` defines scopes and live principal
 checks; `framework/oauth.py` retains the OAuth lifecycle.
 
-### Enabling a derived application
+### Enable MCP locally
 
-The template ships the Python dependencies with MCP disabled. Enable the backend profile and run migrations against an isolated development database before registering a client:
+Mera includes the Python dependencies and disables MCP by default. Enable the backend profile and run migrations against an isolated development database before registering a client:
 
 ```sh
 export DJANGO_MCP_ENABLED=1
 export DJANGO_MCP_BASE_URL=http://localhost:8000
 uv run --locked --project backend python backend/manage.py migrate
 uv run --locked --project backend python backend/manage.py createapplication public authorization-code \
-  --client-id mera-mera-no-mi-chest-chatgpt --name 'FullStackTemplate for ChatGPT' \
+  --client-id mera-mera-no-mi-chest-chatgpt --name 'Mera Mera no Mi Chest for ChatGPT' \
   --redirect-uris 'https://client.example/callback'
 cd backend
 uv run --locked uvicorn config.asgi:application --port 8000 --no-proxy-headers
@@ -52,11 +52,11 @@ Use a public authorization-code client with S256 PKCE and authentication method 
 
 Check the success message and the saved entry in Django admin. The command can exit successfully after a duplicate ID or invalid callback leaves the database unchanged. Edit an existing registration explicitly in admin.
 
-Set `DJANGO_FRONTEND_BASE_URL` to the browser origin. The frontend reads this backend’s public OAuth resource metadata to discover whether MCP is enabled. The template production profile leaves MCP off.
+Set `DJANGO_FRONTEND_BASE_URL` to the browser origin. The frontend reads this backend’s public OAuth resource metadata to discover whether MCP is enabled. Mera’s production profile leaves MCP off.
 
-The default registry is `apps.mcp.tools.server.create_server`. A derived application can select a different registry with `DJANGO_MCP_SERVER_FACTORY`. [Template tools](#application-tools)
+The default registry is `apps.mcp.tools.server.create_server`. Override it with `DJANGO_MCP_SERVER_FACTORY`. [Application tools](#application-tools)
 
-For real adoption, configure an application-owned factory returning
+When adding tools, use Mera’s factory returning
 `create_server(instructions=...)`, explicitly declare OAuth scopes and required
 scopes, and register tools with typed inputs/outputs, bounded results, accurate
 read/write/destructive/idempotent annotations and OAuth scope metadata. Resolve
@@ -87,7 +87,7 @@ inside the framework transaction before applying `allow`/`cancel`.
 `GET/POST /auth/mcp/action-approval/` accepts only the app user's JWT. Signed tickets
 bind user, opaque reference and exact preview digest for five minutes; POST
 rechecks under the same transaction. Unconfigured applications return 404.
-MacroMapper and Notoli each configure their own approval handler. FullStackTemplate leaves the hook unconfigured. The existing React action mode renders complete safe-text
+MacroMapper and Notoli each configure their own approval handler. Mera leaves the hook unconfigured. The existing React action mode renders complete safe-text
 previews and explicit decisions; credentials/tickets never enter URLs.
 
 OAuth tokens are distinct from REST JWTs. The provider requires the exact `/mcp`
@@ -114,23 +114,23 @@ Keep the backend on a private network. Set `DJANGO_TRUSTED_PROXY_IPS` to the rev
 
 `get_feedback_board` uses the baseline grant to return the configured public GitHub board. When publishing is disabled, its repository and URL are null. To use `post_feedback`, grant `mera-mera-no-mi-chest:feedback` and confirm the user wants the exact description posted publicly. Pass the discovered repository, kind, description and a new submission UUID. Reuse the same UUID and arguments on retry. The tool returns the issue number and URL. Both the form and MCP share a ten-submission hourly limit per account.
 
-`connection_status` checks the baseline `mera-mera-no-mi-chest:connect` grant. Both `get_settings` and `update_settings` additionally require consent to `mera-mera-no-mi-chest:settings`. Both accept zero arguments and return `{}` while the template defines no preference fields. An explicit update saves the connected user's settings record. Repeating it is safe. These tools share the account service with the [REST endpoint](../../README.md#account-settings-api).
+`connection_status` checks the baseline `mera-mera-no-mi-chest:connect` grant. Both `get_settings` and `update_settings` additionally require consent to `mera-mera-no-mi-chest:settings`. Both accept zero arguments and return `{}` until Mera defines account preferences. An explicit update saves the connected user's settings record. Repeating it is safe. These tools share the account service with the [REST endpoint](../../README.md#account-settings-api).
 
 <a id="chatgpt"></a>
 
 ## 💬 ChatGPT connection and branding
 
-### Prepare a derived application
+### Prepare the connector
 
-Replace `app.example.com`, the client ID, scopes, name, slug and artwork in the starter files. Register the app’s tools and permissions, enable the HTTPS deployment and register the callback supplied by ChatGPT. Review the listing metadata before packaging. [Enable an application](#enabling-a-derived-application)
+Both manifests target `https://sabo.judeandrewalaba.com`. Enable production MCP before packaging the connector. Verify that the registered client ID and scopes match `mcp.json` and register the callback supplied by ChatGPT. [Local setup](#enable-mcp-locally)
 
 <a id="-files"></a>
 
 ### Connection files
 
-- [`plugin.json`](chatgpt/plugin.json): starter listing metadata and presentation.
+- [`plugin.json`](chatgpt/plugin.json): Mera’s listing and presentation.
 - [`mcp.json`](chatgpt/mcp.json): predefined public OAuth client and the connection, settings and public feedback permissions requested during consent.
-- [`assets/logo.svg`](chatgpt/assets/logo.svg): FullStackTemplate's layered-code mark; derived applications should supply their own branding.
+- [`assets/logo.svg`](chatgpt/assets/logo.svg): current connector icon.
 
 The folder contains source metadata and artwork only. There are no local package
 or listing builders. Its `.gitignore` excludes ZIP exports and account-specific

@@ -1,26 +1,26 @@
 import { createTheme } from '@mui/material/styles';
 
 const colors = {
-  canvas: '#f1f5f9',
-  surface: '#ffffff',
-  ink: '#142338',
-  secondary: '#475569',
-  rule: '#cbd5e1',
-  control: '#64748b',
-  action: '#1849c6',
-  hover: '#123a9f',
+  surface: '#fcf5e3',
+  field: '#fffaf0',
+  ink: '#172d37',
+  secondary: '#43565a',
+  rule: '#b9aa8e',
+  control: '#887758',
+  action: '#ab3321',
+  hover: '#912817',
 };
 const overlay = {
-  border: '1px solid ' + colors.rule,
-  borderRadius: 10,
-  boxShadow: '0 8px 32px rgb(20 35 56 / 14%)',
+  border: '2px solid ' + colors.ink,
+  borderRadius: 8,
+  boxShadow: '3px 3px ' + colors.ink,
 };
 
 export default createTheme({
   palette: {
     primary: { main: colors.action, dark: colors.hover, contrastText: colors.surface },
     text: { primary: colors.ink, secondary: colors.secondary },
-    background: { default: colors.canvas, paper: colors.surface },
+    background: { default: colors.surface, paper: colors.surface },
     divider: colors.rule,
     error: { main: '#b42318' },
     success: { main: '#166534' },
@@ -40,13 +40,36 @@ export default createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         ':root': {
-          '--page-background': colors.canvas,
-          '--page-text': colors.ink,
+          '--page-background': colors.surface,
           '--surface-background': colors.surface,
+          '--field-background': colors.field,
+          '--selected-background': '#f4dc9d',
           '--surface-text': colors.ink,
           '--secondary-text': colors.secondary,
           '--divider': colors.rule,
           '--action': colors.action,
+          '--action-hover': colors.hover,
+          '--action-text': '#fff9e8',
+          '--action-disabled': '#715641',
+        },
+        '.galley-brand': {
+          textAlign: 'center',
+          borderBlock: '4px double #96815b',
+          padding: '22px 0',
+          '& .eyebrow': {
+            margin: 0,
+            color: '#79522b',
+            fontSize: '0.72rem',
+            fontWeight: 700,
+            letterSpacing: '0.15em',
+            textTransform: 'uppercase',
+          },
+          '& .wordmark': {
+            margin: '4px 0 0',
+            font: '500 clamp(48px, 13vw, 68px)/1.04 Georgia, serif',
+            letterSpacing: '-0.065em',
+            '& em': { color: colors.action },
+          },
         },
         ':focus-visible, .MuiButtonBase-root.Mui-focusVisible': {
           outline: '2px solid ' + colors.action,
@@ -71,12 +94,12 @@ export default createTheme({
     },
     MuiPopover: { styleOverrides: { paper: overlay } },
     MuiMenu: { styleOverrides: { paper: overlay } },
+    MuiDialog: { styleOverrides: { paper: overlay } },
+    MuiDialogTitle: { styleOverrides: { root: { fontFamily: 'Georgia, serif' } } },
     MuiTextField: {
       styleOverrides: {
         root: {
-          variants: [
-            { props: { variant: 'outlined' }, style: { backgroundColor: colors.surface } },
-          ],
+          variants: [{ props: { variant: 'outlined' }, style: { backgroundColor: colors.field } }],
         },
       },
     },

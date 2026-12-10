@@ -1,6 +1,6 @@
 # 🖥️ Mera Mera no Mi Chest frontend
 
-The React frontend uses Vite and Material UI for authentication, navigation and the starter home page.
+Sabo’s Galley uses React, Vite and Material UI. Signed-in users can manage feeders and record simulated snacks.
 
 ## 🧭 Structure
 
@@ -9,11 +9,13 @@ Start with the entry points below. The architecture guide covers folder ownershi
 | To change | Start here |
 | --- | --- |
 | Routes and layout | [App](src/App.jsx) |
-| Account settings | [Shared dialog](src/components/app-core/SettingsDialog.jsx), [template preferences](src/components/app/AppSettings.jsx) |
+| Account settings | [Shared dialog](src/components/app-core/SettingsDialog.jsx), [account preferences](src/components/app/AppSettings.jsx) |
 | Header and notifications | [AppHeader](src/components/app-core/AppHeader.jsx), [NotificationsMenu](src/components/app-core/NotificationsMenu.jsx) |
 | Sign-in, registration, and password reset | [AuthForm](src/components/app-core/AuthForm.jsx) and [route pages](src/pages/authentication/) |
 | Shared colors, typography, and component styles | [Theme](src/theme.js) |
-| Home page | [HomePage](src/pages/home/HomePage.jsx) |
+| Feeder selection and snacks | [HomePage](src/pages/home/HomePage.jsx) |
+| Add, edit, or delete a feeder | [DrawerFeeders](src/components/app/DrawerFeeders.jsx) |
+| Loading and saving feeders | [Feeder list hook](src/hooks/feeders/useFeederList.js) and [API client](src/services/feeders/feederClient.js) |
 
 ## 💻 Local development
 
@@ -48,8 +50,8 @@ to another route clears that route's error state. The build emits separate page
 chunks; shared vendor code remains part of the signed-out dependency graph.
 
 Public routes are `/login`, `/register`, `/forgot-password`, and
-`/reset-password?uid=...&token=...`. `/` is the protected starter page. Unknown
-routes resolve to that protected page.
+`/reset-password?uid=...&token=...`. The feeder dashboard at `/` requires sign-in.
+Unknown routes redirect there.
 
 Authentication-page destinations use React Router links with real `href` values,
 keyboard activation and native new-tab behavior. Connected Apps is discoverable
@@ -65,7 +67,7 @@ Protected requests add the stored JWT when the caller omits authorization. Publi
 
 `useNotifications` owns unread state, retries and item or bulk action locks. Ignore stale responses after unmount, an account switch or a newer mutation. Token rotation preserves pending work. Keep failed actions retryable and navigate only after a valid mark-read response. [Notification hook](src/hooks/notifications/useNotifications.js)
 
-At `/connections/authorize?approval_id=<opaque UUID>`, load the preview with the app JWT, render untrusted content as text and submit the signed ticket only after an explicit decision. A stale ticket requires a fresh preview. Serve this page in a top-level window with `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `no-store` and `no-referrer`. Derived apps supply their own approval handler. [MCP consent and approval](../backend/apps/mcp/README.md#browser-consent-and-credentials)
+At `/connections/authorize?approval_id=<opaque UUID>`, load the preview with the app JWT, render untrusted content as text and submit the signed ticket only after an explicit decision. A stale ticket requires a fresh preview. Serve this page in a top-level window with `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `no-store` and `no-referrer`. Mera has no action approval handler yet. With MCP disabled, connection links return to the dashboard. [MCP consent and approval](../backend/apps/mcp/README.md#browser-consent-and-credentials)
 
 ### Connections response contract
 
@@ -75,15 +77,13 @@ Consent, decision, listing and revocation require a JSON object on success. For 
 
 Put shared styling and document defaults in the Material UI theme and `MuiCssBaseline`. For component-specific CSS, import a sibling `Name.module.css` with the component’s basename. Use Material UI props for small spacing adjustments. [Notification menu styles](src/components/app-core/NotificationsMenu.module.css)
 
-Use [Calendar](src/components/app-core/Calendar.jsx) for date-only fields. Pass a label, a `YYYY-MM-DD` string or `null` as the value, and an `onChange` handler. Required dates omit the Clear date action.
-
 Use the shared theme for page and surface colors, Material UI controls and keyboard focus. Keep sibling JSX sections in visual order so keyboard navigation follows the screen. [Theme](src/theme.js)
 
 ### Foundations
 
-- Blueprint uses a mist canvas, white surfaces, ink text and cobalt actions. Set the palette, typography and focus treatment in `src/theme.js`. Component styles consume the CSS variables exposed by the theme.
+- Set the cream surfaces, navy text, red actions and focus styles in `src/theme.js`. Component styles use the theme’s CSS variables.
 - Replace `public/mera-mera-no-mi-chest-mark.svg` for the wordmark icon and browser install surfaces. Update the connector copy in `backend/apps/mcp/chatgpt/assets/logo.svg`, the browser title and theme color in `index.html`, and install metadata in `public/manifest.json`.
-- At 900 px the auth layout switches from a compact wordmark above the form to a two-column layout with a cobalt construction grid. The form column is capped at 400 px.
+- The dashboard and sign-in forms use a single column capped at 400 px. The dashboard heading is **Sabo’s Galley**. Authentication pages use the form title. The `.galley-brand` styles in `src/theme.js` keep the wordmark consistent.
 
 ### Authentication
 
@@ -96,10 +96,8 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 ### Application shell
 
-- Home welcomes the signed-in user and opens the component navigation through Explore components. The drawer groups the Home link under Pages and the protected Calendar and Status messages examples under Components. The examples use the shared date picker and the application snackbar. Services → MCP connections opens the protected `/connections` page. With MCP disabled, it shows a read-only example. With MCP enabled, it lists the account’s authorized apps and is also reachable from Profile → Connected Apps.
-- Pages → Account access uses read-only sample details to walk through sign-in, registration and both password recovery screens. Components also includes Settings dialog and Loading & recovery. Their controls change demo-local state.
-- Services → Notifications creates an unread sample for the current account and refreshes its bell. The notification opens Calendar. Services → Email renders the Django password-reset message with an example link and opens the reset form preview.
-- Register component pages in `src/App.jsx` and their navigation links in `AppNavigationDrawer.jsx`. Replace the display name in the shell and shared auth form when branding a downstream app.
+- Home lets the signed-in user choose a feeder and record a snack time. Hardware control is still in development. The drawer provides feeder management, a Home link, Settings and Send feedback when feedback is enabled.
+- The header contains notifications and the profile menu. The profile menu includes Logout and, when MCP is enabled, Connected Apps.
 - Add future product routes behind `AuthenticatedRoute` unless they are
   intentionally public.
 
@@ -109,7 +107,7 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 Use the real router and Material UI controls in tests. Cover sign-in, account changes, redirect safety and failed lazy imports at the shell. The startup test boots the real React root, checks the signed-out form and exercises theme and focus behavior. [Startup test](src/index.test.jsx) · [Test placement](../docs/ARCHITECTURE.md#frontend)
 
-Use [usePageGestures](src/hooks/gestures/usePageGestures.js) on the current page surface. Pass the navigation action and the gesture ref from [GestureDrawer](src/components/app-core/GestureDrawer.jsx) to show the drawer during a swipe. Refreshable pages provide an async data reload and render [PullToRefreshIndicator](src/components/app-core/PullToRefreshIndicator.jsx) before their content. Keep existing data visible and report refresh failures through the page's usual error UI. A deliberate gesture can start on ordinary buttons, including their icons. Taps still activate those controls. Checkbox labels can opt in with `data-page-gesture-start`. Disable gestures while edits or dialogs are active. Use the `data-page-gestures-ignore` attribute on controls or regions that own their touch interactions, such as date navigation. Notoli and MacroMapper keep matching copies of the shared gesture code.
+Use [usePageGestures](src/hooks/gestures/usePageGestures.js) on the current page surface. Pass the navigation action and the gesture ref from [GestureDrawer](src/components/app-core/GestureDrawer.jsx) to show the drawer during a swipe. Refreshable pages provide an async data reload and render [PullToRefreshIndicator](src/components/app-core/PullToRefreshIndicator.jsx) before their content. Keep existing data visible and report refresh failures through the page's usual error UI. A deliberate gesture can start on ordinary buttons, including their icons. Taps still activate those controls. Checkbox labels can opt in with `data-page-gesture-start`. Disable gestures while edits or dialogs are active. Use the `data-page-gestures-ignore` attribute on controls or regions that own their touch interactions. Notoli and MacroMapper keep matching copies of the shared gesture code.
 
 Run these from `frontend/`. The production build also runs strict lint. Use `npm run lint:fix` to apply available fixes.
 
@@ -120,8 +118,7 @@ npm run format:check
 npm run build
 ```
 
-The phone dismissal regression lives in `Calendar.test.jsx` and runs with `npm test`.
-To run the same case in touch-enabled Chromium, install it once with
+To check the feedback dialog layout in touch-enabled Chromium, install it once with
 `npx playwright install chromium` and run `npm run test:browser`.
 
 ## 🛠️ Maintenance

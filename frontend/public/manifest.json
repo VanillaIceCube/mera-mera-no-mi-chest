@@ -1,7 +1,7 @@
 {
-  "short_name": "Mera Mera no Mi Chest",
+  "short_name": "Sabo’s Galley",
   "name": "Mera Mera no Mi Chest",
-  "description": "Mera Mera no Mi Chest full-stack application.",
+  "description": "Manage Sabo’s feeders and check when his last snack was recorded.",
   "icons": [
     {
       "src": "mera-mera-no-mi-chest-mark.svg",
@@ -12,6 +12,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#ffffff",
-  "background_color": "#f1f5f9"
+  "theme_color": "#fcf5e3",
+  "background_color": "#fcf5e3"
 }

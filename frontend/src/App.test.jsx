@@ -15,15 +15,15 @@ describe('App', () => {
   });
 
   test('shows the protected application shell to signed-in users', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([])));
     sessionStorage.setItem('accessToken', 'token');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([])));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json([])),
+    );
     render(<App />);
 
     expect(await screen.findByText('Mera Mera no Mi Chest')).toBeInTheDocument();
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Welcome to Mera Mera no Mi Chest!' }),
-    ).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sabo’s Galley' })).toBeVisible();
     expect(screen.getByLabelText('notifications')).toBeInTheDocument();
     expect(screen.getByLabelText('user profile')).toBeInTheDocument();
     expect(screen.getByLabelText('menu')).toBeInTheDocument();
@@ -67,7 +67,6 @@ describe('real session route lifecycle', () => {
             }),
           );
         if (url.includes('/api/expired/')) return Promise.resolve(reply({}, 401));
-        if (url.includes('/diary/')) return Promise.resolve(reply({ meals: [], totals: [] }));
         return Promise.resolve(reply([]));
       }),
     );
@@ -225,12 +224,23 @@ describe('real session route lifecycle', () => {
     expect(fetch.mock.calls.some(([url]) => url.includes('/auth/mcp/'))).toBe(false);
   });
 
+  test('a signed-in visit to disabled connections returns to the feeder dashboard', async () => {
+    mcpEnabled = false;
+    const { startSession } = await import('./services/authentication/sessionState');
+    startSession(credentials);
+    window.history.replaceState({}, '', '/connections');
+    render(<SessionApp />);
+    expect(await screen.findByRole('heading', { name: 'Sabo’s Galley' })).toBeVisible();
+    expect(window.location.pathname).toBe('/');
+    expect(fetch.mock.calls.some(([url]) => url.includes('/auth/mcp/'))).toBe(false);
+  });
+
   test('disabled MCP redirects old connection links without fetching consent', async () => {
     mcpEnabled = false;
     window.history.replaceState({}, '', '/connections/authorize?client_id=reader');
     render(<SessionApp />);
     expect(await screen.findByRole('heading', { name: 'Login' })).toBeVisible();
-    expect(screen.queryByText('Connect this application')).not.toBeInTheDocument();
+    expect(screen.queryByText('Connect to Mera Mera no Mi Chest')).not.toBeInTheDocument();
     expect(fetch.mock.calls.some(([url]) => url.includes('/auth/mcp/'))).toBe(false);
     expect(window.location.pathname).toBe('/login');
     expect(new URLSearchParams(window.location.search).get('next') || '').not.toContain(
@@ -247,7 +257,7 @@ describe('real session route lifecycle', () => {
     expect(new URLSearchParams(window.location.search).get('next')).toBe(pending);
     await user.type(screen.getByLabelText('Password', { exact: true }), 'password123');
     await user.click(screen.getByRole('button', { name: 'Login' }));
-    expect(await screen.findByText('Connect this application')).toBeVisible();
+    expect(await screen.findByText('Connect to Mera Mera no Mi Chest')).toBeVisible();
     expect(`${window.location.pathname}${window.location.search}`).toBe(pending);
     expect(await screen.findByText('Signed in as Reader')).toBeVisible();
   });
