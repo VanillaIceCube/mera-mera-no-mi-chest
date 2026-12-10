@@ -1,6 +1,6 @@
 # 🔌 Mera Mera no Mi Chest MCP
 
-FullStackTemplate provides the shared MCP transport and OAuth framework used by Notoli and MacroMapper. Its optional application registry exposes a connection check, account settings and public feedback.
+FullStackTemplate provides the shared MCP transport and OAuth framework used by Notoli, MacroMapper and [Mera Mera no Mi Chest](https://github.com/VanillaIceCube/mera-mera-no-mi-chest). Its optional application registry exposes a connection check, account settings and public feedback.
 
 ## 🧭 Structure
 

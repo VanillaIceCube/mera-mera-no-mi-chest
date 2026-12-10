@@ -82,7 +82,7 @@ class FeedbackTransportTests(TransactionTestCase):
                 board,
                 {
                     "repository": REPO,
-                    "board_url": f"https://github.com/{REPO}/issues/views/MDQ6VmlldzM5Mjg5",
+                    "board_url": f"https://github.com/{REPO}/issues/views/MDQ6VmlldzM5Mjk4",
                 },
             )
             args = dict(

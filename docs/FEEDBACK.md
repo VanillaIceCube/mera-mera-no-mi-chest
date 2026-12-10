@@ -2,7 +2,7 @@
 
 ## Public submissions
 
-Signed-in users choose **Send feedback** above **Settings** in the drawer. The dialog links to the app’s GitHub Feedback Board, or to the issue list for a custom repository. **Post Feedback** creates a public issue through Clerk Kent and returns its link.
+Signed-in users choose **Send feedback** above **Settings** in the drawer. The dialog links to the app’s [GitHub Feedback Board](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/issues/views/MDQ6VmlldzM5Mjk4), or to the issue list for a custom repository. **Post Feedback** creates a public issue through Clerk Kent and returns its link.
 
 The form sends the type, original description, destination and draft UUID to `/api/feedback/public/`. Django adds the release version, browser family and major version, and device category. The issue omits the current page, account details and app records. MCP submissions say “Submitted via MCP” in place of the browser and device.
 

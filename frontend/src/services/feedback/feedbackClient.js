@@ -9,7 +9,7 @@ export function repositoryIssuesUrl(repository) {
 export function feedbackBoardUrl(repository) {
   const issuesUrl = repositoryIssuesUrl(repository);
   return repository.toLowerCase() === 'vanillaicecube/mera-mera-no-mi-chest'
-    ? issuesUrl + '/views/MDQ6VmlldzM5Mjg5'
+    ? issuesUrl + '/views/MDQ6VmlldzM5Mjk4'
     : issuesUrl;
 }
 
