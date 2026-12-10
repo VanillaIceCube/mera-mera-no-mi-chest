@@ -28,8 +28,3 @@ export const markAllNotificationsRead = () =>
     method: 'PATCH',
     headers: jsonHeaders,
   });
-
-export async function sendSampleNotification() {
-  const response = await apiFetch('/api/notifications/sample/', { method: 'POST' });
-  if (!response.ok) throw new Error('Could not send the sample notification.');
-}

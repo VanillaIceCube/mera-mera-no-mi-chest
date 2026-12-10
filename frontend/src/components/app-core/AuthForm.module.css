@@ -1,16 +1,8 @@
-.page,
-.embedded {
+.page {
+  min-height: 100svh;
   background: var(--page-background);
   color: var(--surface-text);
   padding: clamp(24px, 8vw, 76px) 18px 48px;
-}
-.page {
-  min-height: 100svh;
-}
-.embedded {
-  border: 1px solid var(--divider);
-  border-radius: 6px;
-  padding: 24px 18px;
 }
 .layout {
   max-width: 400px;

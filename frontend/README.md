@@ -77,8 +77,6 @@ Consent, decision, listing and revocation require a JSON object on success. For 
 
 Put shared styling and document defaults in the Material UI theme and `MuiCssBaseline`. For component-specific CSS, import a sibling `Name.module.css` with the component’s basename. Use Material UI props for small spacing adjustments. [Notification menu styles](src/components/app-core/NotificationsMenu.module.css)
 
-Use [Calendar](src/components/app-core/Calendar.jsx) for date-only fields. Pass a label, a `YYYY-MM-DD` string or `null` as the value, and an `onChange` handler. Required dates omit the Clear date action.
-
 Use the shared theme for page and surface colors, Material UI controls and keyboard focus. Keep sibling JSX sections in visual order so keyboard navigation follows the screen. [Theme](src/theme.js)
 
 ### Foundations
@@ -109,7 +107,7 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 Use the real router and Material UI controls in tests. Cover sign-in, account changes, redirect safety and failed lazy imports at the shell. The startup test boots the real React root, checks the signed-out form and exercises theme and focus behavior. [Startup test](src/index.test.jsx) · [Test placement](../docs/ARCHITECTURE.md#frontend)
 
-Use [usePageGestures](src/hooks/gestures/usePageGestures.js) on the current page surface. Pass the navigation action and the gesture ref from [GestureDrawer](src/components/app-core/GestureDrawer.jsx) to show the drawer during a swipe. Refreshable pages provide an async data reload and render [PullToRefreshIndicator](src/components/app-core/PullToRefreshIndicator.jsx) before their content. Keep existing data visible and report refresh failures through the page's usual error UI. A deliberate gesture can start on ordinary buttons, including their icons. Taps still activate those controls. Checkbox labels can opt in with `data-page-gesture-start`. Disable gestures while edits or dialogs are active. Use the `data-page-gestures-ignore` attribute on controls or regions that own their touch interactions, such as date navigation. Notoli and MacroMapper keep matching copies of the shared gesture code.
+Use [usePageGestures](src/hooks/gestures/usePageGestures.js) on the current page surface. Pass the navigation action and the gesture ref from [GestureDrawer](src/components/app-core/GestureDrawer.jsx) to show the drawer during a swipe. Refreshable pages provide an async data reload and render [PullToRefreshIndicator](src/components/app-core/PullToRefreshIndicator.jsx) before their content. Keep existing data visible and report refresh failures through the page's usual error UI. A deliberate gesture can start on ordinary buttons, including their icons. Taps still activate those controls. Checkbox labels can opt in with `data-page-gesture-start`. Disable gestures while edits or dialogs are active. Use the `data-page-gestures-ignore` attribute on controls or regions that own their touch interactions. Notoli and MacroMapper keep matching copies of the shared gesture code.
 
 Run these from `frontend/`. The production build also runs strict lint. Use `npm run lint:fix` to apply available fixes.
 
@@ -120,8 +118,7 @@ npm run format:check
 npm run build
 ```
 
-The phone dismissal regression lives in `Calendar.test.jsx` and runs with `npm test`.
-To run the same case in touch-enabled Chromium, install it once with
+To check the feedback dialog layout in touch-enabled Chromium, install it once with
 `npx playwright install chromium` and run `npm run test:browser`.
 
 ## 🛠️ Maintenance

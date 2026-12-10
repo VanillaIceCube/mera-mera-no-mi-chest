@@ -64,7 +64,6 @@ Account requests normalize email and preserve password whitespace. Invalid crede
 All `/api/` endpoints require a JWT access token. Notification querysets are
 always scoped to the authenticated recipient.
 
-- `POST /api/notifications/sample/` creates a fixed Calendar notification for the authenticated recipient.
 - `GET /api/notifications/`
 - `PATCH /api/notifications/{id}/` with `{"is_read": true}` or
   `{"is_read": false}`
@@ -84,8 +83,6 @@ without depending on a template-owned domain model.
 Opening Settings reads `GET /api/settings/` with the signed-in user's JWT. The template has no product preferences, so the response is `{}`. Reading defaults leaves the database untouched. An explicit `PATCH /api/settings/` with `{}` creates or reuses that account's settings record. Unsupported fields and non-object payloads return HTTP 400.
 
 ## ✉️ Email
-
-The authenticated `GET /auth/email-preview/` endpoint renders the same password-reset subject and body with an inert example URL. The showcase reads this preview without generating a reset token or sending mail.
 
 Local development keeps Django's console backend. Resend API delivery uses the
 maintained `django-anymail==15.2` backend:

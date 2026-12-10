@@ -41,7 +41,6 @@ export default createTheme({
       styleOverrides: {
         ':root': {
           '--page-background': colors.surface,
-          '--page-text': colors.ink,
           '--surface-background': colors.surface,
           '--field-background': colors.field,
           '--selected-background': '#f4dc9d',

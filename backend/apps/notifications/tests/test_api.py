@@ -35,21 +35,6 @@ class NotificationApiTests(APITestCase):
             message="Only the other user can see this.",
         )
 
-    def test_sample_is_fixed_and_scoped_to_the_current_user(self):
-        url = "/api/notifications/sample/"
-        self.assertEqual(
-            self.client.post(url).status_code, status.HTTP_401_UNAUTHORIZED
-        )
-        self.client.force_authenticate(user=self.recipient)
-        response = self.client.post(
-            url, {"recipient": self.other_user.pk, "target_path": "/"}
-        )
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        sample = Notification.objects.get(pk=response.data["id"])
-        self.assertEqual(sample.recipient, self.recipient)
-        self.assertFalse(sample.is_read)
-        self.assertEqual(sample.target_path, "/components/calendar")
-
     def test_notification_endpoints_require_authentication(self):
         response = self.client.get("/api/notifications/")
 

@@ -8,9 +8,17 @@
 - Initialized Mera Mera no Mi Chest from FullStackTemplate with JudeVerse CI, reviewer workflows, and issue intake.
 - Linked the feedback form and MCP feedback tool to the application's Detailed Kanban View.
 
+### Fixed
+
+- The profile menu shows “Account” when the session has no name or email address.
+
 ### Changed
 
 - Sign-in, registration, password recovery, navigation, and dialogs now use the Galley’s cream paper, navy borders, and warm red accents.
 - The frontend guide now points to the feeder dashboard, drawer controls, and shared loading logic.
 - The feedback form and MCP tool open the shared Feedback Board for issues labeled `user-feedback`.
 - Clerk Kent can link Mera Mera no Mi Chest issues to related feedback across JudeVerse applications.
+
+### Removed
+
+- The template’s example pages, including the calendar, now redirect to the feeder dashboard. The sample notification and email preview endpoints are gone.

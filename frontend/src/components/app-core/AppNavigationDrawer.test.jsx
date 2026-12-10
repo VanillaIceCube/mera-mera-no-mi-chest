@@ -39,7 +39,6 @@ describe('AppNavigationDrawer', () => {
     const home = screen.getByRole('link', { name: 'Home' });
     expect(home).toHaveAttribute('href', '/');
     expect(home).toHaveAttribute('aria-current', 'page');
-    expect(screen.queryByRole('link', { name: 'Calendar' })).not.toBeInTheDocument();
     await user.click(home);
     expect(setOpen).toHaveBeenCalledWith(false);
   });

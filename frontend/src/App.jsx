@@ -1,6 +1,5 @@
 import { getSessionVersion } from './services/authentication/sessionState';
-import { sendSampleNotification } from './services/notifications/notificationApiClient';
-import useSession, { useSessionGuard } from './hooks/authentication/useSession';
+import useSession from './hooks/authentication/useSession';
 import RouteContent from './components/app-core/RouteContent';
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import appTheme from './theme';
@@ -26,14 +25,7 @@ import McpRouteGuard, {
 import NavigationBridge from './components/app-core/NavigationBridge';
 import { usePageGestures } from './hooks/gestures/usePageGestures';
 
-const AccountAccessPage = lazy(() => import('./pages/authentication/AccountAccessPage'));
-const SettingsDemoPage = lazy(() => import('./pages/components/SettingsDemoPage'));
-const RecoveryPage = lazy(() => import('./pages/components/RecoveryPage'));
-const NotificationsPage = lazy(() => import('./pages/services/NotificationsPage'));
-const EmailPage = lazy(() => import('./pages/services/EmailPage'));
 const HomePage = lazy(() => import('./pages/home/HomePage'));
-const CalendarPage = lazy(() => import('./pages/components/CalendarPage'));
-const StatusMessagesPage = lazy(() => import('./pages/components/StatusMessagesPage'));
 const ForgotPassword = lazy(() => import('./pages/authentication/ForgotPassword'));
 const Login = lazy(() => import('./pages/authentication/Login'));
 const Register = lazy(() => import('./pages/authentication/Register'));
@@ -49,8 +41,6 @@ function ApplicationSession({ showSnackbar }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerGestureRef = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [notificationRevision, setNotificationRevision] = useState(0);
-  const isCurrentSession = useSessionGuard();
   const { accessToken } = useSession();
   const connectionsRoute = useMatch('/connections');
   const approvalRoute = useMatch('/connections/authorize');
@@ -63,19 +53,11 @@ function ApplicationSession({ showSnackbar }) {
     onOpenDrawer: openDrawer,
     drawerGestureRef,
   });
-  async function sendSample() {
-    await sendSampleNotification();
-    if (isCurrentSession()) setNotificationRevision((revision) => revision + 1);
-  }
 
   return (
     <>
       <NavigationBridge />
-      <AppHeader
-        title="Mera Mera no Mi Chest"
-        setDrawerOpen={setDrawerOpen}
-        notificationRevision={notificationRevision}
-      />
+      <AppHeader title="Mera Mera no Mi Chest" setDrawerOpen={setDrawerOpen} />
       <AppNavigationDrawer
         open={drawerOpen}
         setOpen={setDrawerOpen}
@@ -118,66 +100,6 @@ function ApplicationSession({ showSnackbar }) {
                   />
                 </AuthenticatedRoute>
               </McpRouteGuard>
-            }
-          />
-          <Route
-            path="/components/calendar"
-            element={
-              <AuthenticatedRoute>
-                <CalendarPage />
-              </AuthenticatedRoute>
-            }
-          />
-          <Route
-            path="/components/status-messages"
-            element={
-              <AuthenticatedRoute>
-                <StatusMessagesPage showSnackbar={showSnackbar} />
-              </AuthenticatedRoute>
-            }
-          />
-          <Route
-            path="/components/feedback"
-            element={<Navigate to="/components/status-messages" replace />}
-          />
-          <Route
-            path="/pages/account-access"
-            element={
-              <AuthenticatedRoute>
-                <AccountAccessPage />
-              </AuthenticatedRoute>
-            }
-          />
-          <Route
-            path="/components/settings-dialog"
-            element={
-              <AuthenticatedRoute>
-                <SettingsDemoPage />
-              </AuthenticatedRoute>
-            }
-          />
-          <Route
-            path="/components/loading-recovery"
-            element={
-              <AuthenticatedRoute>
-                <RecoveryPage />
-              </AuthenticatedRoute>
-            }
-          />
-          <Route
-            path="/services/notifications"
-            element={
-              <AuthenticatedRoute>
-                <NotificationsPage sendSample={sendSample} />
-              </AuthenticatedRoute>
-            }
-          />
-          <Route
-            path="/services/email"
-            element={
-              <AuthenticatedRoute>
-                <EmailPage />
-              </AuthenticatedRoute>
             }
           />
           <Route path="/login" element={<Login showSnackbar={showSnackbar} />} />

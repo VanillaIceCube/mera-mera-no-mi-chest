@@ -30,11 +30,3 @@ export const forgotPassword = ({ email }) =>
 
 export const resetPassword = ({ uid, token, password }) =>
   postAuthForm('/auth/reset-password/', { uid, token, password }, 'Password reset failed.');
-
-export async function getPasswordResetEmailPreview() {
-  const response = await apiFetch('/auth/email-preview/');
-  const email = await readOkJson(response, 'Invalid email preview.');
-  if (typeof email.subject !== 'string' || typeof email.body !== 'string')
-    throw new Error('Invalid email preview.');
-  return email;
-}

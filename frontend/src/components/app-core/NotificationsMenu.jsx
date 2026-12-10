@@ -17,14 +17,14 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 import useNotifications from '../../hooks/notifications/useNotifications';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
 import * as notificationApi from '../../services/notifications/notificationApiClient';
 import styles from './NotificationsMenu.module.css';
 
-export default function NotificationsMenu({ revision = 0 }) {
+export default function NotificationsMenu() {
   const navigate = useNavigate();
   const isCurrentSession = useSessionGuard();
   const panelId = useId();
@@ -42,13 +42,6 @@ export default function NotificationsMenu({ revision = 0 }) {
     markAllRead,
     clearAll,
   } = useNotifications(notificationApi);
-
-  const lastRevisionRef = useRef(revision);
-  useEffect(() => {
-    if (lastRevisionRef.current === revision || actionPending || pendingIds.size > 0) return;
-    lastRevisionRef.current = revision;
-    loadNotifications();
-  }, [revision, actionPending, pendingIds, loadNotifications]);
 
   async function openNotification(notification) {
     if (!(await markRead(notification)) || !isCurrentSession() || !notification.target_path) return;

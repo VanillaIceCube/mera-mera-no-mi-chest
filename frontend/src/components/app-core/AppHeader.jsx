@@ -21,15 +21,12 @@ import NotificationsMenu from './NotificationsMenu';
 
 const AUTH_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
 
-export default function AppHeader({ title, setDrawerOpen, notificationRevision }) {
+export default function AppHeader({ title, setDrawerOpen }) {
   const connectionsEnabled = use(McpAvailabilityContext) === 'enabled';
   const location = useLocation();
   const [profileAnchorEl, setProfileAnchorEl] = useState(null);
-  const session = useSession();
-  const { username: profileUsername, email: profileEmail } = session;
-  const profilePrimary = profileUsername || profileEmail.split?.('@')?.[0] || 'username';
-  const profileSecondary =
-    profileEmail || (profilePrimary === 'username' ? 'username@gmail.com' : null);
+  const { username, email } = useSession();
+  const profileName = username || email.split('@')[0] || 'Account';
   if (AUTH_PATHS.includes(location.pathname)) return null;
 
   return (
@@ -54,7 +51,7 @@ export default function AppHeader({ title, setDrawerOpen, notificationRevision }
           >
             {title}
           </Typography>
-          <NotificationsMenu revision={notificationRevision} />
+          <NotificationsMenu />
           <IconButton
             size="large"
             color="inherit"
@@ -86,8 +83,8 @@ export default function AppHeader({ title, setDrawerOpen, notificationRevision }
               }}
             >
               <ListItemText
-                primary={profilePrimary}
-                secondary={profileSecondary}
+                primary={profileName}
+                secondary={email || null}
                 slotProps={{
                   primary: {
                     sx: {

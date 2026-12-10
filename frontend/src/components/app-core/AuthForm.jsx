@@ -10,18 +10,9 @@ export function AuthLink({ to, children }) {
   );
 }
 
-export default function AuthForm({
-  title,
-  onSubmit,
-  isSubmitting,
-  submitLabel,
-  footer,
-  children,
-  embedded = false,
-}) {
-  const Frame = embedded ? 'section' : 'main';
+export default function AuthForm({ title, onSubmit, isSubmitting, submitLabel, footer, children }) {
   return (
-    <Frame className={embedded ? styles.embedded : styles.page}>
+    <main className={styles.page}>
       <div className={styles.layout}>
         <header className="galley-brand">
           <p className="eyebrow">Richard’s dog feeder</p>
@@ -33,13 +24,13 @@ export default function AuthForm({
           component="form"
           className={styles.form}
           aria-label={title}
-          autoComplete={embedded ? 'off' : 'on'}
+          autoComplete="on"
           onSubmit={(event) => {
             event.preventDefault();
             onSubmit();
           }}
         >
-          <Typography component={embedded ? 'h2' : 'h1'} variant="h4" sx={{ mb: 3 }}>
+          <Typography component="h1" variant="h4" sx={{ mb: 3 }}>
             {title}
           </Typography>
           <Stack spacing={2.5}>
@@ -61,6 +52,6 @@ export default function AuthForm({
           </Stack>
         </Box>
       </div>
-    </Frame>
+    </main>
   );
 }
