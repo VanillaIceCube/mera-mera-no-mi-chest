@@ -59,7 +59,7 @@ Put shared styling and document defaults in the Material UI theme and `MuiCssBas
 
 ## 🐍 Backend
 
-The feedback app publishes explicit public submissions through the configured GitHub App installation. Django records the publication claim and queues its recovery task in one transaction when triage is enabled. The worker resumes from the issue’s saved classification after a partial failure. The shared Infrastructure workflow verifies Backlog on the JudeVerse project using its existing project credential. The historical private endpoint and its staff-reviewed handoff remain separate. [Setup and review procedure](FEEDBACK.md)
+The feedback app publishes explicit public submissions through the configured GitHub App installation. Django records the publication claim and queues its recovery task in one transaction when triage is enabled. The worker resumes from the issue’s saved classification after a partial failure. The shared Infrastructure workflow verifies Backlog on the JudeVerse project using its existing project credential. Staff can still review stored private reports and approved handoffs in Django admin. [Setup and review procedure](FEEDBACK.md)
 
 Start at [`triage.run`](../backend/apps/feedback/triage.py) to follow a published report. [`classification.py`](../backend/apps/feedback/classification.py) searches public issues and saves the model’s selections by repository and issue number. [`parents.py`](../backend/apps/feedback/parents.py) checks recent issues for an existing parent or a previous submission before creating a parent. [`links.py`](../backend/apps/feedback/links.py) verifies parent, peer and dependency links. [`branches.py`](../backend/apps/feedback/branches.py) checks published branches and records verified URLs.
 
@@ -73,7 +73,7 @@ Start at [`triage.run`](../backend/apps/feedback/triage.py) to follow a publishe
 | `apps/notifications/` | Notification model, admin registration, serialization and recipient-scoped API. Put endpoint behavior in `views.py`, routes in `urls.py`, model migrations in `migrations/` and regression cases in `tests/`. |
 | `apps/feeders/` | Account-owned feeders and their last snack times. The viewset scopes queries to the signed-in owner. The serializer validates addresses and limits edits to submitted fields. |
 | `apps/settings/` | Per-account settings model and validation shared by the authenticated REST endpoint and scoped MCP tools. |
-| `apps/feedback/` | `services.py` saves private feedback and handles public submissions from REST and MCP. `publishing.py` publishes and recovers GitHub issues. `tasks.py` queues and retries work. `triage.py` applies a saved or new classification to the report and its related issues. Put behavior tests in `tests/`. |
+| `apps/feedback/` | `services.py` handles public submissions from REST and MCP. `publishing.py` publishes and recovers GitHub issues. `tasks.py` queues and retries work. `triage.py` applies a saved or new classification to the report and its related issues. Put behavior tests in `tests/`. |
 | `apps/mcp/` | The MCP guide and packages for the shared implementation, starter tool registry and connector materials. Use the locations below for each. |
 
 ### MCP

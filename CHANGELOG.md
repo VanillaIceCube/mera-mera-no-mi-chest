@@ -21,4 +21,6 @@
 
 ### Removed
 
+- Removed PyYAML from the backend development environment.
+- Removed the private feedback submission endpoint. Existing reports and approved handoffs remain available in Django admin. Public GitHub feedback is unchanged.
 - The template’s example pages, including the calendar, now redirect to the feeder dashboard. The sample notification and email preview endpoints are gone.
