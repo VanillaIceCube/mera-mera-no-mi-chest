@@ -1,4 +1,4 @@
-# 🐳 FullStackTemplate deployment
+# 🐳 Mera Mera no Mi Chest deployment
 
 [Local development](#-local-development) · [Production releases](#-production-releases) · [Verification and recovery](#-verification-and-recovery)
 
@@ -6,7 +6,7 @@
 
 ## 🧭 Scope and ownership
 
-FullStackTemplate owns the local Docker profiles and an example production configuration for adopting apps. Infrastructure owns the shared gateway, TLS and release launcher. The template has no active `env-prod` branch.
+Mera Mera no Mi Chest owns its local Docker profiles and release configuration. Infrastructure owns the shared gateway, TLS and release launcher. The template has no active `env-prod` branch.
 
 <a id="-structure"></a>
 
@@ -30,7 +30,7 @@ if (-not (Test-Path deploy/db.sqlite3 -PathType Leaf)) { throw "deploy/db.sqlite
 
 <a id="local-docker-with-applicationlocalhost"></a>
 
-### Local Docker with `fullstacktemplate.localhost`
+### Local Docker with `mera-mera-no-mi-chest.localhost`
 
 After [preparing the local files](#-local-development), start both services and migrate the database.
 
@@ -39,9 +39,9 @@ docker compose --env-file deploy/.env -f deploy/compose.hotswap.yml up --build -
 docker compose --env-file deploy/.env -f deploy/compose.hotswap.yml exec -T backend python manage.py migrate
 ```
 
-Open `http://fullstacktemplate.localhost:3000`; the backend is
-`http://fullstacktemplate.localhost:8000`. Both ports bind to localhost. Override them
-with `FULLSTACKTEMPLATE_DEV_FRONTEND_PORT` and `FULLSTACKTEMPLATE_DEV_BACKEND_PORT`
+Open `http://mera-mera-no-mi-chest.localhost:3000`; the backend is
+`http://mera-mera-no-mi-chest.localhost:8000`. Both ports bind to localhost. Override them
+with `MERA_MERA_NO_MI_CHEST_DEV_FRONTEND_PORT` and `MERA_MERA_NO_MI_CHEST_DEV_BACKEND_PORT`
 in `deploy/.env`. The frontend API URL, CSRF/CORS origins and MCP origin follow
 those ports. Vite listens on its container interface with `HOST=0.0.0.0`.
 
@@ -60,12 +60,12 @@ Install `mkcert`; reuse existing certificates or create the first local pair:
 
 ```powershell
 New-Item -ItemType Directory -Path certs -Force | Out-Null
-mkcert -cert-file certs/origin.pem -key-file certs/origin.key "fullstacktemplate.localhost" localhost 127.0.0.1 ::1
+mkcert -cert-file certs/origin.pem -key-file certs/origin.key "mera-mera-no-mi-chest.localhost" localhost 127.0.0.1 ::1
 docker compose --env-file deploy/.env -f deploy/compose.yml up --build -d
 docker compose --env-file deploy/.env -f deploy/compose.yml exec -T backend python manage.py migrate
 ```
 
-Open `https://fullstacktemplate.localhost`. Install your local mkcert CA if the browser
+Open `https://mera-mera-no-mi-chest.localhost`. Install your local mkcert CA if the browser
 does not trust the certificate. Certificates stay in ignored `certs/`.
 Compose builds the existing production Dockerfiles from this checkout using
 local `:latest` image names. The frontend API build argument is blank for
@@ -81,15 +81,15 @@ and never auto-create a SQLite directory, certificate directory or proxy file.
 For a second local stack, set these app-specific values in `deploy/.env`:
 
 ```env
-FULLSTACKTEMPLATE_HTTP_PORT=8080
-FULLSTACKTEMPLATE_HTTPS_PORT=8443
-FULLSTACKTEMPLATE_HTTPS_ORIGIN=https://fullstacktemplate.localhost:8443
+MERA_MERA_NO_MI_CHEST_HTTP_PORT=8080
+MERA_MERA_NO_MI_CHEST_HTTPS_PORT=8443
+MERA_MERA_NO_MI_CHEST_HTTPS_ORIGIN=https://mera-mera-no-mi-chest.localhost:8443
 ```
 
 Update `HTTPS_ORIGIN` whenever changing the HTTPS port. This origin drives HTTP
 redirects, password-reset links, OAuth/MCP metadata and trusted CSRF/CORS origins.
 Nginx preserves the browser's Host port and relative slash redirects.
-`FULLSTACKTEMPLATE_CERTS_DIR` selects another existing certificate directory; relative
+`MERA_MERA_NO_MI_CHEST_CERTS_DIR` selects another existing certificate directory; relative
 paths resolve from `deploy/`. Private subnets differ per app so all three stacks
 can coexist. If another local network conflicts, review this app's subnet,
 proxy/backend addresses and exact proxy trust together in Compose.
@@ -137,7 +137,7 @@ docker compose --env-file deploy/.env -f deploy/compose.hotswap.yml down
 Stop the other profile before switching; both mount the same SQLite file. Use
 the matching Compose filename for every command. Recreate containers after env
 changes with `up -d --force-recreate`; a restart does not reload env files.
-If needed, add `127.0.0.1 fullstacktemplate.localhost` to your local hosts file.
+If needed, add `127.0.0.1 mera-mera-no-mi-chest.localhost` to your local hosts file.
 
 <a id="vite-build-interface"></a>
 
@@ -198,7 +198,7 @@ The template includes a caller for Infrastructure's reusable deployment reportin
 
 Before creating or changing production directories, lock files, or shared networks, get approval from the operator responsible for that host.
 
-Provision the app’s private `DEPLOY_PATH` and `incoming/` directory, owned by the deployment identity with mode 0700. For a first deployment, supply the existing nonempty database at `$DEPLOY_PATH/db.sqlite3`. Subsequent releases use the adopted `sqlite/db.sqlite3`. Preserve its ownership and mode. Provision `/var/lib/jude-deploy-locks` (0700) with private `maintenance.lock` and `fullstacktemplate.lock` files (0600). The shared gateway and the external networks declared in the Compose file must exist. An app’s first launch can attach its own services to those networks.
+Provision the app’s private `DEPLOY_PATH` and `incoming/` directory, owned by the deployment identity with mode 0700. For a first deployment, supply the existing nonempty database at `$DEPLOY_PATH/db.sqlite3`. Subsequent releases use the adopted `sqlite/db.sqlite3`. Preserve its ownership and mode. Provision `/var/lib/jude-deploy-locks` (0700) with private `maintenance.lock` and `mera-mera-no-mi-chest.lock` files (0600). The shared gateway and the external networks declared in the Compose file must exist. An app’s first launch can attach its own services to those networks.
 
 The workflow executes this command on the host with its unique incoming bundle.
 
@@ -224,9 +224,9 @@ Gateway preflight requires every app route network and rejects unknown attachmen
 Production disables debug, sets explicit hosts and origins, mounts the private SQLite directory at `/data` and builds the frontend with an empty `VITE_API_BASE_URL` for same-origin requests. Serve `/`, `/auth/`, `/admin/` and `/api/` at the domain root. The bundle builder rejects overrides of fixed settings. Keep the release bundle private. Its raw env file preserves dollar signs, hashes and quotes in single-line values.
 
 Template domain: `app.example.com`; Compose services: `backend` / `frontend`;
-container/image names: `fullstacktemplate-backend` / `fullstacktemplate-frontend`.
-Its example networks are `fullstacktemplate-ingress` and
-`fullstacktemplate_default`. Review real domain, networks and exact proxy trust
+container/image names: `mera-mera-no-mi-chest-backend` / `mera-mera-no-mi-chest-frontend`.
+Its example networks are `mera-mera-no-mi-chest-ingress` and
+`mera-mera-no-mi-chest_default`. Review real domain, networks and exact proxy trust
 before activation. The disabled production policy does not set an MCP issuer or
 trusted-peer override. The gateway must overwrite forwarded scheme/client data
 and pass the canonical Host within a reviewed restricted backend boundary;
@@ -256,7 +256,7 @@ The repository validator renders all profiles with synthetic env values and reje
 public local bindings, backend exposure, automatic SQLite bind-path creation,
 mismatched exact proxy trust and inconsistent HTTPS origins. It never starts
 application containers or reads private local env/database/certificate contents.
-See [workflow checks and validation](../docs/SETUP.md#shared-validator-commands).
+See [workflow checks and validation](https://github.com/VanillaIceCube/fullstack-template/blob/main/docs/SETUP.md#shared-validator-commands).
 
 ### Release checks
 

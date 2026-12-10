@@ -38,7 +38,7 @@ export default function AppHeader({ title, setDrawerOpen, notificationRevision }
           <Box
             component="img"
             alt=""
-            src={import.meta.env.BASE_URL + 'fullstacktemplate-mark.svg'}
+            src={import.meta.env.BASE_URL + 'mera-mera-no-mi-chest-mark.svg'}
             sx={{ width: 30, height: 30, mr: 1, flexShrink: 0 }}
           />
           <Typography

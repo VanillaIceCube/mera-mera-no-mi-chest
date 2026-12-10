@@ -1,14 +1,14 @@
-# 🧱 Working in FullStackTemplate
+# 🧱 Working in Mera Mera no Mi Chest
 
 ## 🧭 Scope and ownership
 
-Notoli and MacroMapper are sister apps in JudeVerse. Both are implementations of FullStackTemplate. Notoli owns boards, lists, and collaboration. MacroMapper owns food, meal estimates, and the nutrition diary. Each app owns its product data, credentials, authorization, and app-specific MCP tools.
+Mera Mera no Mi Chest, Notoli, and MacroMapper are JudeVerse applications built on FullStackTemplate. Notoli owns boards, lists, and collaboration. MacroMapper owns food, meal estimates, and the nutrition diary. Each app owns its product data, credentials, authorization, and app-specific MCP tools.
 
 - **FullStackTemplate** owns the reusable React/Django foundation and the canonical Python MCP framework.
 - **Infrastructure** owns shared hosting, ingress, release tooling, CI gates, and scanners.
 - **AgentHub** (`agent-hub`) owns shared AI reviewers, prompts, review actions, and security alert triage.
 
-In this repository, maintain the foundation both apps can adopt. When a sister app has already solved a shared problem, compare its implementation and bring the reusable part back here.
+This repository owns Mera Mera no Mi Chest product behavior, app settings, permissions, and tests. Compare shared changes with Notoli and MacroMapper. Start changes to the common foundation in FullStackTemplate.
 
 ## 🤝 Working agreements
 
@@ -60,9 +60,9 @@ Check the active session's system-provided agent identity before adding Codex at
 
 ## 📌 Repository constraints
 
-- Make shared MCP framework changes here first. Track adoption and tests across the affected repositories using the [shared rollout policy](docs/MAINTENANCE.md#scope-and-ownership).
-- Keep application-specific tools, accounts, grants, and credentials with their app. The template leaves the optional approval hook unavailable.
-- Treat the host, domain, and network values as examples. The template has no active production target. New-app onboarding and live activation require separate authorization.
+- Make shared MCP framework changes in FullStackTemplate first. Track adoption and tests across the affected repositories using the [shared rollout policy](docs/MAINTENANCE.md#scope-and-ownership).
+- Keep application-specific tools, accounts, grants, and credentials with their app. This application inherits the optional approval hook from FullStackTemplate.
+- Treat the host, domain, and network values as examples. This application has no active production target. New-app onboarding and live activation require separate authorization.
 - Change shared release code in Infrastructure, then synchronize the shared files and verify them against Infrastructure's `main`. Preserve example settings when testing onboarding. Use disposable infrastructure for tests.
 
 ## 📁 Where to work
@@ -81,4 +81,4 @@ Use the existing ticket when it covers the task. Keep its description, fields, a
 - From the repo root, `uv run --locked --project backend python backend/manage.py test backend` runs full Django test discovery. For backend changes, run the relevant tests and Ruff checks in the [backend guide](backend/README.md). Exercise both MCP profiles for connector changes.
 - For frontend changes, run the relevant Vitest tests, lint, formatting, and production build from `frontend/`. [Frontend checks](frontend/README.md)
 - For release changes, run `python deploy/production/build_bundle.py --check-parity` and `python -m unittest discover -s deploy/tests -v` against disposable Docker resources. Verify affected consumers before closing shared rollout work.
-- Use Playwright MCP to reproduce UI issues and verify browser behavior in the local template app. [Playwright MCP setup](docs/SETUP.md#playwright-mcp)
+- Use Playwright MCP to reproduce UI issues and verify browser behavior in the local app. [Playwright MCP setup](docs/SETUP.md#playwright-mcp)

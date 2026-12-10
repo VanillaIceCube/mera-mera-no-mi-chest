@@ -1,10 +1,10 @@
 {
-  "short_name": "FullStackTemplate",
-  "name": "FullStackTemplate",
-  "description": "FullStackTemplate full-stack application.",
+  "short_name": "Mera Mera no Mi Chest",
+  "name": "Mera Mera no Mi Chest",
+  "description": "Mera Mera no Mi Chest full-stack application.",
   "icons": [
     {
-      "src": "fullstacktemplate-mark.svg",
+      "src": "mera-mera-no-mi-chest-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

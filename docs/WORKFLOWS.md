@@ -1,6 +1,6 @@
-# 🔄 FullStackTemplate workflows
+# 🔄 Mera Mera no Mi Chest workflows
 
-<a id="fullstacktemplate-workflows"></a>
+<a id="mera-mera-no-mi-chest-workflows"></a>
 
 <a id="on-pull-requests"></a>
 

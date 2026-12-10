@@ -63,7 +63,7 @@ function ApplicationSession({ showSnackbar }) {
     <>
       <NavigationBridge />
       <AppHeader
-        title="Full Stack Template"
+        title="Mera Mera no Mi Chest"
         setDrawerOpen={setDrawerOpen}
         notificationRevision={notificationRevision}
       />

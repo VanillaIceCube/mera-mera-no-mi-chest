@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   add-issue:
-    if: github.repository == 'VanillaIceCube/fullstack-template'
+    if: github.repository == 'VanillaIceCube/mera-mera-no-mi-chest'
     uses: VanillaIceCube/infrastructure/.github/workflows/triage-project.yml@main
     secrets:
       JUDEVERSE_PROJECT_TOKEN: ${{ secrets.JUDEVERSE_PROJECT_TOKEN }}

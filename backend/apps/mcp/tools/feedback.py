@@ -37,8 +37,6 @@ def register_feedback_tools(server):
         """Find this app's public GitHub feedback board before posting. Null means publishing is unavailable."""
         repository = public_repository()
         url = f"https://github.com/{repository}/issues" if repository else None
-        if repository and repository.lower() == "vanillaicecube/fullstack-template":
-            url += "/views/MDQ6VmlldzM3NTY1"
         return FeedbackBoard(repository=repository, board_url=url)
 
     @server.tool(

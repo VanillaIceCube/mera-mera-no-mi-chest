@@ -1,4 +1,4 @@
-# 🐍 FullStackTemplate backend
+# 🐍 Mera Mera no Mi Chest backend
 
 The Django backend provides the shared account, password recovery and notification APIs used by the template’s applications.
 

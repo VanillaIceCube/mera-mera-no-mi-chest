@@ -21,7 +21,7 @@ describe('AppHeader', () => {
     const user = userEvent.setup();
     renderWithProviders(
       <McpAvailabilityContext value={enabled ? 'enabled' : 'disabled'}>
-        <AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />
+        <AppHeader title="Mera Mera no Mi Chest" setDrawerOpen={setDrawerOpen} />
       </McpAvailabilityContext>,
     );
     await user.click(screen.getByLabelText('user profile'));
@@ -45,20 +45,23 @@ describe('AppHeader', () => {
     'does not render the header or fetch notifications on %s',
     (route) => {
       sessionStorage.setItem('accessToken', 'access');
-      renderWithProviders(<AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />, {
-        routeEntries: [route],
-      });
+      renderWithProviders(
+        <AppHeader title="Mera Mera no Mi Chest" setDrawerOpen={setDrawerOpen} />,
+        {
+          routeEntries: [route],
+        },
+      );
 
-      expect(screen.queryByText('Full Stack Template')).not.toBeInTheDocument();
+      expect(screen.queryByText('Mera Mera no Mi Chest')).not.toBeInTheDocument();
       expect(fetchNotifications).not.toHaveBeenCalled();
     },
   );
 
   test('renders the title and global controls for authenticated pages', async () => {
     sessionStorage.setItem('accessToken', 'access');
-    renderWithProviders(<AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />);
+    renderWithProviders(<AppHeader title="Mera Mera no Mi Chest" setDrawerOpen={setDrawerOpen} />);
 
-    expect(screen.getByText('Full Stack Template')).toBeInTheDocument();
+    expect(screen.getByText('Mera Mera no Mi Chest')).toBeInTheDocument();
     expect(screen.getByLabelText('notifications')).toBeInTheDocument();
     expect(screen.getByLabelText('user profile')).toBeInTheDocument();
     expect(screen.getByLabelText('menu')).toBeInTheDocument();
@@ -67,7 +70,7 @@ describe('AppHeader', () => {
 
   test('opens the navigation drawer', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />);
+    renderWithProviders(<AppHeader title="Mera Mera no Mi Chest" setDrawerOpen={setDrawerOpen} />);
 
     await user.click(screen.getByLabelText('menu'));
 
@@ -78,7 +81,7 @@ describe('AppHeader', () => {
     const user = userEvent.setup();
     sessionStorage.setItem('username', 'template-user');
     sessionStorage.setItem('email', 'template@example.com');
-    renderWithProviders(<AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />);
+    renderWithProviders(<AppHeader title="Mera Mera no Mi Chest" setDrawerOpen={setDrawerOpen} />);
 
     await user.click(screen.getByLabelText('user profile'));
     expect(screen.getByText('template-user')).toBeInTheDocument();
@@ -90,7 +93,7 @@ describe('AppHeader', () => {
 
   test('supports profile menu keyboard navigation, dismissal, and logout', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />);
+    renderWithProviders(<AppHeader title="Mera Mera no Mi Chest" setDrawerOpen={setDrawerOpen} />);
 
     await user.click(screen.getByLabelText('user profile'));
     expect(screen.getByRole('menu')).toBeInTheDocument();

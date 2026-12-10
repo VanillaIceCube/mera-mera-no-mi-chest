@@ -15,11 +15,13 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 if not SECRET_KEY.strip():
     if not DEBUG:
         raise ImproperlyConfigured("DJANGO_SECRET_KEY is required when DJANGO_DEBUG=0.")
-    SECRET_KEY = "fullstacktemplate-local-development-key-change-before-production-2026"
+    SECRET_KEY = (
+        "mera-mera-no-mi-chest-local-development-key-change-before-production-2026"
+    )
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "fullstacktemplate.localhost"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "mera-mera-no-mi-chest.localhost"]
 
 extra_hosts = os.getenv("DJANGO_ALLOWED_HOSTS")
 if extra_hosts:
@@ -29,7 +31,7 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = False
 
 FRONTEND_BASE_URL = os.getenv(
-    "DJANGO_FRONTEND_BASE_URL", "http://fullstacktemplate.localhost:3000"
+    "DJANGO_FRONTEND_BASE_URL", "http://mera-mera-no-mi-chest.localhost:3000"
 ).rstrip("/")
 
 
@@ -67,10 +69,10 @@ MIDDLEWARE = [
 
 local_origins = [
     "http://localhost:3000",
-    "http://fullstacktemplate.localhost:3000",
-    "http://fullstacktemplate.localhost:3001",
-    "https://fullstacktemplate.localhost",
-    "https://fullstacktemplate.localhost:8443",
+    "http://mera-mera-no-mi-chest.localhost:3000",
+    "http://mera-mera-no-mi-chest.localhost:3001",
+    "https://mera-mera-no-mi-chest.localhost",
+    "https://mera-mera-no-mi-chest.localhost:8443",
 ]
 CORS_ALLOWED_ORIGINS = local_origins.copy()
 
@@ -102,7 +104,7 @@ TASKS = {
 
 FEEDBACK_ENABLED = (os.getenv("DJANGO_FEEDBACK_ENABLED") or "1") == "1"
 FEEDBACK_PUBLIC_ENABLED = os.getenv("DJANGO_FEEDBACK_PUBLIC_ENABLED", "0") == "1"
-FEEDBACK_APP_NAME = "FullStackTemplate"
+FEEDBACK_APP_NAME = "Mera Mera no Mi Chest"
 FEEDBACK_GITHUB_APP_ID = os.getenv("CLERK_KENT_APP_ID", "")
 FEEDBACK_GITHUB_PRIVATE_KEY = os.getenv("CLERK_KENT_PRIVATE_KEY", "").replace(
     "\\n", "\n"
@@ -117,7 +119,7 @@ FEEDBACK_SEARCH_REPOS = [
     slug.strip().lower()
     for slug in (
         os.getenv("FEEDBACK_SEARCH_REPOS")
-        or "notoli,macromapper,fullstack-template,infrastructure,agent-hub"
+        or "mera-mera-no-mi-chest,notoli,macromapper,fullstack-template,infrastructure,agent-hub"
     ).split(",")
 ]
 FEEDBACK_GITHUB_BOT = "clerk-kent-bookkeeper[bot]"
@@ -206,13 +208,13 @@ ANYMAIL = {
 if EMAIL_HOST_PASSWORD.strip():
     ANYMAIL["RESEND_API_KEY"] = EMAIL_HOST_PASSWORD
 DEFAULT_FROM_EMAIL = (
-    os.getenv("DJANGO_DEFAULT_FROM_EMAIL") or "fullstacktemplate@example.com"
+    os.getenv("DJANGO_DEFAULT_FROM_EMAIL") or "mera-mera-no-mi-chest@example.com"
 )
 
 
 # Optional MCP has no routes, OAuth tables or application tools unless explicitly enabled.
 MCP_ENABLED = os.getenv("DJANGO_MCP_ENABLED", "0") == "1"
-MCP_NAME = "FullStackTemplate"
+MCP_NAME = "Mera Mera no Mi Chest"
 MCP_BASE_URL = os.getenv("DJANGO_MCP_BASE_URL", "http://localhost:8000").rstrip("/")
 MCP_RESOURCE_URL = f"{MCP_BASE_URL}/mcp"
 MCP_SERVER_FACTORY = (
@@ -223,15 +225,15 @@ TRUSTED_PROXY_IPS = [
     for address in os.getenv("DJANGO_TRUSTED_PROXY_IPS", "").split(",")
     if address.strip()
 ]
-MCP_CONSENT_SALT = "fullstacktemplate.mcp.consent"
-MCP_FEEDBACK_SCOPE = "fullstacktemplate:feedback"
-MCP_REQUIRED_SCOPES = ["fullstacktemplate:connect"]
-MCP_SETTINGS_SCOPE = "fullstacktemplate:settings"
+MCP_CONSENT_SALT = "mera-mera-no-mi-chest.mcp.consent"
+MCP_FEEDBACK_SCOPE = "mera-mera-no-mi-chest:feedback"
+MCP_REQUIRED_SCOPES = ["mera-mera-no-mi-chest:connect"]
+MCP_SETTINGS_SCOPE = "mera-mera-no-mi-chest:settings"
 OAUTH2_PROVIDER = oauth_settings(
     base_url=MCP_BASE_URL,
     scopes={
         MCP_FEEDBACK_SCOPE: "Post your feedback publicly on GitHub Issues",
-        "fullstacktemplate:connect": "Check this connection; no application data access",
+        "mera-mera-no-mi-chest:connect": "Check this connection; no application data access",
         MCP_SETTINGS_SCOPE: "Read and update your account settings",
     },
     required_scopes=MCP_REQUIRED_SCOPES,

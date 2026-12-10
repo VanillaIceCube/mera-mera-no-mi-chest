@@ -117,7 +117,7 @@ class EmailTokenObtainPairView(TokenObtainPairView):
 
 
 def _password_reset_email(reset_link):
-    return "Reset your FullStackTemplate password", (
+    return "Reset your Mera Mera no Mi Chest password", (
         "We received a request to reset your password.\n\n"
         f"Use this link to reset it:\n{reset_link}\n\n"
         "If you did not request this, you can ignore this email."

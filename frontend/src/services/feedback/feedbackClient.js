@@ -7,10 +7,7 @@ export function repositoryIssuesUrl(repository) {
 }
 
 export function feedbackBoardUrl(repository) {
-  const issuesUrl = repositoryIssuesUrl(repository);
-  return repository.toLowerCase() === 'vanillaicecube/fullstack-template'
-    ? issuesUrl + '/views/MDQ6VmlldzM3NTY1'
-    : issuesUrl;
+  return repositoryIssuesUrl(repository);
 }
 
 export async function loadFeedbackRepository(signal) {

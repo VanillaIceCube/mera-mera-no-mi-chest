@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "fullstacktemplate": {
+    "mera-mera-no-mi-chest": {
       "type": "streamable-http",
       "url": "https://app.example.com/mcp",
       "extensions": {
@@ -10,15 +10,15 @@
             "type": "oauth",
             "client": {
               "mode": "provided",
-              "clientId": "fullstacktemplate-chatgpt",
+              "clientId": "mera-mera-no-mi-chest-chatgpt",
               "tokenEndpointAuthMethod": "none"
             },
             "authorizationUrl": "https://app.example.com/auth/mcp/authorize/",
             "tokenUrl": "https://app.example.com/auth/mcp/token/",
             "baseScopes": [
-              "fullstacktemplate:connect",
-              "fullstacktemplate:feedback",
-              "fullstacktemplate:settings"
+              "mera-mera-no-mi-chest:connect",
+              "mera-mera-no-mi-chest:feedback",
+              "mera-mera-no-mi-chest:settings"
             ]
           }
         }

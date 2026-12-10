@@ -1,12 +1,12 @@
 # Local development with mounted source and automatic reload.
-name: fullstacktemplate-dev
+name: mera-mera-no-mi-chest-dev
 
 services:
   backend:
     build:
       context: ../backend
       dockerfile: docker/Dockerfile.hotswap
-    container_name: fullstacktemplate-backend-dev
+    container_name: mera-mera-no-mi-chest-backend-dev
     command:
       - uv
       - run
@@ -25,12 +25,12 @@ services:
       DJANGO_MCP_ENABLED:
       DJANGO_DEBUG: "1"
       # Stable local sessions; production still requires an explicit private key.
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-fullstacktemplate-development-only-secret-key-keep-production-secrets-out-of-source}
-      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend,fullstacktemplate.localhost
-      DJANGO_CORS_ALLOWED_ORIGINS: http://localhost:${FULLSTACKTEMPLATE_DEV_FRONTEND_PORT:-3000},http://fullstacktemplate.localhost:${FULLSTACKTEMPLATE_DEV_FRONTEND_PORT:-3000}
-      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:${FULLSTACKTEMPLATE_DEV_FRONTEND_PORT:-3000},http://fullstacktemplate.localhost:${FULLSTACKTEMPLATE_DEV_FRONTEND_PORT:-3000}
-      DJANGO_FRONTEND_BASE_URL: http://fullstacktemplate.localhost:${FULLSTACKTEMPLATE_DEV_FRONTEND_PORT:-3000}
-      DJANGO_MCP_BASE_URL: http://fullstacktemplate.localhost:${FULLSTACKTEMPLATE_DEV_BACKEND_PORT:-8000}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-mera-mera-no-mi-chest-development-only-secret-key-keep-production-secrets-out-of-source}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend,mera-mera-no-mi-chest.localhost
+      DJANGO_CORS_ALLOWED_ORIGINS: http://localhost:${MERA_MERA_NO_MI_CHEST_DEV_FRONTEND_PORT:-3000},http://mera-mera-no-mi-chest.localhost:${MERA_MERA_NO_MI_CHEST_DEV_FRONTEND_PORT:-3000}
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:${MERA_MERA_NO_MI_CHEST_DEV_FRONTEND_PORT:-3000},http://mera-mera-no-mi-chest.localhost:${MERA_MERA_NO_MI_CHEST_DEV_FRONTEND_PORT:-3000}
+      DJANGO_FRONTEND_BASE_URL: http://mera-mera-no-mi-chest.localhost:${MERA_MERA_NO_MI_CHEST_DEV_FRONTEND_PORT:-3000}
+      DJANGO_MCP_BASE_URL: http://mera-mera-no-mi-chest.localhost:${MERA_MERA_NO_MI_CHEST_DEV_BACKEND_PORT:-8000}
       DJANGO_TRUSTED_PROXY_IPS: ""
       DJANGO_SQLITE_PATH: /backend/db.sqlite3
     volumes:
@@ -42,22 +42,22 @@ services:
         bind:
           create_host_path: false
     ports:
-      - "127.0.0.1:${FULLSTACKTEMPLATE_DEV_BACKEND_PORT:-8000}:8000"
+      - "127.0.0.1:${MERA_MERA_NO_MI_CHEST_DEV_BACKEND_PORT:-8000}:8000"
 
   frontend:
     build:
       context: ../frontend
       dockerfile: docker/Dockerfile.hotswap
-    container_name: fullstacktemplate-frontend-dev
+    container_name: mera-mera-no-mi-chest-frontend-dev
     environment:
       CHOKIDAR_USEPOLLING: "true"
       HOST: 0.0.0.0
-      VITE_API_BASE_URL: http://fullstacktemplate.localhost:${FULLSTACKTEMPLATE_DEV_BACKEND_PORT:-8000}
+      VITE_API_BASE_URL: http://mera-mera-no-mi-chest.localhost:${MERA_MERA_NO_MI_CHEST_DEV_BACKEND_PORT:-8000}
     volumes:
       - ../frontend:/frontend
       - frontend_node_modules:/frontend/node_modules
     ports:
-      - "127.0.0.1:${FULLSTACKTEMPLATE_DEV_FRONTEND_PORT:-3000}:3000"
+      - "127.0.0.1:${MERA_MERA_NO_MI_CHEST_DEV_FRONTEND_PORT:-3000}:3000"
     depends_on:
       - backend
 

@@ -1,4 +1,4 @@
-# 🖥️ FullStackTemplate frontend
+# 🖥️ Mera Mera no Mi Chest frontend
 
 The React frontend uses Vite and Material UI for authentication, navigation and the starter home page.
 
@@ -82,7 +82,7 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 ### Foundations
 
 - Blueprint uses a mist canvas, white surfaces, ink text and cobalt actions. Set the palette, typography and focus treatment in `src/theme.js`. Component styles consume the CSS variables exposed by the theme.
-- Replace `public/fullstacktemplate-mark.svg` for the wordmark icon and browser install surfaces. Update the connector copy in `backend/apps/mcp/chatgpt/assets/logo.svg`, the browser title and theme color in `index.html`, and install metadata in `public/manifest.json`.
+- Replace `public/mera-mera-no-mi-chest-mark.svg` for the wordmark icon and browser install surfaces. Update the connector copy in `backend/apps/mcp/chatgpt/assets/logo.svg`, the browser title and theme color in `index.html`, and install metadata in `public/manifest.json`.
 - At 900 px the auth layout switches from a compact wordmark above the form to a two-column layout with a cobalt construction grid. The form column is capped at 400 px.
 
 ### Authentication

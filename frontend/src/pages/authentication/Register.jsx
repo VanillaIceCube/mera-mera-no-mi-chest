@@ -31,7 +31,7 @@ export default function Register({ showSnackbar }) {
       if (!isCurrentSession()) return;
       acceptedResponse = true;
       startSession(data);
-      showSnackbar('success', 'Account created! Welcome to FullStackTemplate!');
+      showSnackbar('success', 'Account created! Welcome to Mera Mera no Mi Chest!');
       navigate('/');
     } catch (error) {
       // A session storage failure can also advance the session version.

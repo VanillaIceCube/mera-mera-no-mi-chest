@@ -18,7 +18,7 @@ class PasswordRecoveryTests(PasswordResetFixtures, APITestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertIn("example.test/reset-password", response.data["body"])
-        self.assertIn("FullStackTemplate", response.data["subject"])
+        self.assertIn("Mera Mera no Mi Chest", response.data["subject"])
         send_mail.assert_not_called()
 
     @patch("apps.authentication.views.send_mail")
@@ -32,7 +32,7 @@ class PasswordRecoveryTests(PasswordResetFixtures, APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         mock_send_mail.assert_called_once()
         args = mock_send_mail.call_args.args
-        self.assertEqual(args[0], "Reset your FullStackTemplate password")
+        self.assertEqual(args[0], "Reset your Mera Mera no Mi Chest password")
         self.assertIn("/reset-password?uid=", args[1])
         self.assertIn("token=", args[1])
 

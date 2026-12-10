@@ -5,7 +5,7 @@ import NavigationDrawerFooter from './NavigationDrawerFooter';
 
 vi.mock('../../services/feedback/feedbackClient', async (original) => ({
   ...(await original()),
-  loadFeedbackRepository: vi.fn().mockResolvedValue('VanillaIceCube/fullstack-template'),
+  loadFeedbackRepository: vi.fn().mockResolvedValue('VanillaIceCube/mera-mera-no-mi-chest'),
 }));
 
 test('places Send Feedback before Settings and opens Settings from the keyboard', async () => {

@@ -1,11 +1,11 @@
 # App-only release: the shared gateway reaches both services without host ports.
 # The bundle builder and release controller require reviewed immutable image digests.
-name: fullstacktemplate
+name: mera-mera-no-mi-chest
 
 services:
   backend:
     image: ${BACKEND_IMAGE:?Set the reviewed backend digest}
-    container_name: fullstacktemplate-backend
+    container_name: mera-mera-no-mi-chest-backend
     restart: unless-stopped
     env_file:
       - path: .backend.env
@@ -21,7 +21,7 @@ services:
     networks:
       ingress:
         aliases:
-          - fullstacktemplate-backend
+          - mera-mera-no-mi-chest-backend
       default:
         aliases:
           - backend
@@ -33,12 +33,12 @@ services:
 
   frontend:
     image: ${FRONTEND_IMAGE:?Set the reviewed frontend digest}
-    container_name: fullstacktemplate-frontend
+    container_name: mera-mera-no-mi-chest-frontend
     restart: unless-stopped
     networks:
       ingress:
         aliases:
-          - fullstacktemplate-frontend
+          - mera-mera-no-mi-chest-frontend
       default:
     logging:
       driver: json-file
@@ -50,7 +50,7 @@ services:
 networks:
   ingress:
     external: true
-    name: fullstacktemplate-ingress
+    name: mera-mera-no-mi-chest-ingress
   default:
     external: true
-    name: fullstacktemplate_default
+    name: mera-mera-no-mi-chest_default

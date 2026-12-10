@@ -17,7 +17,7 @@ from apps.feedback import publishing
 from apps.mcp.framework.asgi import create_application
 from apps.mcp.framework.tests.helpers import make_application, make_token
 
-REPO = "VanillaIceCube/fullstack-template"
+REPO = "VanillaIceCube/mera-mera-no-mi-chest"
 
 
 @unittest.skipUnless(settings.MCP_ENABLED, "Requires the enabled MCP profile")
@@ -82,7 +82,7 @@ class FeedbackTransportTests(TransactionTestCase):
                 board,
                 {
                     "repository": REPO,
-                    "board_url": f"https://github.com/{REPO}/issues/views/MDQ6VmlldzM3NTY1",
+                    "board_url": f"https://github.com/{REPO}/issues",
                 },
             )
             args = dict(

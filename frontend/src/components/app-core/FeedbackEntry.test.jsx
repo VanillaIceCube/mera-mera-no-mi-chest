@@ -8,7 +8,7 @@ import AppNavigationDrawer from './AppNavigationDrawer';
 
 vi.mock('../../services/feedback/feedbackClient', async (original) => ({
   ...(await original()),
-  loadFeedbackRepository: vi.fn().mockResolvedValue('VanillaIceCube/fullstack-template'),
+  loadFeedbackRepository: vi.fn().mockResolvedValue('VanillaIceCube/mera-mera-no-mi-chest'),
   submitFeedback: vi.fn(),
 }));
 
@@ -25,7 +25,7 @@ test('validates a keyboard-opened form and keeps the draft and request ID on ret
   );
   expect(dialog.getByRole('link', { name: 'GitHub Issues' })).toHaveAttribute(
     'href',
-    'https://github.com/VanillaIceCube/fullstack-template/issues/views/MDQ6VmlldzM3NTY1',
+    'https://github.com/VanillaIceCube/mera-mera-no-mi-chest/issues',
   );
   await user.click(send);
   expect(dialog.getByText('Enter a description.')).toBeVisible();
@@ -57,7 +57,7 @@ test('validates a keyboard-opened form and keeps the draft and request ID on ret
   expect(dialog.getByRole('alert')).toHaveTextContent('Your draft is here');
   expect(description).toHaveValue('The confirmation disappears too quickly.');
   submitFeedback.mockResolvedValueOnce(
-    'https://github.com/VanillaIceCube/fullstack-template/issues/42',
+    'https://github.com/VanillaIceCube/mera-mera-no-mi-chest/issues/42',
   );
   await user.click(send);
   expect(submitFeedback.mock.calls[1][0]).toEqual(submitFeedback.mock.calls[0][0]);

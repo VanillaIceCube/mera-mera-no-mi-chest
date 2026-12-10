@@ -26,11 +26,11 @@ export default function AuthForm({
         <div className={styles.identity}>
           <img
             alt=""
-            src={import.meta.env.BASE_URL + 'fullstacktemplate-mark.svg'}
+            src={import.meta.env.BASE_URL + 'mera-mera-no-mi-chest-mark.svg'}
             width="52"
             height="52"
           />
-          <span className={styles.wordmark}>Full Stack Template</span>
+          <span className={styles.wordmark}>Mera Mera no Mi Chest</span>
         </div>
         <div className={styles.column}>
           <Box

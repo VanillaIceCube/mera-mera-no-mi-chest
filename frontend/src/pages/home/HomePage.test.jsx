@@ -10,7 +10,7 @@ describe('HomePage', () => {
     renderWithProviders(<HomePage onOpenComponents={onOpenComponents} />);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Welcome to Full Stack Template!' }),
+      screen.getByRole('heading', { level: 1, name: 'Welcome to Mera Mera no Mi Chest!' }),
     ).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Explore components' }));
     expect(onOpenComponents).toHaveBeenCalledOnce();

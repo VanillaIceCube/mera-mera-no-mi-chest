@@ -16,7 +16,7 @@ describe('AppNavigationDrawer', () => {
   test('renders generic navigation without workspace controls', () => {
     renderWithProviders(<AppNavigationDrawer open setOpen={vi.fn()} />);
 
-    expect(screen.getByText('Full Stack Template')).toBeInTheDocument();
+    expect(screen.getByText('Mera Mera no Mi Chest')).toBeInTheDocument();
     expect(screen.getByText('Home')).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Components' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Calendar' })).toHaveAttribute(

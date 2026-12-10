@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => ({
     host: process.env.HOST || 'localhost',
     port: 3000,
     strictPort: mode !== 'phone',
-    allowedHosts: ['fullstacktemplate.localhost'],
+    allowedHosts: ['mera-mera-no-mi-chest.localhost'],
     watch: { usePolling: process.env.CHOKIDAR_USEPOLLING === 'true' },
   },
   build: { outDir: 'dist', target: ['chrome117', 'edge121', 'firefox121', 'safari17'] },

@@ -76,7 +76,7 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, dra
         sx={{ width: 'min(320px, 90vw)', height: '100%', display: 'flex', flexDirection: 'column' }}
       >
         <Stack direction="row" sx={{ p: 2, alignItems: 'center', justifyContent: 'space-between' }}>
-          <Typography fontWeight={700}>Full Stack Template</Typography>
+          <Typography fontWeight={700}>Mera Mera no Mi Chest</Typography>
           <IconButton aria-label="close navigation" onClick={() => setOpen(false)}>
             <CloseIcon />
           </IconButton>

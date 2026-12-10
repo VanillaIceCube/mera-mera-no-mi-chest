@@ -1,12 +1,12 @@
-# 🛠️ FullStackTemplate maintenance
+# 🛠️ Mera Mera no Mi Chest maintenance
 
-<a id="fullstacktemplate-maintenance"></a>
+<a id="mera-mera-no-mi-chest-maintenance"></a>
 
 <a id="scope-and-ownership"></a>
 
 ## 🧭 Scope and ownership
 
-FullStackTemplate owns the application blueprint and the example pipelines inherited by Notoli and MacroMapper. Infrastructure maintains shared CI, scanners and release tooling. AgentHub maintains AI review and alert triage. Each adopting app owns its triggers, permissions, credentials and required checks. [Shared CI contracts](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/MAINTENANCE.md#shared-ci-for-applications) · [Reviewer contracts](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#-reviewers-and-alert-triage)
+FullStackTemplate owns the application blueprint and the example pipelines inherited by Mera Mera no Mi Chest, Notoli and MacroMapper. Infrastructure maintains shared CI, scanners and release tooling. AgentHub maintains AI review and alert triage. Each adopting app owns its triggers, permissions, credentials and required checks. [Shared CI contracts](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/MAINTENANCE.md#shared-ci-for-applications) · [Reviewer contracts](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#-reviewers-and-alert-triage)
 
 <a id="shared-changes"></a>
 

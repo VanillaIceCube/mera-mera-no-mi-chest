@@ -20,9 +20,9 @@ describe('App', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([])));
     render(<App />);
 
-    expect(await screen.findByText('Full Stack Template')).toBeInTheDocument();
+    expect(await screen.findByText('Mera Mera no Mi Chest')).toBeInTheDocument();
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Welcome to Full Stack Template!' }),
+      await screen.findByRole('heading', { level: 1, name: 'Welcome to Mera Mera no Mi Chest!' }),
     ).toBeVisible();
     expect(screen.getByLabelText('notifications')).toBeInTheDocument();
     expect(screen.getByLabelText('user profile')).toBeInTheDocument();

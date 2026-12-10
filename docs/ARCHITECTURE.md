@@ -1,8 +1,8 @@
-# 🏗️ FullStackTemplate architecture
+# 🏗️ Mera Mera no Mi Chest architecture
 
-<a id="fullstacktemplate-architecture"></a>
+<a id="mera-mera-no-mi-chest-architecture"></a>
 
-FullStackTemplate supplies the React/Django foundation for Notoli and MacroMapper and is the source of their shared Python MCP framework. Add a feature here when both apps can adopt its behavior. Each app owns its product data, accounts, OAuth issuer, grants and tools.
+Mera Mera no Mi Chest uses the React/Django foundation and Python MCP framework from FullStackTemplate alongside Notoli and MacroMapper. This repository owns the application's behavior and integrations. Each app owns its product data, accounts, OAuth issuer, grants and tools.
 
 <a id="repository-root-and-github"></a>
 
@@ -12,7 +12,7 @@ FullStackTemplate supplies the React/Django foundation for Notoli and MacroMappe
 | --- | --- |
 | Repository root | `README.md` introduces the project, `AGENTS.md` defines contributor agreements and `CHANGELOG.md` records changes for readers. Keep the license in `LICENSE.md` and Git rules in `.gitignore` and `.gitattributes`. Keep local databases, `.env` files, dependency installs, build output and caches out of source control. |
 | `.github/` | Put Dependabot ecosystem and directory configuration in `dependabot.yml`. |
-| `.github/workflows/` | Add or update GitHub Actions YAML for triggers, permissions and calls to reusable workflows. `ci-orchestrator.yml` wires PR checks, `ci-auto-merge.yml` calls the Dependabot policy, and `alert-*.yml` routes security feeds. Document changes to checks in [WORKFLOWS.md](WORKFLOWS.md). Infrastructure generates `ci-deploy.yml`. The template owns the triggers in `ci-record-deployment.yml`, which calls Infrastructure's reusable deployment reporter. |
+| `.github/workflows/` | Add or update GitHub Actions YAML for triggers, permissions and calls to reusable workflows. `ci-orchestrator.yml` wires PR checks, `ci-auto-merge.yml` calls the Dependabot policy, and `alert-*.yml` routes security feeds. Document changes to checks in [WORKFLOWS.md](WORKFLOWS.md). Infrastructure generates `ci-deploy.yml`. This application owns the triggers in `ci-record-deployment.yml`, which calls Infrastructure's reusable deployment reporter. |
 | [docs/](./) | Keep repository-wide guides here. This guide covers file placement. [SETUP.md](SETUP.md) covers configuration and [TICKETS.md](TICKETS.md) covers issue tracking. Put pipeline diagrams in [WORKFLOWS.md](WORKFLOWS.md) and automation upkeep in [MAINTENANCE.md](MAINTENANCE.md). |
 
 Use JavaScript for executable GitHub automation helpers. A shared CI gate or scanner belongs in Infrastructure. Reviewer and alert-triage logic belongs in AgentHub. Both repositories place reusable helpers in `.github/scripts/` and keep each action's JavaScript beside its `action.yml`.

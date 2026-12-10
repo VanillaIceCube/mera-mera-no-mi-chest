@@ -1,4 +1,4 @@
-# 🔌 FullStackTemplate MCP
+# 🔌 Mera Mera no Mi Chest MCP
 
 FullStackTemplate provides the shared MCP transport and OAuth framework used by Notoli and MacroMapper. Its optional application registry exposes a connection check, account settings and public feedback.
 
@@ -42,7 +42,7 @@ export DJANGO_MCP_ENABLED=1
 export DJANGO_MCP_BASE_URL=http://localhost:8000
 uv run --locked --project backend python backend/manage.py migrate
 uv run --locked --project backend python backend/manage.py createapplication public authorization-code \
-  --client-id fullstacktemplate-chatgpt --name 'FullStackTemplate for ChatGPT' \
+  --client-id mera-mera-no-mi-chest-chatgpt --name 'FullStackTemplate for ChatGPT' \
   --redirect-uris 'https://client.example/callback'
 cd backend
 uv run --locked uvicorn config.asgi:application --port 8000 --no-proxy-headers
@@ -112,9 +112,9 @@ Keep the backend on a private network. Set `DJANGO_TRUSTED_PROXY_IPS` to the rev
 
 ## 🧰 Application tools
 
-`get_feedback_board` uses the baseline grant to return the configured public GitHub board. When publishing is disabled, its repository and URL are null. To use `post_feedback`, grant `fullstacktemplate:feedback` and confirm the user wants the exact description posted publicly. Pass the discovered repository, kind, description and a new submission UUID. Reuse the same UUID and arguments on retry. The tool returns the issue number and URL. Both the form and MCP share a ten-submission hourly limit per account.
+`get_feedback_board` uses the baseline grant to return the configured public GitHub board. When publishing is disabled, its repository and URL are null. To use `post_feedback`, grant `mera-mera-no-mi-chest:feedback` and confirm the user wants the exact description posted publicly. Pass the discovered repository, kind, description and a new submission UUID. Reuse the same UUID and arguments on retry. The tool returns the issue number and URL. Both the form and MCP share a ten-submission hourly limit per account.
 
-`connection_status` checks the baseline `fullstacktemplate:connect` grant. Both `get_settings` and `update_settings` additionally require consent to `fullstacktemplate:settings`. Both accept zero arguments and return `{}` while the template defines no preference fields. An explicit update saves the connected user's settings record. Repeating it is safe. These tools share the account service with the [REST endpoint](../../README.md#account-settings-api).
+`connection_status` checks the baseline `mera-mera-no-mi-chest:connect` grant. Both `get_settings` and `update_settings` additionally require consent to `mera-mera-no-mi-chest:settings`. Both accept zero arguments and return `{}` while the template defines no preference fields. An explicit update saves the connected user's settings record. Repeating it is safe. These tools share the account service with the [REST endpoint](../../README.md#account-settings-api).
 
 <a id="chatgpt"></a>
 

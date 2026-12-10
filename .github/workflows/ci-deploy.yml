@@ -7,7 +7,7 @@ permissions:
   contents: read
   packages: write
 concurrency:
-  group: fullstacktemplate-production-deploy
+  group: mera-mera-no-mi-chest-production-deploy
   cancel-in-progress: false
 jobs:
   build-and-deploy:
@@ -49,7 +49,7 @@ jobs:
         run: |
           const registry = 'ghcr.io/' + process.env.GITHUB_REPOSITORY_OWNER.toLowerCase();
           require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT,
-            'backend=' + registry + '/fullstacktemplate-backend\nfrontend=' + registry + '/fullstacktemplate-frontend\n');
+            'backend=' + registry + '/mera-mera-no-mi-chest-backend\nfrontend=' + registry + '/mera-mera-no-mi-chest-frontend\n');
       - name: Build backend
         id: backend
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
@@ -132,7 +132,7 @@ jobs:
           source: release_bundle/*
           target: ${{ vars.DEPLOY_PATH }}/incoming/${{ steps.bundle.outputs.release_id }}
           strip_components: 2
-      - name: Activate only fullstacktemplate
+      - name: Activate only mera-mera-no-mi-chest
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
         env:
           DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}

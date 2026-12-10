@@ -1,1 +1,1 @@
-"""FullStackTemplate sample connection tools."""
+"""Mera Mera no Mi Chest sample connection tools."""

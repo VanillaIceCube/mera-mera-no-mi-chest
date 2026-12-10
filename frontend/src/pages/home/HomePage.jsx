@@ -8,7 +8,7 @@ export default function HomePage({ onOpenComponents }) {
       <div className={styles.welcome}>
         <div className={styles.intro}>
           <Typography variant="h4" component="h1" className={styles.title}>
-            Welcome to <span>Full Stack Template!</span>
+            Welcome to <span>Mera Mera no Mi Chest!</span>
           </Typography>
           <Typography color="text.secondary" sx={{ mt: 2, mb: 3 }}>
             Try the calendar and see how the app displays status messages.
@@ -22,7 +22,7 @@ export default function HomePage({ onOpenComponents }) {
             <div className={styles.baseSheet} />
             <div className={styles.gridSheet} />
             <div className={styles.coverSheet}>
-              <img src={import.meta.env.BASE_URL + 'fullstacktemplate-mark.svg'} alt="" />
+              <img src={import.meta.env.BASE_URL + 'mera-mera-no-mi-chest-mark.svg'} alt="" />
             </div>
           </div>
         </div>
