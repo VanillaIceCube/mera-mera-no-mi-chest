@@ -96,10 +96,8 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 ### Application shell
 
-- Home welcomes the signed-in user and opens the component navigation through Explore components. The drawer groups the Home link under Pages and the protected Calendar and Status messages examples under Components. The examples use the shared date picker and the application snackbar. Services → MCP connections opens the protected `/connections` page. With MCP disabled, it shows a read-only example. With MCP enabled, it lists the account’s authorized apps and is also reachable from Profile → Connected Apps.
-- Pages → Account access uses read-only sample details to walk through sign-in, registration and both password recovery screens. Components also includes Settings dialog and Loading & recovery. Their controls change demo-local state.
-- Services → Notifications creates an unread sample for the current account and refreshes its bell. The notification opens Calendar. Services → Email renders the Django password-reset message with an example link and opens the reset form preview.
-- Register component pages in `src/App.jsx` and their navigation links in `AppNavigationDrawer.jsx`. Replace the display name in the shell and shared auth form when branding a downstream app.
+- Home lets the signed-in user choose a feeder and dispense a snack. The drawer provides feeder management, a Home link, Settings and Send feedback when feedback is enabled.
+- The header contains notifications and the profile menu. The profile menu includes Logout and, when MCP is enabled, Connected Apps.
 - Add future product routes behind `AuthenticatedRoute` unless they are
   intentionally public.
 

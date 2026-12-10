@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "apps.notifications",
     "django_tasks_db",
     "apps.feedback",
+    "apps.feeders",
     "apps.settings",
 ]
 
@@ -112,6 +113,14 @@ FEEDBACK_GITHUB_PRIVATE_KEY = os.getenv("CLERK_KENT_PRIVATE_KEY", "").replace(
 # The release builder encodes the multiline PEM as a single JSON string.
 if os.getenv("CLERK_KENT_PRIVATE_KEY_JSON"):
     FEEDBACK_GITHUB_PRIVATE_KEY = json.loads(os.environ["CLERK_KENT_PRIVATE_KEY_JSON"])
+elif (
+    DEBUG
+    and not FEEDBACK_GITHUB_PRIVATE_KEY
+    and os.getenv("CLERK_KENT_PRIVATE_KEY_FILE")
+):
+    FEEDBACK_GITHUB_PRIVATE_KEY = Path(
+        os.environ["CLERK_KENT_PRIVATE_KEY_FILE"]
+    ).read_text(encoding="utf-8")
 FEEDBACK_TRIAGE_ENABLED = os.getenv("FEEDBACK_TRIAGE_ENABLED", "0") == "1"
 FEEDBACK_TRIAGE_MODEL = os.getenv("FEEDBACK_TRIAGE_MODEL") or "gpt-6-luna"
 FEEDBACK_TRIAGE_API_KEY = os.getenv("CLERK_KENT_OPENAI_API_KEY", "")

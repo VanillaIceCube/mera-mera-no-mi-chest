@@ -92,7 +92,10 @@ export default function NotificationsMenu({ revision = 0 }) {
             direction="row"
             sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 1 }}
           >
-            <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
+            <Typography
+              variant="subtitle1"
+              sx={{ fontFamily: 'Georgia, serif', fontWeight: 'bold', fontSize: '1.25rem' }}
+            >
               Notifications
             </Typography>
             {notifications.length > 0 && (
@@ -106,7 +109,7 @@ export default function NotificationsMenu({ revision = 0 }) {
               </Button>
             )}
           </Stack>
-          <Divider sx={{ my: 1 }} />
+          <Divider sx={{ my: 1, borderBottom: '3px double', borderColor: 'divider' }} />
           {notificationsLoading && (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
               <CircularProgress size={24} />

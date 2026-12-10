@@ -6,6 +6,8 @@ The Django backend provides the shared account, password recovery and notificati
 
 Start at the project URL configuration to trace a request to its Django app. The architecture guide lists folder owners and test locations. [Root routes](config/urls.py) · [Backend layout](../docs/ARCHITECTURE.md#backend)
 
+Signed-in users manage their own feeders at `/api/feeders/`. Creating a feeder requires a name and an HTTP or HTTPS `connection_url`, such as `http://kitchen-feeder.local`. Existing feeders keep their names and snack history and can be assigned a URL through Edit feeder. The snack action currently records a timestamp locally. Saving the URL does not contact the device.
+
 | To change | Start here |
 | --- | --- |
 | Account registration, login or password recovery | [Authentication](apps/authentication/) |

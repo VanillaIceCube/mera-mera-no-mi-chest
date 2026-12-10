@@ -5,7 +5,14 @@ import RouteContent from './components/app-core/RouteContent';
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import appTheme from './theme';
 import { lazy, use, useCallback, useRef, useState } from 'react';
-import { BrowserRouter as Router, Navigate, Route, Routes, useMatch } from 'react-router';
+import {
+  BrowserRouter as Router,
+  Navigate,
+  Route,
+  Routes,
+  useMatch,
+  useNavigate,
+} from 'react-router';
 import AppHeader from './components/app-core/AppHeader';
 import AppNavigationDrawer from './components/app-core/AppNavigationDrawer';
 import SettingsDialog from './components/app-core/SettingsDialog';
@@ -37,6 +44,8 @@ const OAuthConsent = lazy(() =>
 );
 
 function ApplicationSession({ showSnackbar }) {
+  const navigate = useNavigate();
+  const [feederSelection, setFeederSelection] = useState({ id: null, revision: 0 });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerGestureRef = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -71,6 +80,11 @@ function ApplicationSession({ showSnackbar }) {
         open={drawerOpen}
         setOpen={setDrawerOpen}
         drawerGestureRef={drawerGestureRef}
+        onFeederAdded={(feeder) => {
+          setFeederSelection(({ revision }) => ({ id: feeder?.id, revision: revision + 1 }));
+          setDrawerOpen(false);
+          navigate('/');
+        }}
         onOpenSettings={() => {
           setDrawerOpen(false);
           setSettingsOpen(true);
@@ -173,7 +187,11 @@ function ApplicationSession({ showSnackbar }) {
             path="/"
             element={
               <AuthenticatedRoute>
-                <HomePage onOpenComponents={() => setDrawerOpen(true)} />
+                <HomePage
+                  key={feederSelection.revision}
+                  initialFeederId={feederSelection.id}
+                  onOpenDrawer={() => setDrawerOpen(true)}
+                />
               </AuthenticatedRoute>
             }
           />

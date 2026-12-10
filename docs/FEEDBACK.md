@@ -8,6 +8,10 @@ The form sends the type, original description, destination and draft UUID to `/a
 
 GitHub stores the report. Django keeps a receipt with the account, submission ID, keyed content digest, repository and issue number. Retry an unchanged draft with the same ID. Editing the draft requires a new ID. Once GitHub confirms an issue number, the link stays available even if restoring Backlog or classifying the report fails.
 
+## Local preview
+
+For a local Django preview, set `DJANGO_FEEDBACK_PUBLIC_ENABLED=1`, `DJANGO_FEEDBACK_REPOSITORY`, and `CLERK_KENT_APP_ID` in the ignored `backend/.env`. With debug mode enabled, `CLERK_KENT_PRIVATE_KEY_FILE` can point to an existing PEM outside the checkout. Restart the backend after changing the environment.
+
 ## Production release
 
 Run the feedback migrations, create the `user-feedback` label and install Clerk Kent with Issues write access on the public destination. The production manifest sets `DJANGO_FEEDBACK_REPOSITORY`. The release uses the source commit as the version unless `DJANGO_FEEDBACK_APP_VERSION` supplies a public release name.

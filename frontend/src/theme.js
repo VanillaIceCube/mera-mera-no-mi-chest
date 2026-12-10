@@ -1,19 +1,20 @@
 import { createTheme } from '@mui/material/styles';
 
 const colors = {
-  canvas: '#f1f5f9',
-  surface: '#ffffff',
-  ink: '#142338',
-  secondary: '#475569',
-  rule: '#cbd5e1',
-  control: '#64748b',
-  action: '#1849c6',
-  hover: '#123a9f',
+  canvas: '#fcf5e3',
+  surface: '#fcf5e3',
+  field: '#fffaf0',
+  ink: '#172d37',
+  secondary: '#43565a',
+  rule: '#b9aa8e',
+  control: '#887758',
+  action: '#ab3321',
+  hover: '#912817',
 };
 const overlay = {
-  border: '1px solid ' + colors.rule,
-  borderRadius: 10,
-  boxShadow: '0 8px 32px rgb(20 35 56 / 14%)',
+  border: '2px solid ' + colors.ink,
+  borderRadius: 8,
+  boxShadow: '3px 3px ' + colors.ink,
 };
 
 export default createTheme({
@@ -43,6 +44,8 @@ export default createTheme({
           '--page-background': colors.canvas,
           '--page-text': colors.ink,
           '--surface-background': colors.surface,
+          '--field-background': colors.field,
+          '--selected-background': '#f4dc9d',
           '--surface-text': colors.ink,
           '--secondary-text': colors.secondary,
           '--divider': colors.rule,
@@ -71,12 +74,12 @@ export default createTheme({
     },
     MuiPopover: { styleOverrides: { paper: overlay } },
     MuiMenu: { styleOverrides: { paper: overlay } },
+    MuiDialog: { styleOverrides: { paper: overlay } },
+    MuiDialogTitle: { styleOverrides: { root: { fontFamily: 'Georgia, serif' } } },
     MuiTextField: {
       styleOverrides: {
         root: {
-          variants: [
-            { props: { variant: 'outlined' }, style: { backgroundColor: colors.surface } },
-          ],
+          variants: [{ props: { variant: 'outlined' }, style: { backgroundColor: colors.field } }],
         },
       },
     },

@@ -23,15 +23,12 @@ export default function AuthForm({
   return (
     <Frame className={embedded ? styles.embedded : styles.page}>
       <div className={styles.layout}>
-        <div className={styles.identity}>
-          <img
-            alt=""
-            src={import.meta.env.BASE_URL + 'mera-mera-no-mi-chest-mark.svg'}
-            width="52"
-            height="52"
-          />
-          <span className={styles.wordmark}>Mera Mera no Mi Chest</span>
-        </div>
+        <header className={styles.identity}>
+          <p className={styles.eyebrow}>Richard’s dog feeder</p>
+          <p className={styles.wordmark}>
+            Sabo’s <em>Galley</em>
+          </p>
+        </header>
         <div className={styles.column}>
           <Box
             component="form"
@@ -48,7 +45,13 @@ export default function AuthForm({
             </Typography>
             <Stack spacing={2.5}>
               {children}
-              <Button fullWidth type="submit" disabled={isSubmitting} variant="contained">
+              <Button
+                className={styles.submit}
+                fullWidth
+                type="submit"
+                disabled={isSubmitting}
+                variant="contained"
+              >
                 {submitLabel}
               </Button>
               {footer && (

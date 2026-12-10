@@ -21,9 +21,7 @@ describe('App', () => {
     render(<App />);
 
     expect(await screen.findByText('Mera Mera no Mi Chest')).toBeInTheDocument();
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Welcome to Mera Mera no Mi Chest!' }),
-    ).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sabo’s Galley' })).toBeVisible();
     expect(screen.getByLabelText('notifications')).toBeInTheDocument();
     expect(screen.getByLabelText('user profile')).toBeInTheDocument();
     expect(screen.getByLabelText('menu')).toBeInTheDocument();
