@@ -7,7 +7,7 @@
     "name": "Jude Andrew Alaba",
     "url": "https://github.com/VanillaIceCube"
   },
-  "homepage": "https://app.example.com",
+  "homepage": "https://sabo.judeandrewalaba.com",
   "repository": "https://github.com/vanillaicecube/mera-mera-no-mi-chest",
   "keywords": [
     "mcp",
@@ -26,7 +26,7 @@
           "Read",
           "Write"
         ],
-        "websiteURL": "https://app.example.com",
+        "websiteURL": "https://sabo.judeandrewalaba.com",
         "supportURL": "https://github.com/vanillaicecube/mera-mera-no-mi-chest/issues",
         "composerIcon": "./assets/logo.svg",
         "logo": "./assets/logo.svg",

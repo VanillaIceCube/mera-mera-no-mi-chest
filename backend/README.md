@@ -149,4 +149,4 @@ See [Docker dependency maintenance](../deploy/README.md#development-dependency-r
 
 ## 🚀 Production
 
-Mera has no production host yet. The deployment guide owns host settings, proxy trust and release acceptance. [Production releases](../deploy/README.md#-production-releases) · [Release checks](../deploy/README.md#release-checks)
+Mera’s production hostname is `sabo.judeandrewalaba.com`. The deployment guide owns host settings, proxy trust and release acceptance. [Production releases](../deploy/README.md#-production-releases) · [Release checks](../deploy/README.md#release-checks)

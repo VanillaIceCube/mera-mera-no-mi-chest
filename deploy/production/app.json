@@ -1,7 +1,7 @@
 {
   "contract_version": 1,
   "app": "mera-mera-no-mi-chest",
-  "domain": "app.example.com",
+  "domain": "sabo.judeandrewalaba.com",
   "services": {
     "backend": "backend",
     "frontend": "frontend"
@@ -25,14 +25,18 @@
     "mera-mera-no-mi-chest_default"
   ],
   "backend_addresses": {},
-  "backend_required_env": [],
+  "backend_required_env": [
+    "DJANGO_TRUSTED_PROXY_IPS=172.31.240.2"
+  ],
   "frontend_port_bindings": [
     []
   ],
   "gateway": {
     "container": "host-ingress-proxy",
     "project": "host-ingress",
-    "addresses": {},
+    "addresses": {
+      "mera-mera-no-mi-chest-ingress": "172.31.240.2"
+    },
     "networks": {
       "mera-mera-no-mi-chest-ingress": {
         "internal": false,
@@ -48,7 +52,13 @@
           "mera-mera-no-mi-chest-frontend"
         ]
       }
-    }
+    },
+    "allowed_networks": [
+      "notoli_backend_private",
+      "notoli_default",
+      "macromapper-ingress",
+      "mera-mera-no-mi-chest-ingress"
+    ]
   },
   "environment": {
     "required": [
@@ -76,11 +86,12 @@
       "DJANGO_DEBUG": "0",
       "DJANGO_MCP_ENABLED": "0",
       "DJANGO_SQLITE_PATH": "/data/db.sqlite3",
-      "DJANGO_ALLOWED_HOSTS": "app.example.com",
-      "DJANGO_CORS_ALLOWED_ORIGINS": "https://app.example.com",
-      "DJANGO_CSRF_TRUSTED_ORIGINS": "https://app.example.com",
-      "DJANGO_FRONTEND_BASE_URL": "https://app.example.com",
-      "DJANGO_FEEDBACK_REPOSITORY": "VanillaIceCube/mera-mera-no-mi-chest"
+      "DJANGO_ALLOWED_HOSTS": "sabo.judeandrewalaba.com",
+      "DJANGO_CORS_ALLOWED_ORIGINS": "https://sabo.judeandrewalaba.com",
+      "DJANGO_CSRF_TRUSTED_ORIGINS": "https://sabo.judeandrewalaba.com",
+      "DJANGO_FRONTEND_BASE_URL": "https://sabo.judeandrewalaba.com",
+      "DJANGO_FEEDBACK_REPOSITORY": "VanillaIceCube/mera-mera-no-mi-chest",
+      "DJANGO_TRUSTED_PROXY_IPS": "172.31.240.2"
     }
   },
   "readiness": {
