@@ -1,7 +1,6 @@
-import { McpAvailabilityContext } from '../../components/app-core/McpAvailability';
 import ConnectedAppRow from '../../components/app/ConnectedAppRow';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
-import { use, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router';
 import PullToRefreshIndicator from '../../components/app-core/PullToRefreshIndicator';
@@ -84,7 +83,7 @@ function OAuthConnectionConsent() {
   };
 
   return (
-    <ConnectionSurface title="Connect this application">
+    <ConnectionSurface title="Connect to Mera Mera no Mi Chest">
       {error && <Alert severity="error">{error}</Alert>}
       {!consent && !error && <Typography role="status">Loading permissions…</Typography>}
       {consent && (
@@ -188,9 +187,7 @@ function ActionApproval({ reference, search }) {
                   )}
                   {approval.paid && (
                     <Alert severity="warning">
-                      This action can spend AI credits and publish shared food definitions and
-                      proposal data. It does not save a diary meal. No automatic paid retry is
-                      permitted.
+                      This action can spend AI credits. Do not retry it automatically.
                     </Alert>
                   )}
                   <Typography variant="h6">Exact changes</Typography>
@@ -200,7 +197,7 @@ function ActionApproval({ reference, search }) {
                   >
                     {JSON.stringify(approval.changes, null, 2)}
                   </Box>
-                  <Typography variant="h6">Current records and catalog</Typography>
+                  <Typography variant="h6">Current records</Typography>
                   <Box
                     component="pre"
                     sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', m: 0 }}
@@ -238,8 +235,7 @@ function ActionApproval({ reference, search }) {
               )}
               {['in_progress', 'uncertain', 'completed'].includes(approval.status) && (
                 <Alert severity="info">
-                  This action has already been consumed. Inspect the existing result; do not submit
-                  paid work again automatically.
+                  This action was already submitted. Check the result before trying again.
                 </Alert>
               )}
             </>
@@ -261,31 +257,6 @@ export function OAuthConsent() {
 }
 
 export default function ConnectedApps({ gesturesEnabled, onOpenDrawer, drawerGestureRef }) {
-  const enabled = use(McpAvailabilityContext) === 'enabled';
-  if (enabled) {
-    return (
-      <LiveConnections
-        gesturesEnabled={gesturesEnabled}
-        onOpenDrawer={onOpenDrawer}
-        drawerGestureRef={drawerGestureRef}
-      />
-    );
-  }
-  return (
-    <ConnectionSurface title="MCP connections">
-      <Typography component="h2" variant="h6">
-        Connection preview
-      </Typography>
-      <Typography color="text.secondary">
-        MCP is turned off here. When enabled, apps you authorize appear on this page. You can also
-        find them under <strong>Profile → Connected Apps</strong>.
-      </Typography>
-      <ConnectedAppRow name="Example MCP client" clientId="example-client" disabled />
-    </ConnectionSurface>
-  );
-}
-
-function LiveConnections({ gesturesEnabled, onOpenDrawer, drawerGestureRef }) {
   const isCurrentSession = useSessionGuard();
   const navigate = useNavigate();
   const [applications, setApplications] = useState(null);
@@ -368,7 +339,7 @@ function LiveConnections({ gesturesEnabled, onOpenDrawer, drawerGestureRef }) {
           onRevoke={() => revoke(app.id)}
         />
       ))}
-      <Button onClick={() => navigate('/')}>Back to application</Button>
+      <Button onClick={() => navigate('/')}>Back to Sabo’s Galley</Button>
     </ConnectionSurface>
   );
 }

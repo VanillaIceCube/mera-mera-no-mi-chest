@@ -6,7 +6,7 @@
 
 ## 🧭 Scope and ownership
 
-Mera Mera no Mi Chest owns its local Docker profiles and release configuration. Infrastructure owns the shared gateway, TLS and release launcher. The template has no active `env-prod` branch.
+Mera Mera no Mi Chest owns its local Docker profiles and release configuration. Infrastructure owns the shared gateway, TLS and release launcher. Mera has no active `env-prod` branch.
 
 <a id="-structure"></a>
 
@@ -168,7 +168,7 @@ If the frontend is stopped, use `run --rm --no-deps frontend npm ci` with the sa
 
 Public issue reporting uses Clerk Kent. Configure its repository variables and secret before enabling it in a release. [Feedback deployment](../docs/FEEDBACK.md#production-release)
 
-A derived app supplies its own domain and networks before activating this release workflow. Infrastructure maintains the shared launcher. [Shared release guide](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md)
+Set Mera’s domain and networks before activating the release workflow. Infrastructure maintains the shared launcher. [Shared release guide](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md)
 
 ### Release sequence
 
@@ -192,7 +192,7 @@ The launcher checks the backend directly and exercises the public routes. A fail
 
 ### GitHub Deployment records
 
-The template includes a caller for Infrastructure's reusable deployment reporting workflow. Once a derived app configures and authorizes production, its **Deployments → production** page links each promotion outcome to the exact Actions attempt and built image digests. The reporter uses the `app` value in [app.json](production/app.json) for image names and records. [Deployment reporting and recovery](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md#github-deployment-records)
+Mera uses Infrastructure’s deployment reporting workflow. Once production is configured and authorized, the **Deployments → production** page links each promotion outcome to the exact Actions attempt and built image digests. The reporter uses the `app` value in [app.json](production/app.json) for image names and records. [Deployment reporting and recovery](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md#github-deployment-records)
 
 ### Host preparation and activation
 
@@ -223,9 +223,9 @@ Gateway preflight requires every app route network and rejects unknown attachmen
 
 Production disables debug, sets explicit hosts and origins, mounts the private SQLite directory at `/data` and builds the frontend with an empty `VITE_API_BASE_URL` for same-origin requests. Serve `/`, `/auth/`, `/admin/` and `/api/` at the domain root. The bundle builder rejects overrides of fixed settings. Keep the release bundle private. Its raw env file preserves dollar signs, hashes and quotes in single-line values.
 
-Template domain: `app.example.com`; Compose services: `backend` / `frontend`;
-container/image names: `mera-mera-no-mi-chest-backend` / `mera-mera-no-mi-chest-frontend`.
-Its example networks are `mera-mera-no-mi-chest-ingress` and
+The domain `app.example.com` is a placeholder. The `backend` and `frontend` services use
+`mera-mera-no-mi-chest-backend` and `mera-mera-no-mi-chest-frontend` respectively.
+The example networks are `mera-mera-no-mi-chest-ingress` and
 `mera-mera-no-mi-chest_default`. Review real domain, networks and exact proxy trust
 before activation. The disabled production policy does not set an MCP issuer or
 trusted-peer override. The gateway must overwrite forwarded scheme/client data
@@ -234,7 +234,7 @@ Django ignores forwarded host metadata.
 
 ### Production MCP
 
-MCP is disabled in the template production profile. A derived app must choose its own public origin, trusted gateway peer, credentials, readiness checks, and authorization scopes before enabling it. Client registration, owner consent, and plugin installation are separate from a launch. See the [app MCP guide](../backend/apps/mcp/README.md).
+Mera’s production profile disables MCP. Before enabling it, configure the public origin, trusted gateway peer, credentials, readiness checks and authorization scopes. Client registration, owner consent, and plugin installation are separate from a launch. See the [app MCP guide](../backend/apps/mcp/README.md).
 
 ### Production feedback worker
 
@@ -269,7 +269,7 @@ python3 deploy/production/build_bundle.py --check-parity
 python3 -m unittest discover -s deploy/tests -v
 ```
 
-For a derived app with an authorized production target, confirm the deployed image digests, direct backend response, public HTML and authenticated API boundary against [`app.json`](production/app.json). Use the declared public probes for the app’s enabled profile. Record the reviewed source and observed readiness in the deployment run.
+After an authorized deployment, confirm the deployed image digests, direct backend response, public HTML and authenticated API boundary against [`app.json`](production/app.json). Use the declared public probes for the app’s enabled profile. Record the reviewed source and observed readiness in the deployment run.
 
 ### Recovery after a failed release
 

@@ -1,32 +1,109 @@
-import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
-import { Button, Container, Typography } from '@mui/material';
+import { useRef, useState } from 'react';
+import EastRounded from '@mui/icons-material/EastRounded';
+import RestaurantRounded from '@mui/icons-material/RestaurantRounded';
+import useFeederList from '../../hooks/feeders/useFeederList';
+import { dispenseSnack } from '../../services/feeders/feederClient';
 import styles from './HomePage.module.css';
 
-export default function HomePage({ onOpenComponents }) {
+const snackTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
+
+function snackStatus(busy, lastSnack) {
+  if (busy) return 'Snack in progress…';
+  if (!lastSnack) return 'No snacks yet';
+  return 'Last snack · ' + snackTime.format(new Date(lastSnack));
+}
+
+export default function HomePage({ initialFeederId, onOpenDrawer }) {
+  const { feeders, setFeeders, status, retry } = useFeederList();
+  const [selectedId, setSelectedId] = useState(initialFeederId);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const sendingRef = useRef(false);
+  const selected = feeders.find((feeder) => feeder.id === selectedId) || feeders[0];
+
+  async function dispense() {
+    if (!selected || sendingRef.current) return;
+    sendingRef.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      // Keep a fast local response visible long enough to absorb a second tap.
+      const [updated] = await Promise.all([
+        dispenseSnack(selected.id),
+        new Promise((resolve) => window.setTimeout(resolve, 800)),
+      ]);
+      setFeeders((current) =>
+        current.map((feeder) => (feeder.id === updated.id ? updated : feeder)),
+      );
+    } catch {
+      setError('Could not confirm the snack. Refresh to check the last snack time.');
+    } finally {
+      sendingRef.current = false;
+      setBusy(false);
+    }
+  }
+
   return (
-    <Container component="main" maxWidth="md" sx={{ py: { xs: 3, sm: 6, md: 9 } }}>
-      <div className={styles.welcome}>
-        <div className={styles.intro}>
-          <Typography variant="h4" component="h1" className={styles.title}>
-            Welcome to <span>Mera Mera no Mi Chest!</span>
-          </Typography>
-          <Typography color="text.secondary" sx={{ mt: 2, mb: 3 }}>
-            Try the calendar and see how the app displays status messages.
-          </Typography>
-          <Button variant="contained" onClick={onOpenComponents} endIcon={<ArrowForwardRounded />}>
-            Explore components
-          </Button>
-        </div>
-        <div className={styles.drawing} aria-hidden="true">
-          <div className={styles.stack}>
-            <div className={styles.baseSheet} />
-            <div className={styles.gridSheet} />
-            <div className={styles.coverSheet}>
-              <img src={import.meta.env.BASE_URL + 'mera-mera-no-mi-chest-mark.svg'} alt="" />
-            </div>
+    <main className={styles.canvas}>
+      <div className={styles.page}>
+        <header className="galley-brand">
+          <p className="eyebrow">Richard’s dog feeder</p>
+          <h1 className="wordmark">
+            Sabo’s <em>Galley</em>
+          </h1>
+        </header>
+        {status === 'loading' && <p role="status">Loading feeders…</p>}
+        {status === 'failed' && (
+          <div role="alert">
+            <p>Could not load your feeders.</p>
+            <button type="button" className={styles.secondary} onClick={retry}>
+              Retry
+            </button>
           </div>
-        </div>
+        )}
+        {status === 'ready' && !selected && (
+          <section className={styles.empty}>
+            <h2>Add your first feeder</h2>
+            <p>Give your feeder a name to get started.</p>
+            <button className={styles.action} type="button" onClick={onOpenDrawer}>
+              Open feeder drawer <EastRounded fontSize="small" />
+            </button>
+          </section>
+        )}
+        {selected && (
+          <>
+            <fieldset disabled={busy} className={styles.units}>
+              <legend>Choose a feeder</legend>
+              <div className={styles.choices}>
+                {feeders.map((feeder) => (
+                  <label key={feeder.id}>
+                    <input
+                      type="radio"
+                      name="feeder"
+                      checked={selected.id === feeder.id}
+                      onChange={() => {
+                        setSelectedId(feeder.id);
+                        setError('');
+                      }}
+                    />
+                    <span>{feeder.name}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <button className={styles.action} disabled={busy} onClick={dispense}>
+              <RestaurantRounded aria-hidden="true" fontSize="small" />
+              {busy ? 'Dispensing…' : 'Dispense snack'}
+              <EastRounded aria-hidden="true" fontSize="small" />
+            </button>
+            <div className={styles.status} role="status" aria-atomic="true">
+              <strong>{selected.name}</strong>
+              <span>{snackStatus(busy, selected.last_snack_at)}</span>
+            </div>
+            {error && <p role="alert">{error}</p>}
+          </>
+        )}
       </div>
-    </Container>
+    </main>
   );
 }

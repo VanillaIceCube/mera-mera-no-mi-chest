@@ -25,10 +25,7 @@ export default defineConfig(({ mode }) => ({
   test: {
     include:
       mode === 'phone'
-        ? [
-            'src/components/app-core/Calendar.test.jsx',
-            'src/components/app-core/FeedbackEntry.test.jsx',
-          ]
+        ? ['src/components/app-core/FeedbackEntry.test.jsx']
         : ['src/**/*.test.{js,jsx}'],
     clearMocks: true,
     environment: 'jsdom',
@@ -40,11 +37,6 @@ export default defineConfig(({ mode }) => ({
       instances: [{ browser: 'chromium' }],
       provider: playwright({ contextOptions: { hasTouch: true, isMobile: true } }),
       viewport: { width: 390, height: 844 },
-      commands: {
-        async tapBackdrop({ iframe }, target) {
-          await iframe.locator(target.selector).tap({ position: { x: 2, y: 2 } });
-        },
-      },
     },
     // Browser Mode registers DOM matchers itself. Only jsdom needs jest-dom.
     ...(mode !== 'phone' && { setupFiles: ['@testing-library/jest-dom/vitest'] }),

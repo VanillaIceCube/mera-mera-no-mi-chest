@@ -17,14 +17,14 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 import useNotifications from '../../hooks/notifications/useNotifications';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
 import * as notificationApi from '../../services/notifications/notificationApiClient';
 import styles from './NotificationsMenu.module.css';
 
-export default function NotificationsMenu({ revision = 0 }) {
+export default function NotificationsMenu() {
   const navigate = useNavigate();
   const isCurrentSession = useSessionGuard();
   const panelId = useId();
@@ -42,13 +42,6 @@ export default function NotificationsMenu({ revision = 0 }) {
     markAllRead,
     clearAll,
   } = useNotifications(notificationApi);
-
-  const lastRevisionRef = useRef(revision);
-  useEffect(() => {
-    if (lastRevisionRef.current === revision || actionPending || pendingIds.size > 0) return;
-    lastRevisionRef.current = revision;
-    loadNotifications();
-  }, [revision, actionPending, pendingIds, loadNotifications]);
 
   async function openNotification(notification) {
     if (!(await markRead(notification)) || !isCurrentSession() || !notification.target_path) return;
@@ -92,7 +85,10 @@ export default function NotificationsMenu({ revision = 0 }) {
             direction="row"
             sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 1 }}
           >
-            <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
+            <Typography
+              variant="subtitle1"
+              sx={{ fontFamily: 'Georgia, serif', fontWeight: 'bold', fontSize: '1.25rem' }}
+            >
               Notifications
             </Typography>
             {notifications.length > 0 && (
@@ -106,7 +102,7 @@ export default function NotificationsMenu({ revision = 0 }) {
               </Button>
             )}
           </Stack>
-          <Divider sx={{ my: 1 }} />
+          <Divider sx={{ my: 1, borderBottom: '3px double', borderColor: 'divider' }} />
           {notificationsLoading && (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
               <CircularProgress size={24} />

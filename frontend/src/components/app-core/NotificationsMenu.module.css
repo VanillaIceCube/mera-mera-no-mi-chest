@@ -5,7 +5,7 @@
 }
 
 .row[data-unread] {
-  background-color: var(--page-background);
+  background-color: var(--selected-background);
 }
 
 .row :global(.MuiListItemText-primary) {

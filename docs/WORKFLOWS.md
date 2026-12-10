@@ -59,7 +59,7 @@ flowchart TD
     end
 ```
 
-### On push to env-prod or manual deploy in a configured adopter
+### Production workflow after a host is configured
 
 ```mermaid
 flowchart TD
@@ -69,7 +69,7 @@ flowchart TD
     images --> bundle["Upload the release bundle over verified SSH"]
     bundle --> start["Back up the database, run migrations<br/>and start the app services"]
     start --> ready{"Backend and public readiness checks pass?"}
-    ready -->|Yes| live["Adopter release is serving"]
+    ready -->|Yes| live["Mera release is serving"]
     ready -->|No| offline["Take this app's services offline"]
 ```
 

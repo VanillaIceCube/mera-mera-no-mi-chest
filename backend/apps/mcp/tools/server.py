@@ -1,4 +1,4 @@
-"""Register the template's connection, settings and feedback tools."""
+"""Register Mera's connection, settings and feedback tools."""
 
 from asgiref.sync import sync_to_async
 from django.conf import settings
@@ -37,7 +37,7 @@ async def call_settings(service, *args):
 def create_server():
     server = create_framework_server(
         instructions="Check the connection or access the connected user's account settings. "
-        "The template currently defines no preference fields."
+        "Mera currently has no account preferences."
     )
 
     async def validate_settings_arguments(context, call_next):
@@ -95,7 +95,7 @@ def create_server():
         meta=settings_meta,
     )
     async def get_settings() -> AccountSettings:
-        """Read your account settings. The template currently returns an empty object."""
+        """Read your account settings. Mera currently returns an empty object."""
         return await call_settings(services.get_settings)
 
     @server.tool(

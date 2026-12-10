@@ -33,9 +33,9 @@ function LocationDisplay() {
   );
 }
 
-function renderFlow(route = `/connections/authorize${query}`, enabled = true) {
+function renderFlow(route = `/connections/authorize${query}`) {
   return renderWithProviders(
-    <McpAvailabilityContext value={enabled ? 'enabled' : 'disabled'}>
+    <McpAvailabilityContext value="enabled">
       <Routes>
         <Route path="/" element={<div>Home</div>} />
         <Route
@@ -145,14 +145,6 @@ test('failed approval displays the server error without following a callback', a
   expect(connections.followOAuthCallback).not.toHaveBeenCalled();
 });
 
-test('shows a read-only service preview without requesting live connections when MCP is off', async () => {
-  renderFlow('/connections', false);
-  expect(await screen.findByRole('heading', { name: 'MCP connections' })).toBeVisible();
-  expect(screen.getByRole('heading', { name: 'Connection preview' })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Revoke Example MCP client' })).toBeDisabled();
-  expect(connections.loadConnections).not.toHaveBeenCalled();
-});
-
 test('Connected Apps lists and revokes an application', async () => {
   renderFlow('/connections');
   await userEvent.click(await screen.findByRole('button', { name: 'Revoke ChatGPT' }));
@@ -231,7 +223,10 @@ test.each([
     expect(screen.getByText('Signed in as alice')).toBeInTheDocument();
     expect(screen.getByText('Target ID: 42')).toBeInTheDocument();
     expect(screen.getByText(/permanently delete or archive/)).toBeInTheDocument();
-    expect(screen.getByText(/spend AI credits/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Current records' })).toBeVisible();
+    expect(
+      screen.getByText('This action can spend AI credits. Do not retry it automatically.'),
+    ).toBeVisible();
     expect(screen.getByText(/<img src=x onerror=alert/)).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByText(/Current record/, { selector: 'pre' }).textContent).toContain(

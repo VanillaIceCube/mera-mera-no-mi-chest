@@ -76,7 +76,7 @@ describe('application startup', () => {
     const email = app.getByRole('textbox', { name: 'Email' });
     // Verify the real outlined control receives the theme's slot variant.
     const field = email.closest('.MuiTextField-root');
-    expect(getComputedStyle(field).backgroundColor).toBe('rgb(255, 255, 255)');
+    expect(getComputedStyle(field).backgroundColor).toBe('rgb(255, 250, 240)');
     const user = userEvent.setup();
     await user.type(email, 'reader@example.com');
     expect(email).toHaveFocus();

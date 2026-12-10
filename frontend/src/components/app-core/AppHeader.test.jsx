@@ -91,6 +91,15 @@ describe('AppHeader', () => {
     expect(logout).toHaveBeenCalled();
   });
 
+  test('shows a neutral account label when the session has no profile details', async () => {
+    const user = userEvent.setup();
+    sessionStorage.setItem('accessToken', 'access');
+    renderWithProviders(<AppHeader title="Mera Mera no Mi Chest" setDrawerOpen={setDrawerOpen} />);
+
+    await user.click(screen.getByLabelText('user profile'));
+    expect(screen.getByRole('menuitem', { name: 'Account' })).toBeVisible();
+  });
+
   test('supports profile menu keyboard navigation, dismissal, and logout', async () => {
     const user = userEvent.setup();
     renderWithProviders(<AppHeader title="Mera Mera no Mi Chest" setDrawerOpen={setDrawerOpen} />);

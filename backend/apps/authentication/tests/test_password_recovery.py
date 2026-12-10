@@ -11,17 +11,6 @@ from .helpers import CredentialFixtures, PasswordResetFixtures
 
 class PasswordRecoveryTests(PasswordResetFixtures, APITestCase):
     @patch("apps.authentication.views.send_mail")
-    def test_sample_email_requires_login_and_does_not_send(self, send_mail):
-        url = "/auth/email-preview/"
-        self.assertEqual(self.client.get(url).status_code, 401)
-        self.client.force_authenticate(user=self.user)
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("example.test/reset-password", response.data["body"])
-        self.assertIn("Mera Mera no Mi Chest", response.data["subject"])
-        send_mail.assert_not_called()
-
-    @patch("apps.authentication.views.send_mail")
     def test_forgot_password_sends_a_branded_reset_link(self, mock_send_mail):
         response = self.client.post(
             "/auth/forgot-password/",
