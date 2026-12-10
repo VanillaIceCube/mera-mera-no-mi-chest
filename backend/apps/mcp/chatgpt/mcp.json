@@ -3,7 +3,7 @@
   "mcpServers": {
     "mera-mera-no-mi-chest": {
       "type": "streamable-http",
-      "url": "https://app.example.com/mcp",
+      "url": "https://sabo.judeandrewalaba.com/mcp",
       "extensions": {
         "com.openai": {
           "auth": {
@@ -13,8 +13,8 @@
               "clientId": "mera-mera-no-mi-chest-chatgpt",
               "tokenEndpointAuthMethod": "none"
             },
-            "authorizationUrl": "https://app.example.com/auth/mcp/authorize/",
-            "tokenUrl": "https://app.example.com/auth/mcp/token/",
+            "authorizationUrl": "https://sabo.judeandrewalaba.com/auth/mcp/authorize/",
+            "tokenUrl": "https://sabo.judeandrewalaba.com/auth/mcp/token/",
             "baseScopes": [
               "mera-mera-no-mi-chest:connect",
               "mera-mera-no-mi-chest:feedback",

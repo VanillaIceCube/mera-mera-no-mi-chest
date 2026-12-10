@@ -14,6 +14,7 @@
 
 ### Changed
 
+- Production uses `sabo.judeandrewalaba.com` and trusts only the gateway at `172.31.240.2`.
 - `DJANGO_FEEDBACK_PUBLIC_ENABLED` now controls public feedback on its own. Background triage remains independent.
 - MCP action reviews use general warnings for paid actions and display the current records without meal-specific wording.
 - When MCP is off, connection links return to Sabo’s Galley. The installed app uses the Galley name and colors.

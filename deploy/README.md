@@ -223,14 +223,13 @@ Gateway preflight requires every app route network and rejects unknown attachmen
 
 Production disables debug, sets explicit hosts and origins, mounts the private SQLite directory at `/data` and builds the frontend with an empty `VITE_API_BASE_URL` for same-origin requests. Serve `/`, `/auth/`, `/admin/` and `/api/` at the domain root. The bundle builder rejects overrides of fixed settings. Keep the release bundle private. Its raw env file preserves dollar signs, hashes and quotes in single-line values.
 
-The domain `app.example.com` is a placeholder. The `backend` and `frontend` services use
+The production host is `sabo.judeandrewalaba.com`. The `backend` and `frontend` services use
 `mera-mera-no-mi-chest-backend` and `mera-mera-no-mi-chest-frontend` respectively.
-The example networks are `mera-mera-no-mi-chest-ingress` and
-`mera-mera-no-mi-chest_default`. Review real domain, networks and exact proxy trust
-before activation. The disabled production policy does not set an MCP issuer or
-trusted-peer override. The gateway must overwrite forwarded scheme/client data
-and pass the canonical Host within a reviewed restricted backend boundary;
-Django ignores forwarded host metadata.
+The external networks are `mera-mera-no-mi-chest-ingress` and
+`mera-mera-no-mi-chest_default`. Only the shared gateway at `172.31.240.2` can supply
+forwarded client and scheme headers. The gateway overwrites those headers and
+passes the canonical Host. Django ignores forwarded host metadata. Verify the
+Sabo route on the gateway before directing public DNS to the shared host.
 
 ### Production MCP
 

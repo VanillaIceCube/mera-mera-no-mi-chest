@@ -122,7 +122,7 @@ Keep the backend on a private network. Set `DJANGO_TRUSTED_PROXY_IPS` to the rev
 
 ### Prepare the connector
 
-Replace `app.example.com` in both manifests with Mera’s HTTPS host before packaging. Verify that the registered client ID and scopes match `mcp.json` and register the callback supplied by ChatGPT. [Local setup](#enable-mcp-locally)
+Both manifests target `https://sabo.judeandrewalaba.com`. Enable production MCP before packaging the connector. Verify that the registered client ID and scopes match `mcp.json` and register the callback supplied by ChatGPT. [Local setup](#enable-mcp-locally)
 
 <a id="-files"></a>
 
