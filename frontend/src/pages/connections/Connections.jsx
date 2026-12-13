@@ -1,8 +1,9 @@
+import ArrowBack from '@mui/icons-material/ArrowBack';
 import ConnectedAppRow from '../../components/app/ConnectedAppRow';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
-import { useLocation, useNavigate } from 'react-router';
+import { Alert, Box, Button, Divider, Paper, Stack, Typography } from '@mui/material';
+import { Link as RouterLink, useLocation } from 'react-router';
 import PullToRefreshIndicator from '../../components/app-core/PullToRefreshIndicator';
 import { usePageGestures } from '../../hooks/gestures/usePageGestures';
 import {
@@ -15,7 +16,7 @@ import {
   revokeConnection,
 } from '../../services/connections/connectionsClient';
 
-function ConnectionSurface({ title, children, gestureRef, refreshIndicator }) {
+function ConnectionSurface({ title, backLabel, children, gestureRef, refreshIndicator }) {
   return (
     <Stack
       ref={gestureRef}
@@ -30,6 +31,17 @@ function ConnectionSurface({ title, children, gestureRef, refreshIndicator }) {
         overflowWrap: 'anywhere',
       }}
     >
+      {backLabel && (
+        <Button
+          component={RouterLink}
+          to="/"
+          startIcon={<ArrowBack />}
+          aria-label={`Back to ${backLabel}`}
+          sx={{ alignSelf: 'flex-start', minHeight: 44, textTransform: 'none', px: 1 }}
+        >
+          {backLabel}
+        </Button>
+      )}
       <Box>
         {refreshIndicator}
         <Typography component="h1" variant="h4">
@@ -258,7 +270,6 @@ export function OAuthConsent() {
 
 export default function ConnectedApps({ gesturesEnabled, onOpenDrawer, drawerGestureRef }) {
   const isCurrentSession = useSessionGuard();
-  const navigate = useNavigate();
   const [applications, setApplications] = useState(null);
   const [error, setError] = useState('');
   const [revoking, setRevoking] = useState(null);
@@ -314,7 +325,8 @@ export default function ConnectedApps({ gesturesEnabled, onOpenDrawer, drawerGes
 
   return (
     <ConnectionSurface
-      title="MCP connections"
+      title="Connected Apps"
+      backLabel="Sabo’s Galley"
       gestureRef={gestureRef}
       refreshIndicator={<PullToRefreshIndicator {...pull} />}
     >
@@ -330,16 +342,19 @@ export default function ConnectedApps({ gesturesEnabled, onOpenDrawer, drawerGes
           </Typography>
         </Box>
       )}
-      {applications?.map((app) => (
-        <ConnectedAppRow
-          key={app.id}
-          name={app.name}
-          clientId={app.client_id}
-          disabled={revoking !== null || loading}
-          onRevoke={() => revoke(app.id)}
-        />
-      ))}
-      <Button onClick={() => navigate('/')}>Back to Sabo’s Galley</Button>
+      {applications?.length > 0 && (
+        <Stack spacing={2} divider={<Divider />}>
+          {applications.map((app) => (
+            <ConnectedAppRow
+              key={app.id}
+              name={app.name}
+              clientId={app.client_id}
+              disabled={revoking !== null || loading}
+              onRevoke={() => revoke(app.id)}
+            />
+          ))}
+        </Stack>
+      )}
     </ConnectionSurface>
   );
 }
