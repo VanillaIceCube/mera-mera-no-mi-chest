@@ -62,8 +62,8 @@ Check the active session's system-provided agent identity before adding Codex at
 
 - Make shared MCP framework changes in FullStackTemplate first. Track adoption and tests across the affected repositories using the [shared rollout policy](docs/MAINTENANCE.md#scope-and-ownership).
 - Keep application-specific tools, accounts, grants, and credentials with their app. This application inherits the optional approval hook from FullStackTemplate.
-- Treat the host, domain, and network values as examples. This application has no active production target. New-app onboarding and live activation require separate authorization.
-- Change shared release code in Infrastructure, then synchronize the shared files and verify them against Infrastructure's `main`. Preserve example settings when testing onboarding. Use disposable infrastructure for tests.
+- Sabo’s Galley runs in production at `sabo.judeandrewalaba.com`. Promote reviewed changes from `main` to `env-prod` only with owner authorization. MCP is disabled in production.
+- Change shared release code in Infrastructure, then synchronize the shared files and verify them against Infrastructure's `main`. Use disposable infrastructure for tests.
 
 ## 📁 Where to work
 
@@ -74,7 +74,7 @@ Check the active session's system-provided agent identity before adding Codex at
 
 ## 🎟️ Ticket workflow
 
-Use the existing ticket when it covers the task. Keep its description, fields, and links current as decisions are made or the implementation changes. Follow the [ticket guide](docs/TICKETS.md) for status changes and closure.
+Use the existing ticket when it covers the task. Keep its description, fields, and links current. Keep application changes **In review** after merge to `main` until you verify the production deployment. Follow the [ticket guide](docs/TICKETS.md#status-and-completion) for closure.
 
 ## 🧪 Verification
 

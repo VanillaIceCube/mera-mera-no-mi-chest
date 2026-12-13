@@ -6,7 +6,7 @@
 
 ## 🧭 Scope and ownership
 
-Mera Mera no Mi Chest owns its local Docker profiles and release configuration. Infrastructure owns the shared gateway, TLS and release launcher. Mera has no active `env-prod` branch.
+Mera Mera no Mi Chest owns its local Docker profiles and release configuration. Its `env-prod` branch serves Sabo’s Galley at `sabo.judeandrewalaba.com`. Infrastructure owns the shared gateway, TLS and release launcher.
 
 <a id="-structure"></a>
 
@@ -168,7 +168,7 @@ If the frontend is stopped, use `run --rm --no-deps frontend npm ci` with the sa
 
 Public issue reporting uses Clerk Kent. Configure its repository variables and secret before enabling it in a release. [Feedback deployment](../docs/FEEDBACK.md#production-release)
 
-Set Mera’s domain and networks before activating the release workflow. Infrastructure maintains the shared launcher. [Shared release guide](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md)
+With owner authorization, review the full diff and merge a promotion PR from `main` into `env-prod`. The push to `env-prod` triggers **Deploy**. A merge to `main` alone leaves production unchanged. [Promotion policy](../docs/MAINTENANCE.md#main-first-releases) · [Shared release guide](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md)
 
 ### Release sequence
 
@@ -192,7 +192,7 @@ The launcher checks the backend directly and exercises the public routes. A fail
 
 ### GitHub Deployment records
 
-Mera uses Infrastructure’s deployment reporting workflow. Once production is configured and authorized, the **Deployments → production** page links each promotion outcome to the exact Actions attempt and built image digests. The reporter uses the `app` value in [app.json](production/app.json) for image names and records. [Deployment reporting and recovery](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md#github-deployment-records)
+The [deployment reporter](../.github/workflows/ci-record-deployment.yml) links each production deployment to its Actions attempt and image digests. Check **Deployments → production** and the [Deploy run](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/actions/workflows/ci-deploy.yml) before [closing the ticket](../docs/TICKETS.md#status-and-completion). [Deployment reporting and recovery](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md#github-deployment-records)
 
 ### Host preparation and activation
 

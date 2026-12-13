@@ -59,7 +59,9 @@ flowchart TD
     end
 ```
 
-### Production workflow after a host is configured
+### Production workflow
+
+The [Deploy workflow](../.github/workflows/ci-deploy.yml) runs from `env-prod`. Both the original actor and the actor starting a retry must be the repository owner. [Release and verification steps](../deploy/README.md#-production-releases)
 
 ```mermaid
 flowchart TD

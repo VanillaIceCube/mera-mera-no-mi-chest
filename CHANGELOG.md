@@ -2,6 +2,10 @@
 
 ## 2026-12-12
 
+### Fixed
+
+- Corrected the release and ticket guides to identify `env-prod` as the production branch and keep application tickets open until deployment is verified.
+
 ### Changed
 
 - Connected Apps now shows the full client ID below each app name, with Revoke beside the name so it stays in reach on narrow screens.
