@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12
+
+### Changed
+
+- Connected Apps now shows the full client ID below each app name, with Revoke beside the name so it stays in reach on narrow screens.
+
 ## 2026-12-09
 
 ### Added
