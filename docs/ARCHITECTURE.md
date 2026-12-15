@@ -15,9 +15,18 @@ Mera Mera no Mi Chest uses the React/Django foundation and Python MCP framework 
 | `.github/workflows/` | Add or update GitHub Actions YAML for triggers, permissions and calls to reusable workflows. `ci-orchestrator.yml` wires PR checks, `ci-auto-merge.yml` calls the Dependabot policy, and `alert-*.yml` routes security feeds. Document changes to checks in [WORKFLOWS.md](WORKFLOWS.md). Infrastructure generates `ci-deploy.yml`. This application owns the triggers in `ci-record-deployment.yml`, which calls Infrastructure's reusable deployment reporter. |
 | [docs/](./) | Keep repository-wide guides here. This guide covers file placement. [SETUP.md](SETUP.md) covers configuration and [TICKETS.md](TICKETS.md) covers issue tracking. Put pipeline diagrams in [WORKFLOWS.md](WORKFLOWS.md) and automation upkeep in [MAINTENANCE.md](MAINTENANCE.md). |
 
-Use JavaScript for executable GitHub automation helpers. A shared CI gate or scanner belongs in Infrastructure. Reviewer and alert-triage logic belongs in AgentHub. Both repositories place reusable helpers in `.github/scripts/` and keep each action's JavaScript beside its `action.yml`.
+The app owns workflow triggers, permissions, credentials and job order. Infrastructure runs shared CI checks. Agent Hub runs PR reviews and triages security alerts. For app-specific automation, put each reusable step and its private helpers in `.github/actions/<name>/`. Use `.github/scripts/` for shared utilities and standalone commands. Workflows can call existing tools directly, including the Python bundle builder in `deploy/production/`. [GitHub setup](SETUP.md) · [Workflow guide](WORKFLOWS.md)
 
-Mera tracks workflow YAML and Dependabot configuration under `.github/`. For a helper unique to this repository, add `.github/scripts/<name>.js` and wire its `.test.js` into CI. Keep workflow and action metadata in YAML, fixtures and configuration in their data formats, and instructions in Markdown. Workflow steps may invoke tools from their owning directories, as the generated deployment workflow does with Python in `deploy/production/`. [GitHub setup](SETUP.md) · [Workflow guide](WORKFLOWS.md)
+Place each workflow test directly in [`.github/tests/`](../.github/tests/). For example, `triage-project.yml` pairs with [`triage-project.test.js`](../.github/tests/triage-project.test.js). Keep shared test data in `.github/tests/fixtures/`.
+
+If the app adds local actions or scripts, group tests by source under `.github/tests/workflows/`, `.github/tests/actions/` and `.github/tests/scripts/`. Keep one matching `<name>.test.js` per workflow, action implementation and script.
+
+Run the local workflow tests and shared CI checks from the app root with Node 24, Bash, `jq` and a sibling Infrastructure checkout.
+
+```sh
+npm ci --prefix ../infrastructure/.github --ignore-scripts --no-audit --no-fund
+node ../infrastructure/.github/scripts/run-automation-tests.js
+```
 
 <a id="frontend"></a>
 
@@ -59,9 +68,9 @@ Put shared styling and document defaults in the Material UI theme and `MuiCssBas
 
 ## 🐍 Backend
 
-The feedback app publishes explicit public submissions through the configured GitHub App installation. Django records the publication claim and queues its recovery task in one transaction when triage is enabled. The worker resumes from the issue’s saved classification after a partial failure. The shared Infrastructure workflow verifies Backlog on the JudeVerse project using its existing project credential. Staff can still review stored private reports and approved handoffs in Django admin. [Setup and review procedure](FEEDBACK.md)
+The feedback app publishes explicit public submissions through the GitHub App and returns the GitHub issue URL directly. Each submission is independent. Staff can still review private reports and approved handoffs. [Setup and review procedure](FEEDBACK.md)
 
-Start at [`triage.run`](../backend/apps/feedback/triage.py) to follow a published report. [`classification.py`](../backend/apps/feedback/classification.py) searches public issues and saves the model’s selections by repository and issue number. [`parents.py`](../backend/apps/feedback/parents.py) checks recent issues for an existing parent or a previous submission before creating a parent. [`links.py`](../backend/apps/feedback/links.py) verifies parent, peer and dependency links. [`branches.py`](../backend/apps/feedback/branches.py) checks published branches and records verified URLs.
+The [project workflow](../.github/workflows/triage-project.yml) calls Infrastructure for board membership. Infrastructure passes new issues to [Clerk Kent](https://github.com/VanillaIceCube/agent-hub/blob/main/agents/clerk-kent/README.md) for classification, parent matching and relationship updates. [Triggers and recovery](WORKFLOWS.md#new-github-issues)
 
 | Location under `backend/` | Where to put a change |
 | --- | --- |
@@ -73,7 +82,7 @@ Start at [`triage.run`](../backend/apps/feedback/triage.py) to follow a publishe
 | `apps/notifications/` | Notification model, admin registration, serialization and recipient-scoped API. Put endpoint behavior in `views.py`, routes in `urls.py`, model migrations in `migrations/` and regression cases in `tests/`. |
 | `apps/feeders/` | Account-owned feeders and their last snack times. The dispense endpoint records a timestamp without contacting hardware. The viewset scopes queries to the signed-in owner. The serializer validates addresses and limits edits to submitted fields. |
 | `apps/settings/` | Per-account settings model and validation shared by the authenticated REST endpoint and scoped MCP tools. |
-| `apps/feedback/` | `services.py` handles public submissions from REST and MCP. `publishing.py` publishes and recovers GitHub issues. `tasks.py` queues and retries work. `triage.py` applies a saved or new classification to the report and its related issues. Put behavior tests in `tests/`. |
+| `apps/feedback/` | `services.py` handles public submissions from REST and MCP. `publishing.py` creates the issue and returns its number. Put behavior tests in `tests/`. |
 | `apps/mcp/` | The MCP guide and packages for the shared implementation, Mera’s tool registry and connector materials. Use the locations below for each. |
 
 ### MCP
@@ -93,9 +102,8 @@ For example, a change to shared OAuth discovery belongs in the framework and its
 | Location | Where to put a change |
 | --- | --- |
 | `deploy/` | Local stacks and their inputs. `compose.hotswap.yml` mounts editable source, `compose.yml` runs built images behind local HTTPS, and `nginx.conf` routes between services. Commit local defaults to `.env.example` and keep machine-specific values in ignored `.env`. Keep local and production instructions together in `deploy/README.md`. |
-| `deploy/production/` | The release policy lives in `app.json`, including environment names and readiness probes. `compose.yml` describes the app services. Replace the example domain and review the networks before the first deployment. |
-| [deploy/production/workers/](../deploy/production/workers/) | Infrastructure supplies the host worker modules included in each release bundle. `feedback_worker.py` prepares the Django worker, stops it before the SQLite backup and starts it after web readiness checks pass. The worker runs `triage_feedback` in `backend/apps/feedback/tasks.py`. |
+| `deploy/production/` | [`app.json`](../deploy/production/app.json) defines the production domain, networks, environment and readiness probes for Sabo’s Galley. `compose.yml` describes the app services. |
 | `deploy/tests/unit/` | Isolated release guards, such as readiness retry behavior and failure messages. The tracked tests are synchronized from Infrastructure's `deploy/tests/unit/`. |
 | `deploy/tests/integration/` | Release bundle contracts, host preflight, startup and disposable Docker/SQLite checks. The tracked tests are synchronized from Infrastructure's `deploy/tests/integration/`. |
 
-For an app-specific readiness probe, change `deploy/production/app.json`. To change how releases evaluate a probe, edit Infrastructure's `deploy/release.py` and its tests first. Synchronize the launcher, workers, builder, tests and rendered `.github/workflows/ci-deploy.yml` with Infrastructure's `main`. The production guide documents the parity check. [Deployment guide](../deploy/README.md)
+For an app-specific readiness probe, change `deploy/production/app.json`. To change how releases evaluate a probe, edit Infrastructure's `deploy/release.py` and its tests first. Synchronize the launcher, builder, tests and rendered `.github/workflows/ci-deploy.yml` with Infrastructure's `main`. The production guide documents the parity check. [Deployment guide](../deploy/README.md)

@@ -24,7 +24,7 @@ Use a table when readers need to compare items, a diagram to show a flow or depe
 | Status | `Backlog`, `Todo`, `In progress`, `In review`, `Done`, `Not planned`, `Duplicate` | Use the lifecycle below and record the evidence for completion. |
 | Issue state | Open or closed. | Close as completed, not planned or duplicate according to the outcome. Reopen if work resumes. |
 
-External automations apply labels. Leave existing labels in place and leave Milestone and Projects empty.
+Preserve automation labels and existing milestones. [Issue intake](SETUP.md#repository-configuration) adds tickets to the [JudeVerse project](https://github.com/users/VanillaIceCube/projects/14). Verify that the issue and project show the same status.
 
 <a id="relationships"></a>
 
@@ -42,7 +42,7 @@ External automations apply labels. Leave existing labels in place and leave Mile
 
 ## 🛠️ Development
 
-Link the published working branch under **Development**. Reuse the branch when it covers the task and update the link if work moves. Reference the implementing PR from the issue and the issue from the PR. Use a plain URL and `Refs #123` while verification or other work is outstanding. Use a closing link such as `Closes #123` only when the merge to `main` completes the ticket.
+Link the published working branch under **Development** and update the link if work moves. For changes awaiting deployment, put the PR URL on the issue and use `Refs #123` in the PR. After opening the PR, check whether GitHub converted the branch link into a closing link. Remove any closing link that would close the ticket before production verification.
 
 <a id="status-and-completion"></a>
 
@@ -51,6 +51,7 @@ Link the published working branch under **Development**. Reuse the branch when i
 1. Keep unprioritized work in **Backlog**. Use **Todo** when it is ready to start.
 2. Move the ticket to **In progress** when implementation begins. Draft PRs remain here.
 3. Move it to **In review** when the implementing PR is ready for review.
-4. Mark it **Done** when the repo’s completion condition is met. Verify that the accepted change reached `main`. Record the merged PR or commit in a closing comment.
+4. Keep application changes **In review** after merge to `main`. Verify that the owner-authorized [production release](../deploy/README.md#-production-releases) on `env-prod` includes the change and passes the ticket’s acceptance checks.
+5. Mark the ticket **Done** and close it with links to the promotion PR, deployed revision and successful Deploy run. Record what you verified.
 
 Use **Not planned** when the owner decides to stop pursuing the work. Use **Duplicate** when a canonical issue already tracks it. Record the decision or the canonical link before closing.

@@ -6,7 +6,7 @@
 
 ## 🧭 Scope and ownership
 
-Mera Mera no Mi Chest owns its local Docker profiles and release configuration. Infrastructure owns the shared gateway, TLS and release launcher. Mera has no active `env-prod` branch.
+Mera Mera no Mi Chest owns its local Docker profiles and release configuration. Its `env-prod` branch serves Sabo’s Galley at `sabo.judeandrewalaba.com`. Infrastructure owns the shared gateway, TLS and release launcher.
 
 <a id="-structure"></a>
 
@@ -168,7 +168,7 @@ If the frontend is stopped, use `run --rm --no-deps frontend npm ci` with the sa
 
 Public issue reporting uses Clerk Kent. Configure its repository variables and secret before enabling it in a release. [Feedback deployment](../docs/FEEDBACK.md#production-release)
 
-Set Mera’s domain and networks before activating the release workflow. Infrastructure maintains the shared launcher. [Shared release guide](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md)
+With owner authorization, review the full diff and merge a promotion PR from `main` into `env-prod`. The push to `env-prod` triggers **Deploy**. A merge to `main` alone leaves production unchanged. [Promotion policy](../docs/MAINTENANCE.md#main-first-releases) · [Shared release guide](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md)
 
 ### Release sequence
 
@@ -179,20 +179,18 @@ flowchart TD
     promote["Owner promotes reviewed source to env-prod"] --> build["Verify shared files against Infrastructure main, build images and record digests"]
     build --> upload["Verify the SSH host key and upload the private bundle"]
     upload --> preflight["Validate the bundle, host and networks, then pull images by digest"]
-    preflight --> backup["Stop the worker and web services, then verify the database and container backup"]
+    preflight --> backup["Stop both web services, then verify the database and container backup"]
     backup --> migrate["Run Django deployment checks and migrations"]
     migrate --> start{"Do both services start and pass network and readiness checks?"}
-    start -->|Yes| worker{"Does the enabled host worker start, or is triage disabled?"}
-    worker -->|Yes| accept["Accept the release"]
-    worker -->|No| stop
-    start -->|No| stop["Disarm the worker, stop both web services and fail the release"]
+    start -->|Yes| accept["Accept the release"]
+    start -->|No| stop["Stop both web services and fail the release"]
 ```
 
 The launcher checks the backend directly and exercises the public routes. A failed startup or exhausted readiness check takes this app offline. The gateway and other apps continue serving.
 
 ### GitHub Deployment records
 
-Mera uses Infrastructure’s deployment reporting workflow. Once production is configured and authorized, the **Deployments → production** page links each promotion outcome to the exact Actions attempt and built image digests. The reporter uses the `app` value in [app.json](production/app.json) for image names and records. [Deployment reporting and recovery](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md#github-deployment-records)
+The [deployment reporter](../.github/workflows/ci-record-deployment.yml) links each production deployment to its Actions attempt and image digests. Check **Deployments → production** and the [Deploy run](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/actions/workflows/ci-deploy.yml) before [closing the ticket](../docs/TICKETS.md#status-and-completion). [Deployment reporting and recovery](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md#github-deployment-records)
 
 ### Host preparation and activation
 
@@ -209,7 +207,7 @@ python3 "$DEPLOY_PATH/incoming/$RELEASE_ID/release.py" \
 
 ### Production configuration
 
-Set the services, domain, networks, database and readiness probes in [app.json](production/app.json). [compose.yml](production/compose.yml) defines the containers. The release workflow resolves Infrastructure's `main` once per check and compares the launcher, workers, builder, tests and rendered workflow with that revision. Add app-specific Actions inputs under `workflow.extra_env`.
+Set the services, domain, networks, database and readiness probes in [app.json](production/app.json). [compose.yml](production/compose.yml) defines the containers. The release workflow resolves Infrastructure's `main` once per check and compares the launcher, builder, tests and rendered workflow with that revision. Add app-specific Actions inputs under `workflow.extra_env`.
 
 Gateway preflight requires every app route network and rejects unknown attachments. List permitted companion networks in `gateway.allowed_networks`. An approved companion network may be absent.
 
@@ -235,11 +233,11 @@ Sabo route on the gateway before directing public DNS to the shared host.
 
 Mera’s production profile disables MCP. Before enabling it, configure the public origin, trusted gateway peer, credentials, readiness checks and authorization scopes. Client registration, owner consent, and plugin installation are separate from a launch. See the [app MCP guide](../backend/apps/mcp/README.md).
 
-### Production feedback worker
+### Public feedback and SQLite
 
-The first release with directory-backed SQLite moves the existing database to `$DEPLOY_PATH/sqlite/db.sqlite3` after stopping writers and verifying its backup. Production settings point Django to `/data/db.sqlite3` inside the web container. The host worker opens the same directory and journals.
+The first release with directory-backed SQLite moves the existing database to `$DEPLOY_PATH/sqlite/db.sqlite3` after stopping writers and verifying its backup. Production settings point Django to `/data/db.sqlite3` inside the web container.
 
-Before enabling triage, provision the deployment identity’s systemd user manager with login linger and access to the locked Python dependencies. The launcher prepares a host virtual environment from the reviewed backend image, stops the previous worker before backup, and starts the selected version after the web readiness checks pass. The service, its active release and its prepared environment must survive host restarts. [Feedback configuration](../docs/FEEDBACK.md#automatic-triage)
+On upgrades, [retire the old feedback service](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md#retire-the-feedback-service) before migration. The app publishes directly with the [GitHub App credentials](../docs/FEEDBACK.md#production-release).
 
 ## 🧪 Verification and recovery
 

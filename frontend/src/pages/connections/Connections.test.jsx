@@ -147,6 +147,9 @@ test('failed approval displays the server error without following a callback', a
 
 test('Connected Apps lists and revokes an application', async () => {
   renderFlow('/connections');
+  expect(await screen.findByRole('heading', { level: 2, name: 'ChatGPT' })).toBeVisible();
+  expect(screen.getByText('Client ID')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Back to Sabo’s Galley' })).toHaveAttribute('href', '/');
   await userEvent.click(await screen.findByRole('button', { name: 'Revoke ChatGPT' }));
   expect(await screen.findByText('No connected apps.')).toBeInTheDocument();
   expect(connections.revokeConnection).toHaveBeenCalledWith(1);

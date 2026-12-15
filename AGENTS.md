@@ -5,8 +5,8 @@
 Mera Mera no Mi Chest, Notoli, and MacroMapper are JudeVerse applications built on FullStackTemplate. Notoli owns boards, lists, and collaboration. MacroMapper owns food, meal estimates, and the nutrition diary. Each app owns its product data, credentials, authorization, and app-specific MCP tools.
 
 - **FullStackTemplate** owns the reusable React/Django foundation and the canonical Python MCP framework.
-- **Infrastructure** owns shared hosting, ingress, release tooling, CI gates, and scanners.
-- **AgentHub** (`agent-hub`) owns shared AI reviewers, prompts, review actions, and security alert triage.
+- **Infrastructure** owns shared hosting, ingress, release tooling, CI gates, scanners and JudeVerse project membership.
+- **AgentHub** (`agent-hub`) owns the AI reviewers, prompts, review actions, issue classification and security alert triage.
 
 This repository owns Mera Mera no Mi Chest product behavior, app settings, permissions, and tests. Compare shared changes with Notoli and MacroMapper. Start changes to the common foundation in FullStackTemplate.
 
@@ -23,6 +23,7 @@ Write code that a human maintainer can read, debug, and own. A reviewer should b
 ### Simplify the change
 
 - Solve the requested problem at its source. Build for the inputs and callers the project supports today. Leave speculative options, extension points, and unrelated cleanup out of the diff.
+- When you change a path, interface, or configuration, update its callers, tests, and documentation together. Let outdated callers fail clearly. Do not keep old entry points, aliases, or fallback behavior to make them work.
 - Keep one implementation of each business rule. Before consolidating paths, trace their callers, permissions, side effects, and failure behavior. Preserve meaningful differences between the sister apps.
 - Trace environment variables through examples, builds, deployment, and runtime readers. Reuse the existing setting and its default for the same decision. Have the UI read backend-owned feature availability from the API. Verify that documented overrides take effect and keep separate switches only when operators need independent control.
 - Remove dead code, unused imports, stale configuration, and obsolete fallbacks that the change exposes. Check references, including registrations and configuration-driven callers, before deleting. Flag uncertain deletions for human review.
@@ -62,19 +63,21 @@ Check the active session's system-provided agent identity before adding Codex at
 
 - Make shared MCP framework changes in FullStackTemplate first. Track adoption and tests across the affected repositories using the [shared rollout policy](docs/MAINTENANCE.md#scope-and-ownership).
 - Keep application-specific tools, accounts, grants, and credentials with their app. This application inherits the optional approval hook from FullStackTemplate.
-- Treat the host, domain, and network values as examples. This application has no active production target. New-app onboarding and live activation require separate authorization.
-- Change shared release code in Infrastructure, then synchronize the shared files and verify them against Infrastructure's `main`. Preserve example settings when testing onboarding. Use disposable infrastructure for tests.
+- Sabo’s Galley runs in production at `sabo.judeandrewalaba.com`. Promote reviewed changes from `main` to `env-prod` only with owner authorization. MCP is disabled in production.
+- Change shared release code in Infrastructure, then synchronize the shared files and verify them against Infrastructure's `main`. Use disposable infrastructure for tests.
 
 ## 📁 Where to work
 
 - Changing REST APIs, authentication, email, or persistence? Read the [backend guide](backend/README.md). For connector behavior and permissions, use the [MCP guide](backend/apps/mcp/README.md).
 - Changing a page, browser session, or build input? Use the [frontend guide](frontend/README.md). Frontend build inputs are public.
 - For local Docker and production releases, use the [deployment guide](deploy/README.md).
+- Keep triggers, permissions, credentials and job order in workflows. Give each reusable operation an action with its private helpers. Reserve `.github/scripts/` for shared utilities and standalone commands.
+- Give each workflow a matching `.github/tests/<name>.test.js`. Keep test data in `.github/tests/fixtures/`. If you add local scripts or actions, follow the [grouped layout](docs/ARCHITECTURE.md#repository-root-and-github).
 - For reviewer credentials and repository settings use [GitHub setup](docs/SETUP.md). For check names, CI behavior, and troubleshooting use the [workflow guide](docs/WORKFLOWS.md).
 
 ## 🎟️ Ticket workflow
 
-Use the existing ticket when it covers the task. Keep its description, fields, and links current as decisions are made or the implementation changes. Follow the [ticket guide](docs/TICKETS.md) for status changes and closure.
+Use the existing ticket when it covers the task. Keep its description, fields, and links current. Keep application changes **In review** after merge to `main` until you verify the production deployment. Follow the [ticket guide](docs/TICKETS.md#status-and-completion) for closure.
 
 ## 🧪 Verification
 

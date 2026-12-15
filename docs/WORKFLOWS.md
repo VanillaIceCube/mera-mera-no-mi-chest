@@ -2,6 +2,12 @@
 
 <a id="mera-mera-no-mi-chest-workflows"></a>
 
+## New GitHub issues
+
+[Triage Project](../.github/workflows/triage-project.yml) asks Infrastructure to add opened or reopened issues to the JudeVerse board. For new issues, Infrastructure also calls [Clerk Kent](https://github.com/VanillaIceCube/agent-hub/blob/main/agents/clerk-kent/README.md) to fill missing fields and link related work. RoboCop maintains its own alert tickets.
+
+If triage fails, [rerun Triage Project](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#recovery-and-integrations) on `main` with the existing issue number. Reopening only checks board membership.
+
 <a id="on-pull-requests"></a>
 
 ## 🔍 On pull requests
@@ -59,7 +65,9 @@ flowchart TD
     end
 ```
 
-### Production workflow after a host is configured
+### Production workflow
+
+The [Deploy workflow](../.github/workflows/ci-deploy.yml) runs from `env-prod`. Both the original actor and the actor starting a retry must be the repository owner. [Release and verification steps](../deploy/README.md#-production-releases)
 
 ```mermaid
 flowchart TD
