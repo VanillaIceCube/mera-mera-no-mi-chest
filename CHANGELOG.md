@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15
+
+### Changed
+
+- The [README](README.md) now shows how to set up feeders and record a simulated snack in Sabo’s Galley. The [architecture guide](docs/ARCHITECTURE.md#mcp) clarifies which MCP changes start in FullStackTemplate.
+
 ## 2026-12-14
 
 ### Added
