@@ -38,6 +38,10 @@ Restart Codex and type `/mcp` to confirm `playwright` is connected. Start the ta
 
 This application uses the [FullStackTemplate GitHub baseline](https://github.com/VanillaIceCube/fullstack-template/blob/main/docs/SETUP.md#-github-settings). AgentHub supplies Obi-Wan for code review, Lint Eastwood for build review and RoboCop for security review. The three reviewers use separate restricted Responses API keys in the Mera Mera no Mi Chest OpenAI project. In the OpenAI project's **Limits** settings, **Enforce a hard limit** is enabled at $10 per month. New requests begin failing with HTTP 429 when enforcement takes effect. When rotating a reviewer credential, update both the Actions and Dependabot secrets. [Reviewer identities and credential names](https://github.com/VanillaIceCube/fullstack-template/blob/main/docs/SETUP.md#reviewer-identities)
 
+### Agent switches
+
+Set `AGENT_HUB_REVIEW_PUBLISHING_ENABLED=true` to post PR reviews and `AGENT_HUB_SECURITY_TRIAGE_ENABLED=true` to maintain alert tickets. Enable Clerk Kent with `AGENT_HUB_ISSUE_TRIAGE_ENABLED=true` after configuring access and retiring any Django feedback worker. [Agent switches](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#agent-switches)
+
 ### Issue intake
 
 Store `JUDEVERSE_PROJECT_TOKEN`, `CLERK_KENT_PRIVATE_KEY` and `CLERK_KENT_OPENAI_API_KEY` as repository Actions secrets. Create a dedicated Clerk Kent key in this repository’s reviewer project. Set `CLERK_KENT_APP_ID` and `OPENAI_REVIEWERS_PROJECT_ID` as Actions variables. [Board setup](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/SETUP.md#judeverse-project-intake) · [Clerk Kent setup](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#github-issue-intake)
