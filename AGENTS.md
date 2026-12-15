@@ -5,8 +5,8 @@
 Mera Mera no Mi Chest, Notoli, and MacroMapper are JudeVerse applications built on FullStackTemplate. Notoli owns boards, lists, and collaboration. MacroMapper owns food, meal estimates, and the nutrition diary. Each app owns its product data, credentials, authorization, and app-specific MCP tools.
 
 - **FullStackTemplate** owns the reusable React/Django foundation and the canonical Python MCP framework.
-- **Infrastructure** owns shared hosting, ingress, release tooling, CI gates, and scanners.
-- **AgentHub** (`agent-hub`) owns shared AI reviewers, prompts, review actions, issue intake, and security alert triage.
+- **Infrastructure** owns shared hosting, ingress, release tooling, CI gates, scanners and JudeVerse project membership.
+- **AgentHub** (`agent-hub`) owns the AI reviewers, prompts, review actions, issue classification and security alert triage.
 
 This repository owns Mera Mera no Mi Chest product behavior, app settings, permissions, and tests. Compare shared changes with Notoli and MacroMapper. Start changes to the common foundation in FullStackTemplate.
 
