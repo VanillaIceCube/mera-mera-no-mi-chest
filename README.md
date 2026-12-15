@@ -45,6 +45,7 @@ Follow the [Docker setup](deploy/README.md#-local-development) and sign in at `h
 
 - **Frontend** uses React, Vite and Material UI.
 - **Backend** uses Django REST Framework, JWT authentication and SQLite.
+- **Hardware** will use an Arduino Nano ESP32 to control the feeder.
 - **Deployment** uses Docker, Nginx and GitHub Actions.
 
 <a id="development-and-review"></a>
@@ -56,6 +57,8 @@ Follow the [Docker setup](deploy/README.md#-local-development) and sign in at `h
 - **[Backend](backend/README.md)** explains the feeder API and account access.
 - **[MCP](backend/apps/mcp/README.md)** describes the optional connector and its permissions.
 - **[Frontend](frontend/README.md)** covers the dashboard, drawer and browser tests.
+- **[Firmware](firmware/README.md)** outlines the role of the feeder firmware.
+- **[Hardware](hardware/README.md)** links to Arduino’s board documentation and lists the design files for the feeder.
 - **[Deployment](deploy/README.md)** explains local Docker profiles and production releases.
 - **[Tickets](docs/TICKETS.md)** covers [issues](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/issues) and the [JudeVerse project](https://github.com/users/VanillaIceCube/projects/14).
 - **[Setup](docs/SETUP.md)** covers repository configuration.
