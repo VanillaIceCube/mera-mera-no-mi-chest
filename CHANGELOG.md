@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-14
+
+### Added
+
+- Each GitHub workflow has a matching test directly in [`.github/tests/`](.github/tests/). The [test command](docs/ARCHITECTURE.md#repository-root-and-github) runs them alongside Infrastructure’s shared CI checks.
+
+### Changed
+
+- [Contributor guidance](AGENTS.md#simplify-the-change) now calls for updating callers together and letting outdated callers fail clearly.
+
 ## 2026-12-12
 
 ### Fixed
@@ -8,6 +18,7 @@
 
 ### Changed
 
+- Each app or MCP feedback submission opens a GitHub issue and returns its link. Agent Hub handles triage. If a post times out, check GitHub before submitting again. [Release settings](docs/FEEDBACK.md#production-release)
 - Connected Apps now shows the full client ID below each app name, with Revoke beside the name so it stays in reach on narrow screens.
 
 ## 2026-12-09
