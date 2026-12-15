@@ -89,9 +89,9 @@ The [project workflow](../.github/workflows/triage-project.yml) calls Infrastruc
 
 | Location under `backend/apps/mcp/` | Where to put a change |
 | --- | --- |
-| `framework/` and `framework/tests/` | Canonical implementation. Put OAuth and consent in `oauth.py`, `views.py` and `urls.py`, transport and lifecycle in `server.py`, `routing.py` and `asgi.py`, and settings, proxy checks and error handling in their named modules. Add profile, OAuth or transport regressions in the corresponding test suite. Changes to this shared contract start here and are adopted in each consuming app. |
+| `framework/` and `framework/tests/` | FullStackTemplate owns the [shared framework](../backend/apps/mcp/README.md#framework). Change OAuth, consent, proxy checks, Streamable HTTP and ASGI routing in the template first. Adopt the implementation and its profile, OAuth and transport tests together in Mera. |
 | `tools/` | `server.py` registers the connection, account settings and feedback tools. `feedback.py` calls the feedback service for board discovery and public posting. Put wire models in `schemas.py` and connector regressions under `tests/`. MCP is off by default. Mera has no sensitive-action approval handler. |
-| `chatgpt/` and `chatgpt/assets/` | `mcp.json` describes the example endpoint and OAuth client, `plugin.json` describes the listing, and `assets/` holds its referenced logo. Its local `.gitignore` excludes ZIP archives and account-specific `.app.json` files. |
+| `chatgpt/` and `chatgpt/assets/` | `mcp.json` describes Mera’s endpoint and OAuth client, `plugin.json` describes the listing, and `assets/` holds its referenced logo. Its local `.gitignore` excludes ZIP archives and account-specific `.app.json` files. |
 
 For example, a change to shared OAuth discovery belongs in the framework and its tests. A tool that reads a user's board belongs in Notoli. [Backend guide](../backend/README.md) · [MCP guide](../backend/apps/mcp/README.md)
 
