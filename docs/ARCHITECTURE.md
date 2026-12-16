@@ -75,7 +75,7 @@ The [project workflow](../.github/workflows/triage-project.yml) calls Infrastruc
 | Location under `backend/` | Where to put a change |
 | --- | --- |
 | `backend/` root | `manage.py` is the Django command entry point. Declare Python dependencies in `pyproject.toml`, update `uv.lock` alongside them and keep Ruff policy in `ruff.toml`. |
-| `config/` and `config/tests/` | Put project-wide settings, environment handling, app registration and email configuration in `settings.py`. `urls.py` mounts app routes. `asgi.py` wires Django and the optional MCP transport, and `wsgi.py` exposes the WSGI application. Add settings and email-delivery regressions under `config/tests/`. |
+| `config/` and `config/tests/` | Put project-wide settings, environment handling, app registration and email configuration in `settings.py`. `urls.py` mounts app routes. Uvicorn serves Django through `asgi.py` with or without MCP. `wsgi.py` supports Django’s `runserver`. Add settings and email-delivery regressions under `config/tests/`. |
 | `docker/` | Put backend production and hot-swap Dockerfiles and their adjacent, Dockerfile-specific ignore files here. Both use `backend/` as their build context. |
 | `apps/` | Register Django apps in `config/settings.py`. For REST apps, mount the app’s `urls.py` in `config/urls.py`, put HTTP handling in `views.py` and request validation in `serializers.py`. Keep persisted models in `models.py`, schema history in `migrations/` and multi-module behavior suites under `tests/`. |
 | `apps/authentication/` | Custom user model, admin registration, account serializers, registration, login and password recovery. Put schema changes in `migrations/` and behavior tests under `tests/`, grouped by flow. |

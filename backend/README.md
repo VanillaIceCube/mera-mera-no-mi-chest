@@ -22,10 +22,10 @@ Install uv, then synchronize the locked Python 3.12 project from the repository 
 ```powershell
 uv sync --locked --project backend
 uv run --locked --project backend python backend/manage.py migrate
-uv run --locked --project backend python backend/manage.py runserver 8000
+uv run --locked --project backend uvicorn config.asgi:application --app-dir backend --port 8000 --reload --no-proxy-headers
 ```
 
-For Docker hot reload, follow the [deployment guide](../deploy/README.md).
+Uvicorn serves REST in both modes. Set `DJANGO_MCP_ENABLED=1` to enable MCP as well. For Docker hot reload, follow the [deployment guide](../deploy/README.md).
 
 ## ⚙️ Configuration
 
@@ -54,7 +54,7 @@ uv run --locked --project backend python backend/manage.py migrate
 uv run --locked --project backend uvicorn config.asgi:application --app-dir backend --host 127.0.0.1 --port 8000 --no-proxy-headers
 ```
 
-Set `DJANGO_ALLOWED_HOSTS` to the test hostname and `DJANGO_TRUSTED_PROXY_IPS` to the proxy’s exact IP in `backend/.env` before starting. The proxy must overwrite `X-Forwarded-Proto` with the actual scheme, preserve the original host, and allow at least 30 seconds for a response. Use a hostname and certificate trusted by the Nano. For a remote board use a reachable HTTPS test server with debug disabled and a private Django secret key. The default single-worker WSGI server returns 503 for long polls.
+Set `DJANGO_ALLOWED_HOSTS` to the test hostname and `DJANGO_TRUSTED_PROXY_IPS` to the proxy’s exact IP in `backend/.env` before starting. The proxy must overwrite `X-Forwarded-Proto` with the actual scheme, preserve the original host, and allow at least 30 seconds for a response. Use a hostname and certificate trusted by the Nano. For a remote board use a reachable HTTPS test server with debug disabled and a private Django secret key. The Docker images use Uvicorn even with MCP disabled. Django’s `runserver` uses WSGI and returns 503 for long polls.
 
 **Pair once.** In your API client, sign in with `POST /auth/login/`. Use `Authorization: Bearer <access>` for the owner requests below. Find the feeder ID with `GET /api/feeders/`. Replace `1` with that ID.
 

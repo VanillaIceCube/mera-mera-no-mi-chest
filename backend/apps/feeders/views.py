@@ -158,7 +158,7 @@ async def poll(request):
     devices = devices_for_token(request)
     if devices is None:
         return HttpResponse(status=403)
-    # A long request would monopolize the single synchronous Gunicorn worker.
+    # A long poll would tie up a synchronous WSGI worker.
     if not isinstance(request, ASGIRequest):
         return HttpResponse("Long polling requires ASGI.", status=503)
 
