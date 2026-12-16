@@ -23,7 +23,7 @@ Start with the entry points below. The architecture guide covers folder ownershi
 
 Use [AuthField](src/components/app-core/AuthForm.jsx) for sign-in, registration and password recovery. Feedback uses three buttons with a single selected type. Render the `snackbar` from `useSnackbarState()` inside dialogs that stay open so the Close button remains reachable by keyboard.
 
-For an action such as Undo, pass a button to the `action` prop of `AppSnackbar`. Use `duration={null}` to keep the action available until the user responds. The button replaces the default close control.
+Pass a button to the `action` prop of `AppSnackbar` to replace the default close button. With `duration={null}`, the message stays open until the caller dismisses it. Clicking the action does not call `onClose`. For Undo, restore the item and clear the removal state so the snackbar disappears.
 
 The signed-in drawer includes an explicitly public GitHub feedback form when enabled. See the [configuration and staff review guide](../docs/FEEDBACK.md).
 
