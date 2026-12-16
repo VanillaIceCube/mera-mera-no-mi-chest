@@ -1,3 +1,27 @@
+.kinds {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-text) 8%, transparent);
+}
+.kinds button {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 4px;
+  min-height: 44px;
+  border-radius: 8px;
+  color: inherit;
+}
+.kinds button[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--surface-background);
+}
+.kinds button[aria-pressed='true']:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -4px;
+}
+
 .form {
   display: flex;
   flex-direction: column;

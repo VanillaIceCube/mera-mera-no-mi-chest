@@ -21,6 +21,8 @@ Start with the entry points below. The architecture guide covers folder ownershi
 
 ## 💻 Local development
 
+Use [AuthField](src/components/app-core/AuthForm.jsx) for sign-in, registration and password recovery. Feedback uses three buttons with a single selected type. Render the `snackbar` from `useSnackbarState()` inside dialogs that stay open so the Close button remains reachable by keyboard.
+
 The signed-in drawer includes an explicitly public GitHub feedback form when enabled. See the [configuration and staff review guide](../docs/FEEDBACK.md).
 
 Use Node.js 24.15+ within 24.x or Node.js 26.x, matching `package.json`.
@@ -91,7 +93,7 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 ### Authentication
 
-- Build public authentication pages with `AuthForm`.
+- Build public authentication pages with `AuthForm`. It centers the form vertically and lets the page scroll when the form is taller than the viewport.
 - Give every form a visible heading, native submit behavior, and browser
   autocomplete metadata.
 - Show API outcomes through the shared application snackbar.
