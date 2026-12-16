@@ -8,16 +8,11 @@ vi.mock('../../services/feedback/feedbackClient', async (original) => ({
   ...(await original()),
   loadFeedbackRepository: vi.fn().mockResolvedValue('VanillaIceCube/mera-mera-no-mi-chest'),
 }));
-vi.mock('../../services/feeders/feederClient', async (original) => ({
-  ...(await original()),
-  listFeeders: vi.fn().mockResolvedValue([]),
-}));
-
 beforeEach(() => clearSession());
 
 describe('AppNavigationDrawer', () => {
   test('omits account settings when signed out on /login/', () => {
-    renderWithProviders(<AppNavigationDrawer open setOpen={vi.fn()} onSelectFeeder={vi.fn()} />, {
+    renderWithProviders(<AppNavigationDrawer open setOpen={vi.fn()} />, {
       routeEntries: ['/login/'],
     });
     expect(screen.getByRole('navigation')).toBeVisible();
@@ -25,15 +20,13 @@ describe('AppNavigationDrawer', () => {
     expect(screen.queryByRole('region', { name: 'Feeders' })).not.toBeInTheDocument();
   });
 
-  test('shows the feeder controls and account actions and returns to Home', async () => {
+  test('shows account actions and returns to Home', async () => {
     const user = userEvent.setup();
     const setOpen = vi.fn();
     startSession({ access: 'access', refresh: 'refresh' });
-    renderWithProviders(<AppNavigationDrawer open setOpen={setOpen} onSelectFeeder={vi.fn()} />);
+    renderWithProviders(<AppNavigationDrawer open setOpen={setOpen} />);
 
     expect(screen.getByRole('heading', { name: 'Sabo’s Galley' })).toBeVisible();
-    expect(screen.getByRole('region', { name: 'Feeders' })).toBeVisible();
-    expect(await screen.findByRole('button', { name: 'Add feeder' })).toBeVisible();
     expect(await screen.findByRole('button', { name: 'Send feedback' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Settings' })).toBeVisible();
     const home = screen.getByRole('link', { name: 'Home' });
