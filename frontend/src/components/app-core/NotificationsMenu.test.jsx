@@ -146,6 +146,25 @@ describe('NotificationsMenu', () => {
     expect(await screen.findByText('Template ready')).toBeInTheDocument();
   });
 
+  test('confirms clearing the inbox only after a successful retry', async () => {
+    const user = userEvent.setup();
+    sessionStorage.setItem('accessToken', 'access');
+    fetchNotifications.mockResolvedValue(
+      response([{ id: 7, title: 'Welcome', message: 'Ready', is_read: true }]),
+    );
+    clearAllNotifications.mockResolvedValueOnce(response(null, false));
+    renderWithProviders(<NotificationsMenu />);
+    const bell = screen.getByLabelText('notifications');
+    await user.click(bell);
+    await user.click(await screen.findByRole('button', { name: 'Clear all' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t clear notifications.');
+    expect(screen.getByText('Welcome')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Notifications cleared.')).toBeVisible();
+    expect(bell).toHaveAttribute('aria-expanded', 'false');
+    expect(clearAllNotifications).toHaveBeenCalledTimes(2);
+  });
+
   test('handles individual notification clear and action errors', async () => {
     const user = userEvent.setup();
     sessionStorage.setItem('accessToken', 'access');
@@ -172,6 +191,7 @@ describe('NotificationsMenu', () => {
     clearNotification.mockResolvedValueOnce(response({ deleted: 1 }, true));
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(screen.queryByText('Notification 1')).not.toBeInTheDocument());
+    expect(screen.queryByText('Notifications cleared.')).not.toBeInTheDocument();
   });
 
   test('does not navigate to target_path when markNotificationRead fails or returns malformed response', async () => {

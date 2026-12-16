@@ -50,6 +50,7 @@ test('creates one feeder by name, then offers pairing instead of a second feeder
   await user.click(await button('Save feeder'));
   expect(saveFeeder).toHaveBeenCalledExactlyOnceWith({ id: undefined, name: 'Kitchen' });
   expect(await button('Dispense snack')).toBeDisabled();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Feeder created.');
   expect(screen.queryByRole('button', { name: 'Set up your feeder' })).not.toBeInTheDocument();
   expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   await user.click(await button('Pair feeder'));
@@ -64,6 +65,7 @@ test('saving a token returns to the dashboard and an LED receipt leaves snack hi
   const token = screen.getByLabelText('Feeder Token').value;
   await user.click(await button('Save token'));
   expect(pairFeeder).toHaveBeenCalledWith(1, token, false);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Feeder token saved.');
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   expect(screen.getByText('Untested')).toBeVisible();
   expect(screen.getByText('secrets.h')).toBeVisible();
@@ -83,6 +85,7 @@ test('saving a token returns to the dashboard and an LED receipt leaves snack hi
   await user.click(await button('Manage pairing'));
   await user.click(await button('Generate'));
   await user.click(await button('Replace token'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Feeder token replaced.');
   expect(await screen.findByText('Untested')).toBeVisible();
 });
 
@@ -116,11 +119,13 @@ test('edits and deletes only after confirmation', async () => {
   await user.type(input, 'Porch');
   await user.click(await button('Save name'));
   expect(saveFeeder).toHaveBeenCalledExactlyOnceWith({ id: 1, name: 'Porch' });
+  expect(await screen.findByRole('alert')).toHaveTextContent('Feeder renamed.');
   await user.click(await button('Edit Porch'));
   await user.click(await button('Delete feeder'));
   expect(deleteFeeder).not.toHaveBeenCalled();
   await user.click(await button('Delete feeder'));
   expect(deleteFeeder).toHaveBeenCalledExactlyOnceWith(1);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Feeder deleted.');
   expect(await button('Set up your feeder')).toBeVisible();
 });
 
@@ -134,8 +139,9 @@ test('waits for a receipt before updating the time and preserves it on timeout',
   expect(sendCommand).toHaveBeenCalledExactlyOnceWith(1, 'dispense', expect.any(AbortSignal));
   expect(await button('Waiting for Nano…')).toBeDisabled();
   expect(screen.getByText('None yet')).toBeVisible();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   await act(async () => snack.resolve({ last_snack_at: new Date().toISOString() }));
-  expect(await screen.findByText('Nano confirmed the request.')).toBeVisible();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Snack request confirmed.');
   const time = screen.getByText('Last confirmed request').nextElementSibling.textContent;
   expect(time).not.toBe('None yet');
   sendCommand.mockRejectedValueOnce(new DOMException('No reply from the Nano.', 'TimeoutError'));

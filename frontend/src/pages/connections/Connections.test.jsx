@@ -156,6 +156,7 @@ test('Connected apps lists and revokes an application', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Revoke ChatGPT' }));
   expect(await screen.findByText('No connected apps.')).toBeInTheDocument();
   expect(connections.revokeConnection).toHaveBeenCalledWith(1);
+  expect(await screen.findByRole('alert')).toHaveTextContent('App disconnected.');
 });
 
 test('Connected apps can revoke a pending-only authorization before token exchange', async () => {

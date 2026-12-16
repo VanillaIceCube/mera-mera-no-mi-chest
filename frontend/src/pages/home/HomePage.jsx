@@ -11,6 +11,8 @@ import WifiOffOutlined from '@mui/icons-material/WifiOffOutlined';
 import PairFeeder from '../../components/app/PairFeeder';
 import useFeederList from '../../hooks/feeders/useFeederList';
 import { sendCommand } from '../../services/feeders/feederClient';
+import { useSnackbar } from '../../components/app-core/AppSnackbar';
+import { useSessionGuard } from '../../hooks/authentication/useSession';
 import GalleyPage from '../../components/app/GalleyPage';
 import styles from './HomePage.module.css';
 
@@ -67,14 +69,15 @@ export default function HomePage() {
   const busy = Boolean(pending);
   const [ledStatus, setLedStatus] = useState('Untested');
   const [error, setError] = useState(null);
-  const [confirmed, setConfirmed] = useState(false);
+  const { showSnackbar, hideSnackbar } = useSnackbar();
+  const isCurrentSession = useSessionGuard();
   const requestRef = useRef(null);
   useEffect(() => () => requestRef.current?.abort(), []);
 
   function open(view) {
     setMode(view);
     setError(null);
-    setConfirmed(false);
+    hideSnackbar();
   }
 
   async function runCommand(kind) {
@@ -83,15 +86,16 @@ export default function HomePage() {
     requestRef.current = controller;
     setPending(kind);
     if (kind === 'blink') setLedStatus('Testing…');
-    setConfirmed(false);
+    hideSnackbar();
     setError(null);
     try {
       const receipt = await sendCommand(feeder.id, kind, controller.signal);
+      if (!isCurrentSession()) return;
       if (kind === 'blink') {
         setLedStatus('Verified');
       } else {
         setFeeders([{ ...feeder, last_snack_at: receipt.last_snack_at }]);
-        setConfirmed(true);
+        showSnackbar('success', 'Snack request confirmed.');
       }
     } catch (reason) {
       const timedOut = reason.name === 'TimeoutError';
@@ -128,9 +132,13 @@ export default function HomePage() {
           feeder={feeder}
           onClose={() => open('home')}
           onSaved={(saved) => {
+            if (!isCurrentSession()) return;
             setFeeders(saved ? [saved] : []);
             if (!saved) setLedStatus('Untested');
             open('home');
+            if (!saved) showSnackbar('success', 'Feeder deleted.');
+            else if (!feeder) showSnackbar('success', 'Feeder created.');
+            else if (saved.name !== feeder.name) showSnackbar('success', 'Feeder renamed.');
           }}
         />
       )}
@@ -169,7 +177,6 @@ export default function HomePage() {
           >
             {pending === 'dispense' ? 'Waiting for Nano…' : 'Dispense snack'}
           </Button>
-          <div role="status">{confirmed && <p>Nano confirmed the request.</p>}</div>
           {!feeder.paired && (
             <p className={styles.note}>Pair your feeder before sending a snack request.</p>
           )}
@@ -183,9 +190,14 @@ export default function HomePage() {
             <PairFeeder
               feeder={feeder}
               onPaired={() => {
+                if (!isCurrentSession()) return;
                 setFeeders([{ ...feeder, paired: true }]);
                 setLedStatus('Untested');
                 open('home');
+                showSnackbar(
+                  'success',
+                  feeder.paired ? 'Feeder token replaced.' : 'Feeder token saved.',
+                );
               }}
               onClose={() => open('home')}
             />

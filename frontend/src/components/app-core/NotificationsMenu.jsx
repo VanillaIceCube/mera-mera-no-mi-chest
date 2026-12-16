@@ -21,6 +21,7 @@ import { useNavigate } from 'react-router';
 import useNotifications from '../../hooks/notifications/useNotifications';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
 import * as notificationApi from '../../services/notifications/notificationApiClient';
+import { useSnackbar } from './AppSnackbar';
 import RequestStatus from '../app/RequestStatus';
 import styles from './NotificationsMenu.module.css';
 
@@ -28,6 +29,7 @@ export default function NotificationsMenu() {
   const navigate = useNavigate();
   const isCurrentSession = useSessionGuard();
   const panelId = useId();
+  const { showSnackbar } = useSnackbar();
   const [failedAction, setFailedAction] = useState(null);
   const [notificationAnchorEl, setNotificationAnchorEl] = useState(null);
   const {
@@ -47,6 +49,15 @@ export default function NotificationsMenu() {
   async function perform(action, message) {
     const success = await action();
     if (!success && isCurrentSession()) setFailedAction({ action, message });
+  }
+
+  async function clearInbox() {
+    const success = await clearAll();
+    if (success && isCurrentSession()) {
+      setNotificationAnchorEl(null);
+      showSnackbar('success', 'Notifications cleared.');
+    }
+    return success;
   }
 
   async function openNotification(notification) {
@@ -112,7 +123,7 @@ export default function NotificationsMenu() {
                 onClick={() =>
                   unreadCount > 0
                     ? perform(markAllRead, 'Couldn’t mark all as read.')
-                    : perform(clearAll, 'Couldn’t clear notifications.')
+                    : perform(clearInbox, 'Couldn’t clear notifications.')
                 }
               >
                 {unreadCount > 0 ? 'Mark all read' : 'Clear all'}

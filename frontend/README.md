@@ -86,7 +86,8 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 - Set the cream surfaces, navy text, red actions and focus styles in `src/theme.js`. Component styles use the theme’s CSS variables.
 - Replace `public/mera-mera-no-mi-chest-mark.svg` for the wordmark icon and browser install surfaces. Update the connector copy in `backend/apps/mcp/chatgpt/assets/logo.svg`, the browser title and theme color in `index.html`, and install metadata in `public/manifest.json`.
 - [GalleyPage](src/components/app/GalleyPage.jsx) provides the paper and heading for the dashboard, account forms and connected apps. The dashboard and account forms use the Sabo’s Galley wordmark. Keep one main heading per page.
-- Use the raised button for the main entry action, contained buttons for primary tasks and outlined buttons for secondary actions. [FeederDialog](src/components/app/FeederDialog.jsx) shares the Nano row and form actions between setup and pairing. Keep transient clipboard notices in the snackbar and use [RequestStatus](src/components/app/RequestStatus.jsx) for progress and failures.
+- Use the raised button for the main entry action, contained buttons for primary tasks and outlined buttons for secondary actions. [FeederDialog](src/components/app/FeederDialog.jsx) shares the Nano row and form actions between setup and pairing. Use [RequestStatus](src/components/app/RequestStatus.jsx) for progress and failures.
+- Use [useSnackbar](src/components/app-core/AppSnackbar.jsx) for brief confirmations. Wait for a successful response, including the Nano receipt for snack requests. The pairing dialog uses the same snackbar state inside its focus boundary for clipboard notices. Keep warnings, retry actions and LED status visible inline.
 
 ### Authentication
 

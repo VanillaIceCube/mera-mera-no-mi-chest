@@ -6,7 +6,7 @@ import Refresh from '@mui/icons-material/Refresh';
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlined from '@mui/icons-material/VisibilityOffOutlined';
 import { pairFeeder } from '../../services/feeders/feederClient';
-import AppSnackbar from '../app-core/AppSnackbar';
+import { useSnackbarState } from '../app-core/AppSnackbar';
 import styles from './PairFeeder.module.css';
 
 function generateToken() {
@@ -18,30 +18,30 @@ export default function PairFeeder({ feeder, onPaired, onClose }) {
   const [token, setToken] = useState(() => (feeder.paired ? '' : generateToken()));
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState(null);
+  const { showSnackbar, hideSnackbar, snackbar } = useSnackbarState();
   const [error, setError] = useState('');
   const inputRef = useRef(null);
 
   function changeToken(value) {
     setToken(value);
-    setNotice(null);
+    hideSnackbar();
     setError('');
   }
 
   async function copy(value, label) {
-    setNotice(null);
+    hideSnackbar();
     try {
       await navigator.clipboard.writeText(value);
-      setNotice({ severity: 'success', message: `${label} copied.` });
+      showSnackbar('success', `${label} copied.`);
     } catch {
       if (label === 'Token') {
         setVisible(true);
         inputRef.current?.select();
       }
-      setNotice({
-        severity: 'warning',
-        message: label === 'Token' ? 'Copy the token manually.' : 'Copy the feeder ID manually.',
-      });
+      showSnackbar(
+        'warning',
+        label === 'Token' ? 'Copy the token manually.' : 'Copy the feeder ID manually.',
+      );
     }
   }
 
@@ -49,7 +49,7 @@ export default function PairFeeder({ feeder, onPaired, onClose }) {
     event.preventDefault();
     if (busy) return;
     setError('');
-    setNotice(null);
+    hideSnackbar();
     setBusy(true);
     try {
       await pairFeeder(feeder.id, token, feeder.paired);
@@ -152,17 +152,7 @@ export default function PairFeeder({ feeder, onPaired, onClose }) {
           onCancel={onClose}
         />
       </form>
-      {notice && (
-        <AppSnackbar
-          key={notice.message}
-          open
-          severity={notice.severity}
-          message={notice.message}
-          onClose={(_, reason) => {
-            if (reason !== 'clickaway') setNotice(null);
-          }}
-        />
-      )}
+      {snackbar}
     </FeederDialog>
   );
 }

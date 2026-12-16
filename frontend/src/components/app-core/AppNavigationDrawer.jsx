@@ -78,7 +78,12 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, dra
             <ListItemText primary="Home" />
           </ListItemButton>
         </Box>
-        {accessToken && <NavigationDrawerFooter onOpenSettings={onOpenSettings} />}
+        {accessToken && (
+          <NavigationDrawerFooter
+            onOpenSettings={onOpenSettings}
+            onFeedbackPosted={() => setOpen(false)}
+          />
+        )}
       </Box>
     </GestureDrawer>
   );

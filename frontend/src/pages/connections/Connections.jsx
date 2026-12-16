@@ -2,6 +2,7 @@ import GalleyPage from '../../components/app/GalleyPage';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import RequestStatus, { PageStatus } from '../../components/app/RequestStatus';
 import ConnectedAppRow from '../../components/app/ConnectedAppRow';
+import { useSnackbar } from '../../components/app-core/AppSnackbar';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, DialogActions, Divider, Stack, Typography } from '@mui/material';
@@ -263,6 +264,7 @@ export function OAuthConsent() {
 
 export default function ConnectedApps({ gesturesEnabled, onOpenDrawer, drawerGestureRef }) {
   const isCurrentSession = useSessionGuard();
+  const { showSnackbar, hideSnackbar } = useSnackbar();
   const [applications, setApplications] = useState(null);
   const [error, setError] = useState('');
   const [revoking, setRevoking] = useState(null);
@@ -302,12 +304,14 @@ export default function ConnectedApps({ gesturesEnabled, onOpenDrawer, drawerGes
 
   const revoke = async (id) => {
     if (!isCurrentSession()) return;
+    hideSnackbar();
     setRevoking(id);
     setError('');
     try {
       await revokeConnection(id);
       if (!isCurrentSession()) return;
       setApplications((apps) => apps.filter((app) => app.id !== id));
+      showSnackbar('success', 'App disconnected.');
     } catch (err) {
       if (!isCurrentSession()) return;
       setError(err.message);

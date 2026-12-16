@@ -61,8 +61,13 @@ test('validates a keyboard-opened form and keeps the draft after a network error
   );
   await user.click(send);
   expect(submitFeedback.mock.calls[1][0]).toEqual(submitFeedback.mock.calls[0][0]);
-  expect(dialog.getByRole('status').textContent).toContain('Feedback posted');
-  await user.click(dialog.getByRole('button', { name: 'Done' }));
+  const link = await screen.findByRole('link', { name: 'View issue' });
+  expect(link).toHaveAttribute(
+    'href',
+    'https://github.com/VanillaIceCube/mera-mera-no-mi-chest/issues/42',
+  );
+  expect(screen.getByRole('alert')).toHaveTextContent('Feedback posted.');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(entry).toHaveFocus();
 });
 
