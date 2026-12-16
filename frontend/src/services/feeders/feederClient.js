@@ -17,7 +17,10 @@ export async function saveFeeder({ id, name }) {
   });
   if (!response.ok) {
     throw new Error(
-      await getResponseErrorMessage(response, 'Could not save the feeder. Try again.'),
+      await getResponseErrorMessage(
+        response,
+        creating ? 'Couldn’t save this feeder.' : 'Couldn’t save the new name.',
+      ),
     );
   }
   return response.json();
@@ -25,18 +28,23 @@ export async function saveFeeder({ id, name }) {
 
 export async function deleteFeeder(id) {
   const response = await apiFetch(`/api/feeders/${id}/`, { method: 'DELETE' });
-  if (!response.ok) throw new Error('Could not delete the feeder. Try again.');
+  if (!response.ok) throw new Error('Couldn’t delete this feeder.');
 }
 
-export async function pairFeeder(id, password, rotate) {
+export async function pairFeeder(id, token, rotate) {
   if (!window.isSecureContext) throw new Error('Pairing requires HTTPS.');
   const response = await apiFetch(`/api/feeders/${id}/pair/`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ password, rotate }),
+    body: JSON.stringify({ password: token, rotate }),
   });
   if (!response.ok) {
-    throw new Error(await getResponseErrorMessage(response, 'Could not pair the feeder.'));
+    throw new Error(
+      await getResponseErrorMessage(
+        response,
+        rotate ? 'Couldn’t replace the token.' : 'Couldn’t pair your feeder.',
+      ),
+    );
   }
 }
 
@@ -60,7 +68,7 @@ export async function sendCommand(id, kind, cancel) {
     }
     if (result.status === 'acknowledged') return result;
     if (result.status === 'timed_out') {
-      throw new Error('No reply in 15 seconds. Check the Nano before trying again.');
+      throw new DOMException('No reply from the Nano.', 'TimeoutError');
     }
   }
 }

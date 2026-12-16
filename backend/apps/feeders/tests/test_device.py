@@ -88,7 +88,7 @@ class DeviceTests(APITestCase):
             200,
         )
 
-    def test_invalid_password_cannot_replace_a_working_credential(self):
+    def test_invalid_token_cannot_replace_a_working_credential(self):
         for password in ("", "short", " " * 16, "a" * 129, "12345678901234"):
             response = self.client.post(
                 self.url + "pair/",
@@ -97,6 +97,7 @@ class DeviceTests(APITestCase):
                 secure=True,
             )
             self.assertEqual(response.status_code, 400)
+            self.assertNotIn("password", str(response.data["password"]).lower())
         self.queue()
         self.assertEqual(self.poll().status_code, 200)
 

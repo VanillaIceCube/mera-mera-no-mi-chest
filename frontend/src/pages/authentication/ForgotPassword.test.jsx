@@ -18,7 +18,7 @@ describe('ForgotPassword', () => {
     });
 
     await userEvent.type(screen.getByLabelText('Email'), 'mapper@example.com');
-    await userEvent.click(screen.getByRole('button', { name: 'Send Reset Link' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
 
     await waitFor(() =>
       expect(showSnackbar).toHaveBeenCalledWith('success', 'Password reset link has been sent!'),
@@ -40,20 +40,20 @@ describe('ForgotPassword', () => {
     });
 
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'mapper@example.com' } });
-    const submitBtn = screen.getByRole('button', { name: 'Send Reset Link' });
+    const submitBtn = screen.getByRole('button', { name: 'Send reset link' });
     await userEvent.click(submitBtn);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Sending...' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Sending…' })).toBeDisabled();
     });
 
     resolveForgot({ message: 'Password reset link has been sent!' });
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Send Reset Link' })).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Send reset link' })).not.toBeDisabled();
     });
   });
-  describe.each([{ name: 'Back to Login', to: '/login', tabs: 3 }])(
+  describe.each([{ name: 'Back to sign in', to: '/login', tabs: 3 }])(
     'navigation to $to ($name)',
     ({ name, to, tabs }) => {
       test.each(['click', 'keyboard'])(

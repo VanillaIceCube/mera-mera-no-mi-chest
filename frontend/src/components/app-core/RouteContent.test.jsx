@@ -51,8 +51,8 @@ test('shows chunk failure recovery and allows navigation to another route', asyn
       </RouteContent>
     </>,
   );
-  expect(await screen.findByRole('alert')).toHaveTextContent('This page could not be loaded.');
-  await userEvent.setup().click(screen.getByRole('button', { name: 'Reload page' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t open this page.');
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
   expect(reload).toHaveBeenCalledTimes(1);
   await userEvent.setup().click(screen.getByRole('link', { name: 'Other page' }));
   expect(screen.getByText('Other content')).toBeVisible();

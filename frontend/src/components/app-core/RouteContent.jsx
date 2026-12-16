@@ -1,5 +1,6 @@
 import { Component, Suspense } from 'react';
-import { Box, Button, Typography } from '@mui/material';
+import { Box } from '@mui/material';
+import { PageStatus } from '../app/RequestStatus';
 import { useLocation } from 'react-router';
 import { browserLocation } from '../../services/navigation/navigationService';
 
@@ -16,14 +17,7 @@ class PageErrorBoundary extends Component {
 
   render() {
     if (this.state.failed) {
-      return (
-        <Box role="alert" sx={{ p: 3 }}>
-          <Typography>This page could not be loaded.</Typography>
-          <Button variant="contained" sx={{ mt: 2 }} onClick={browserLocation.reload}>
-            Reload page
-          </Button>
-        </Box>
-      );
+      return <PageStatus onRetry={browserLocation.reload}>Couldn’t open this page.</PageStatus>;
     }
     return this.props.children;
   }
@@ -34,15 +28,7 @@ export default function RouteContent({ children, contentRef }) {
   return (
     <Box ref={contentRef} sx={{ minHeight: { xs: 'calc(100dvh - 56px)', sm: 'auto' } }}>
       <PageErrorBoundary routeKey={`${location.pathname}${location.search}${location.hash}`}>
-        <Suspense
-          fallback={
-            <Box role="status" sx={{ p: 3 }}>
-              Loading page…
-            </Box>
-          }
-        >
-          {children}
-        </Suspense>
+        <Suspense fallback={<PageStatus>Loading page…</PageStatus>}>{children}</Suspense>
       </PageErrorBoundary>
     </Box>
   );

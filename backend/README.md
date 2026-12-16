@@ -8,7 +8,7 @@ Start at the project URL configuration to trace a request to its Django app. The
 
 Each account can have one private feeder. `GET /api/feeders/` returns an empty list or one feeder with its ID, name, pairing state and last snack time. Create it with `POST /api/feeders/` and `{"name":"Kitchen"}`. Rename it with `PATCH /api/feeders/{id}/`. A second create returns 400. The Nano connects to the server, so Django needs no address for the feeder.
 
-Before applying migration 0005, resolve any accounts with multiple feeders with their owners. The migration stops before changing those records. It preserves the feeder ID, name and snack time, removes the old URL and requires token-based boards to pair again with a password.
+Before applying migration 0005, resolve any accounts with multiple feeders with their owners. The migration stops before changing those records. It preserves the feeder ID, name and snack time, removes the old URL and requires boards using the original `DEVICE_TOKEN` to pair again with a feeder ID and token.
 
 | To change | Start here |
 | --- | --- |
@@ -62,8 +62,8 @@ Set `DJANGO_ALLOWED_HOSTS` to the test hostname and `DJANGO_TRUSTED_PROXY_IPS` t
 
 | Owner request | Result |
 | --- | --- |
-| `POST /api/feeders/1/pair/` with `{"password":"<feeder password>"}` | Saves a salted hash and returns 204. A second pairing returns 409. |
-| `POST /api/feeders/1/pair/` with `{"password":"<new password>","rotate":true}` | Changes the password, invalidates the old poll and clears any pending test. Upload the updated sketch. |
+| `POST /api/feeders/1/pair/` with `{"password":"<feeder token>"}` | Saves a salted hash and returns 204. A second pairing returns 409. |
+| `POST /api/feeders/1/pair/` with `{"password":"<new token>","rotate":true}` | Replaces the token, invalidates the old poll and clears any pending test. Upload the updated sketch. |
 | `POST /api/feeders/1/blink/` | Ask the Nano to blink its built-in LED. A blink never records a snack. |
 | `POST /api/feeders/1/dispense/` | Send a snack request. Only a matching receipt updates `last_snack_at`. The current sketch has no motor control. |
 | `GET /api/feeders/1/blink/` or `GET /api/feeders/1/dispense/` | Check the status for that action. Match the returned ID to the one from the POST. |
@@ -82,7 +82,7 @@ Invoke-RestMethod -Method Get -Uri "$base/blink/" -Headers $auth
 
 Repeat the GET while pending. Each command expires after about 15 seconds.
 
-**Board requests** use HTTP Basic authentication over HTTPS. The username is the numeric feeder ID. The password is the separate feeder password (12–128 printable characters). The server never returns the saved password. The `paired` field means the owner has set a password. Run an LED test to check that the board can reach the server.
+**Board requests** use HTTP Basic authentication over HTTPS. The username is the numeric feeder ID. The feeder token (12–128 printable characters) goes in the Basic authentication password field. The pairing API keeps the `password` key for compatibility. The server never returns the saved token. The `paired` field means the owner has set a token. Run an LED test to check that the board can reach the server.
 
 - `POST /api/device/poll/` holds one empty request for up to 20 seconds. Django checks for work every half second. A 204 means poll again. A 200 delivers a `blink` or `dispense` command once, for example `{"command":"blink","id":"a1835c8eabe54f528866bbddf9603722","expires_at":1800000000}`. Expiry is in Unix seconds.
 - `POST /api/device/ack/` accepts JSON such as `{"id":"a1835c8eabe54f528866bbddf9603722","result":"blinked"}`. Send `blinked` for a blink and `received` for a dispense request. A matching, delivered, unexpired command returns 204. Repeating a receipt does not change the timestamp again. Stale or unrelated IDs return 409. Invalid credentials return 403.

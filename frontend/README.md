@@ -13,8 +13,10 @@ Start with the entry points below. The architecture guide covers folder ownershi
 | Header and notifications | [AppHeader](src/components/app-core/AppHeader.jsx), [NotificationsMenu](src/components/app-core/NotificationsMenu.jsx) |
 | Sign-in, registration, and password reset | [AuthForm](src/components/app-core/AuthForm.jsx) and [route pages](src/pages/authentication/) |
 | Shared colors, typography, and component styles | [Theme](src/theme.js) |
-| Feeder setup, editing, deletion and snack requests | [HomePage](src/pages/home/HomePage.jsx) |
-| Credentials and LED testing | [PairFeeder](src/components/app/PairFeeder.jsx) |
+| Feeder setup, renaming and deletion | [EditFeeder](src/components/app/EditFeeder.jsx) |
+| Loading and error panels | [RequestStatus](src/components/app/RequestStatus.jsx) |
+| Feeder dashboard, LED tests and snack requests | [HomePage](src/pages/home/HomePage.jsx) |
+| Feeder token setup and replacement | [PairFeeder](src/components/app/PairFeeder.jsx) |
 | Loading and saving feeders | [Feeder list hook](src/hooks/feeders/useFeederList.js) and [API client](src/services/feeders/feederClient.js) |
 
 ## 💻 Local development
@@ -54,7 +56,7 @@ Public routes are `/login`, `/register`, `/forgot-password`, and
 Unknown routes redirect there.
 
 Authentication-page destinations use React Router links with real `href` values,
-keyboard activation and native new-tab behavior. Connected Apps is discoverable
+keyboard activation and native new-tab behavior. Connected apps is discoverable
 in the profile menu when the connector is enabled.
 
 ## 🔐 Sessions and connections
@@ -83,7 +85,9 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 - Set the cream surfaces, navy text, red actions and focus styles in `src/theme.js`. Component styles use the theme’s CSS variables.
 - Replace `public/mera-mera-no-mi-chest-mark.svg` for the wordmark icon and browser install surfaces. Update the connector copy in `backend/apps/mcp/chatgpt/assets/logo.svg`, the browser title and theme color in `index.html`, and install metadata in `public/manifest.json`.
-- The dashboard and sign-in forms use a single column capped at 400 px. The dashboard heading is **Sabo’s Galley**. Authentication pages use the form title. The `.galley-brand` styles in `src/theme.js` keep the wordmark consistent.
+- [GalleyPage](src/components/app/GalleyPage.jsx) provides the paper and heading for the dashboard, account forms and connected apps. The dashboard and account forms use the Sabo’s Galley wordmark. Keep one main heading per page.
+- Use the raised button for the main entry action, contained buttons for primary tasks and outlined buttons for secondary actions. [FeederDialog](src/components/app/FeederDialog.jsx) shares the Nano row and form actions between setup and pairing. Use [RequestStatus](src/components/app/RequestStatus.jsx) for progress and failures.
+- Use [useSnackbar](src/components/app-core/AppSnackbar.jsx) for brief confirmations. Wait for a successful response, including the Nano receipt for snack requests. The pairing dialog uses the same snackbar state inside its focus boundary for clipboard notices. Keep warnings, retry actions and LED status visible inline.
 
 ### Authentication
 
@@ -97,7 +101,7 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 ### Application shell
 
 - Home manages one feeder. Pairing and [device commands](../backend/README.md#feeder-led-test) use HTTPS. Only the first matching Nano receipt updates the time of a snack request. The drawer provides Home, Settings and Send feedback when enabled.
-- The header contains notifications and the profile menu. The profile menu includes Logout and, when MCP is enabled, Connected Apps.
+- The header contains notifications and the profile menu. The profile menu includes **Sign out** and, when MCP is enabled, **Connected apps**.
 - Add future product routes behind `AuthenticatedRoute` unless they are
   intentionally public.
 

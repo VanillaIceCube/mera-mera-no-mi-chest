@@ -17,9 +17,9 @@ describe('ResetPassword', () => {
       routeEntries: ['/reset-password?uid=user-id&token=reset-token'],
     });
 
-    await userEvent.type(screen.getByLabelText('New Password'), 'new-secret');
-    await userEvent.type(screen.getByLabelText('Confirm Password'), 'new-secret');
-    await userEvent.click(screen.getByRole('button', { name: 'Reset Password' }));
+    await userEvent.type(screen.getByLabelText('New password'), 'new-secret');
+    await userEvent.type(screen.getByLabelText('Confirm password'), 'new-secret');
+    await userEvent.click(screen.getByRole('button', { name: 'Reset password' }));
 
     await waitFor(() =>
       expect(resetPassword).toHaveBeenCalledWith({
@@ -36,11 +36,11 @@ describe('ResetPassword', () => {
       routeEntries: ['/reset-password'],
     });
 
-    fireEvent.change(screen.getByLabelText('New Password'), { target: { value: 'new-secret' } });
-    fireEvent.change(screen.getByLabelText('Confirm Password'), {
+    fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'new-secret' } });
+    fireEvent.change(screen.getByLabelText('Confirm password'), {
       target: { value: 'new-secret' },
     });
-    await userEvent.click(screen.getByRole('button', { name: 'Reset Password' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Reset password' }));
 
     expect(resetPassword).not.toHaveBeenCalled();
     expect(showSnackbar).toHaveBeenCalledWith('error', 'Invalid or expired reset link.');
@@ -59,25 +59,25 @@ describe('ResetPassword', () => {
       routeEntries: ['/reset-password?uid=user-id&token=reset-token'],
     });
 
-    fireEvent.change(screen.getByLabelText('New Password'), { target: { value: 'new-secret' } });
-    fireEvent.change(screen.getByLabelText('Confirm Password'), {
+    fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'new-secret' } });
+    fireEvent.change(screen.getByLabelText('Confirm password'), {
       target: { value: 'new-secret' },
     });
 
-    const submitBtn = screen.getByRole('button', { name: 'Reset Password' });
+    const submitBtn = screen.getByRole('button', { name: 'Reset password' });
     await userEvent.click(submitBtn);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Resetting...' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Resetting…' })).toBeDisabled();
     });
 
     resolveReset({ message: 'Password reset successful.' });
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Reset Password' })).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Reset password' })).not.toBeDisabled();
     });
   });
-  describe.each([{ name: 'Back to Login', to: '/login', tabs: 4 }])(
+  describe.each([{ name: 'Back to sign in', to: '/login', tabs: 4 }])(
     'navigation to $to ($name)',
     ({ name, to, tabs }) => {
       test.each(['click', 'keyboard'])(

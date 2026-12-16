@@ -4,18 +4,31 @@
 
 ### Added
 
-- Generate a device credential or choose your own password in **Pair feeder**. Use **Test LED** to check the Nano from the browser.
+- **Pair feeder** generates a feeder token. Save it to return to the dashboard, where **Test LED** checks the Nano without dispensing a snack.
 - Pair an Arduino Nano ESP32 and [test its LED](firmware/README.md) from Django over HTTPS without dispensing food or recording a snack.
 
 ### Changed
 
-- A dispense request now updates the snack timestamp only after the Nano confirms receipt. Motor control is still pending.
-- Each account can have one feeder. Existing boards need a [feeder password and a fresh upload](firmware/README.md#-pair-the-board) to replace their old device token.
+- The header, browser tab and home screen now share the Flame fruit logo.
+- Unread notifications now highlight the entire row, including the action button. Dividers separate errors and individual notifications, and a spinner shows which action is pending. Loading and error panels have even spacing above and below.
+- Brief confirmations now appear after feeder changes, token saves and replacements, confirmed snack requests, app disconnections and clearing all notifications. Posting feedback closes the form and offers **View issue** for 12 seconds.
+- The Galley now uses consistent page headings, buttons and dialogs. Pairing failures keep the token available for retry, and disabled snack controls are visibly muted while the Nano is busy.
+
+- Feeder setup shows progress and errors below the name or deletion prompt. Retry a failed save, rename or deletion in place. The trash icon next to the Nano opens a confirmation before deletion.
+- Pairing shows a brief notification with vertically centered text and icons when you copy the feeder ID or token. If automatic copying fails, the notification tells you to copy it manually.
+- Connected apps shows the same progress panel while checking availability, loading permissions and fetching an action for review.
+- Loading and error panels now offer a retry where the request failed. Pairing keeps your token in place and notification updates keep the inbox visible.
+- The dashboard and account forms now sit on a raised cream panel. **Manage pairing** shows the token replacement warning alongside the Nano’s name.
+- If you have no feeder, choose **Set up your feeder** on the dashboard to open the naming form.
+- The [Nano ESP32 sketch](firmware/README.md) includes the Sabo's Galley address and public HTTPS certificates. Setup now requires only Wi-Fi credentials, a feeder ID and a feeder token. Before rebuilding an existing sketch, rename `FEEDER_PASSWORD` to `FEEDER_TOKEN` in `secrets.h` and keep its value.
+- The Nano connection panel shows LED and snack request timeouts. You can test the LED without resending a snack request. **Last confirmed request** updates only when the Nano acknowledges a snack request.
+- Each account can have one feeder. Boards using the original `DEVICE_TOKEN` need [a feeder ID, a new token and a fresh upload](firmware/README.md#-pair-the-board).
 - Uvicorn now serves Django with MCP on or off, so the Arduino can long poll without enabling the connector.
 - The [README](README.md) now shows how to set up feeders and record a simulated snack in Sabo’s Galley. The [architecture guide](docs/ARCHITECTURE.md#mcp) clarifies which MCP changes start in FullStackTemplate.
 
 ### Removed
 
+- The sign-in pages and dashboard now show “Sabo’s Galley” without the dog feeder subtitle. The login screen also drops the repeated “Login” heading.
 - Feeder setup no longer asks for a local URL. The Nano connects to Django over HTTPS.
 
 ## 2026-12-14

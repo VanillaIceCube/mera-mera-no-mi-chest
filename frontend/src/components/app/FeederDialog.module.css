@@ -1,0 +1,45 @@
+.device {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 70px;
+  border-block: 3px double var(--divider);
+  margin: 14px 0 18px;
+  padding: 10px 0;
+}
+
+@media (max-height: 660px) {
+  .device {
+    margin-block: 8px;
+    padding-block: 6px;
+    min-height: 58px;
+  }
+}
+.chip {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  background: var(--field-background);
+}
+.identity {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.identity span {
+  font: 600 0.8125rem monospace;
+  color: var(--secondary-text);
+}
+.device button::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  height: 24px;
+  border-left: 1px solid var(--divider);
+}

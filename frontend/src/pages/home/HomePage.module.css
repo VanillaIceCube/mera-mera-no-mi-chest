@@ -1,25 +1,3 @@
-.canvas {
-  min-height: calc(100svh - 64px);
-  background: var(--page-background);
-  color: var(--surface-text);
-  padding: clamp(24px, 8vw, 76px) 18px 48px;
-  font-family: system-ui, sans-serif;
-}
-.page {
-  max-width: 400px;
-  margin: 0 auto;
-}
-.setup {
-  display: grid;
-  gap: 18px;
-  overflow-wrap: anywhere;
-}
-.setup h2 {
-  margin: 12px 0 0;
-  font:
-    500 1.65rem Georgia,
-    serif;
-}
 .row {
   display: flex;
   align-items: center;
@@ -33,6 +11,7 @@
   padding-inline: 0;
 }
 .row .name {
+  padding-right: 4px;
   text-align: left;
   color: var(--surface-text);
   font-size: 1.1rem;
@@ -42,31 +21,6 @@
 .note {
   font-size: 0.9rem;
   color: var(--secondary-text);
-}
-.action {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  width: calc(100% - 3px);
-  min-height: 52px;
-  border: 2px solid var(--surface-text);
-  border-radius: 6px;
-  background: var(--action);
-  color: var(--action-text);
-  box-shadow: 3px 3px var(--surface-text);
-  font:
-    700 1.05rem/1.3 system-ui,
-    sans-serif;
-  cursor: pointer;
-}
-.action:disabled {
-  background: var(--action-disabled);
-  cursor: not-allowed;
-}
-.action:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px var(--surface-text);
 }
 .status {
   display: flex;
@@ -82,4 +36,49 @@
 }
 .status span {
   color: var(--secondary-text);
+}
+.connection {
+  padding: 16px;
+  margin-bottom: 22px;
+  border: 1px solid var(--divider);
+  border-radius: var(--panel-radius);
+  background: var(--field-background);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.board {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.board span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: var(--secondary-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.connection p {
+  margin: 7px 0 15px;
+  line-height: 1.5;
+  color: var(--secondary-text);
+}
+.connection code {
+  font-weight: 600;
+  color: var(--surface-text);
+}
+.connection[data-error='true'] {
+  background: var(--warning-background);
+  border-color: var(--warning-border);
+}
+.connection[data-error='true'] .board span {
+  color: var(--warning-text);
+}
+.connection p strong {
+  display: block;
+  color: var(--surface-text);
+  font-weight: 650;
 }

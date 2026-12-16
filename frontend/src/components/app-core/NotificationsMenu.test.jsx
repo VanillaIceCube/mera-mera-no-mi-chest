@@ -44,6 +44,30 @@ describe('NotificationsMenu', () => {
     );
   });
 
+  test('keeps the unread label until Mark all read succeeds', async () => {
+    const user = userEvent.setup();
+    sessionStorage.setItem('accessToken', 'access');
+    fetchNotifications.mockResolvedValue(
+      response([{ id: 1, title: 'Welcome', message: 'Your account is ready.', is_read: false }]),
+    );
+    let complete;
+    markAllNotificationsRead.mockReturnValueOnce(
+      new Promise((resolve) => {
+        complete = resolve;
+      }),
+    );
+    renderWithProviders(<NotificationsMenu />);
+
+    await user.click(screen.getByLabelText('notifications'));
+    await user.click(await screen.findByRole('button', { name: 'Mark all read' }));
+    expect(screen.getByRole('button', { name: /Marking/ })).toBeDisabled();
+    expect(screen.getByText('Unread')).toBeVisible();
+
+    complete(response({ updated: 1 }));
+    expect(await screen.findByRole('button', { name: 'Clear all' })).toBeEnabled();
+    expect(screen.queryByText('Unread')).not.toBeInTheDocument();
+  });
+
   test('marks one notification as read in place before offering to delete it', async () => {
     sessionStorage.setItem('accessToken', 'access');
     const user = userEvent.setup();
@@ -66,9 +90,9 @@ describe('NotificationsMenu', () => {
     const mark = await screen.findByRole('button', { name: 'Mark as read: Print proofs' });
     expect(bell).toHaveAttribute('aria-expanded', 'true');
     await user.click(mark);
-    expect(await screen.findByText('Could not update that notification.')).toBeVisible();
+    expect(await screen.findByText('Couldn’t mark this as read.')).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Delete notification:/ })).not.toBeInTheDocument();
-    await user.click(mark);
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
     const trash = await screen.findByRole('button', { name: 'Delete notification: Print proofs' });
     expect(markNotificationRead).toHaveBeenCalledWith(7);
     expect(clearNotification).not.toHaveBeenCalled();
@@ -102,6 +126,25 @@ describe('NotificationsMenu', () => {
     expect(markAllNotificationsRead).toHaveBeenCalledWith();
   });
 
+  test('retries marking all read while keeping the inbox visible', async () => {
+    const user = userEvent.setup();
+    sessionStorage.setItem('accessToken', 'access');
+    fetchNotifications.mockResolvedValue(
+      response([{ id: 7, title: 'Welcome', message: 'Account ready', is_read: false }]),
+    );
+    markAllNotificationsRead.mockResolvedValueOnce(response(null, false));
+    renderWithProviders(<NotificationsMenu />);
+    await user.click(screen.getByLabelText('notifications'));
+    await user.click(await screen.findByRole('button', { name: 'Mark all read' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t mark all as read.');
+    expect(screen.getByText('Account ready')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByRole('button', { name: 'Clear all' })).toBeVisible();
+    expect(markAllNotificationsRead).toHaveBeenCalledTimes(2);
+    expect(fetchNotifications).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   test('handles notification loading error and retry', async () => {
     const user = userEvent.setup();
     sessionStorage.setItem('accessToken', 'access');
@@ -110,7 +153,7 @@ describe('NotificationsMenu', () => {
     renderWithProviders(<NotificationsMenu />);
 
     await user.click(screen.getByLabelText('notifications'));
-    expect(await screen.findByText('Notifications are unavailable right now.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t load notifications.')).toBeInTheDocument();
 
     fetchNotifications.mockResolvedValueOnce(
       response([
@@ -125,6 +168,25 @@ describe('NotificationsMenu', () => {
 
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByText('Template ready')).toBeInTheDocument();
+  });
+
+  test('confirms clearing the inbox only after a successful retry', async () => {
+    const user = userEvent.setup();
+    sessionStorage.setItem('accessToken', 'access');
+    fetchNotifications.mockResolvedValue(
+      response([{ id: 7, title: 'Welcome', message: 'Ready', is_read: true }]),
+    );
+    clearAllNotifications.mockResolvedValueOnce(response(null, false));
+    renderWithProviders(<NotificationsMenu />);
+    const bell = screen.getByLabelText('notifications');
+    await user.click(bell);
+    await user.click(await screen.findByRole('button', { name: 'Clear all' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t clear notifications.');
+    expect(screen.getByText('Welcome')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Notifications cleared.')).toBeVisible();
+    expect(bell).toHaveAttribute('aria-expanded', 'false');
+    expect(clearAllNotifications).toHaveBeenCalledTimes(2);
   });
 
   test('handles individual notification clear and action errors', async () => {
@@ -148,11 +210,12 @@ describe('NotificationsMenu', () => {
     expect(await screen.findByText('Notification 1')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /^Delete notification:/ }));
-    expect(await screen.findByText('Could not clear that notification.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t delete this notification.')).toBeInTheDocument();
 
     clearNotification.mockResolvedValueOnce(response({ deleted: 1 }, true));
-    await user.click(screen.getByRole('button', { name: /^Delete notification:/ }));
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(screen.queryByText('Notification 1')).not.toBeInTheDocument());
+    expect(screen.queryByText('Notifications cleared.')).not.toBeInTheDocument();
   });
 
   test('does not navigate to target_path when markNotificationRead fails or returns malformed response', async () => {
@@ -181,7 +244,7 @@ describe('NotificationsMenu', () => {
     expect(await screen.findByText('Notification with path')).toBeInTheDocument();
 
     await user.click(screen.getByText('Notification with path'));
-    expect(await screen.findByText('Could not update that notification.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t mark this as read.')).toBeInTheDocument();
 
     // Case 2: markNotificationRead returns non-OK or malformed JSON
     markNotificationRead.mockResolvedValueOnce({
@@ -190,7 +253,7 @@ describe('NotificationsMenu', () => {
     });
 
     await user.click(screen.getByText('Notification with path'));
-    expect(await screen.findByText('Could not update that notification.')).toBeInTheDocument();
+    expect(await screen.findByText('Couldn’t mark this as read.')).toBeInTheDocument();
   });
   test('keeps item and bulk actions disabled until mark-read JSON finishes', async () => {
     const user = userEvent.setup();
@@ -209,6 +272,8 @@ describe('NotificationsMenu', () => {
     await user.click(screen.getByLabelText('notifications'));
     await user.click(await screen.findByText('Slow notification'));
     expect(screen.getByRole('button', { name: /^Mark as read:/ })).toBeDisabled();
+    expect(screen.getByRole('progressbar')).toBeVisible();
+    expect(screen.getByText('Unread')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Mark all read' })).toBeDisabled();
     resolveJson({ ...notification, is_read: true });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Clear all' })).toBeEnabled());
@@ -244,11 +309,11 @@ describe('NotificationsMenu response and navigation', () => {
     const user = userEvent.setup();
     renderWithProviders(<NotificationsMenu />);
     await user.click(screen.getByLabelText('notifications'));
-    expect(await screen.findByText('Notifications are unavailable right now.')).toBeVisible();
+    expect(await screen.findByText('Couldn’t load notifications.')).toBeVisible();
     expect(screen.getByRole('button', { name: /Retry/i })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: /Retry/i }));
     expect(await screen.findByText(notification.message)).toBeVisible();
-    expect(screen.queryByText('Notifications are unavailable right now.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Couldn’t load notifications.')).not.toBeInTheDocument();
   });
 
   test.each([
@@ -275,7 +340,7 @@ describe('NotificationsMenu response and navigation', () => {
       );
       await user.click(screen.getByLabelText('notifications'));
       await user.click(await screen.findByText(notification.message));
-      expect(await screen.findByText('Could not update that notification.')).toBeVisible();
+      expect(await screen.findByText('Couldn’t mark this as read.')).toBeVisible();
       expect(screen.getByText(notification.message)).toBeVisible();
       expect(
         screen.queryByRole('heading', { name: 'Notification destination' }),
