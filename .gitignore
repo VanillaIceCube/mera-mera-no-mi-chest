@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 local_settings.py
+/firmware/feeder_blink/secrets.h
 *.sqlite3
 *.sqlite3-*
 
