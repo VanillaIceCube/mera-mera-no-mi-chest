@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { Button, Typography } from '@mui/material';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Typography } from '@mui/material';
+import RequestStatus from './RequestStatus';
 import { getSettings } from '../../services/settings/settingsApiClient';
 
 const messages = {
   loading: 'Loading settings…',
   ready: 'No settings available yet.',
-  error: 'Could not load settings.',
+  error: 'Couldn’t load settings.',
 };
 
 export default function AppSettings() {
   const [status, setStatus] = useState('loading');
+  const retryingRef = useRef(false);
   const messageRef = useRef(null);
 
   useEffect(() => {
@@ -26,22 +28,32 @@ export default function AppSettings() {
     return () => controller.abort();
   }, [status]);
 
+  useLayoutEffect(() => {
+    if (retryingRef.current) {
+      messageRef.current.focus();
+      retryingRef.current = status === 'loading';
+    }
+  }, [status]);
+
   function retry() {
-    messageRef.current.focus();
+    retryingRef.current = true;
     setStatus('loading');
   }
 
-  return (
-    <>
-      <Typography
-        ref={messageRef}
-        tabIndex={-1}
-        role={status === 'error' ? 'alert' : 'status'}
-        variant="body2"
+  if (status !== 'ready') {
+    return (
+      <RequestStatus
+        compact
+        messageRef={messageRef}
+        onRetry={status === 'error' ? retry : undefined}
       >
         {messages[status]}
-      </Typography>
-      {status === 'error' && <Button onClick={retry}>Retry</Button>}
-    </>
+      </RequestStatus>
+    );
+  }
+  return (
+    <Typography ref={messageRef} tabIndex={-1} role="status" variant="body2">
+      {messages[status]}
+    </Typography>
   );
 }

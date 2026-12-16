@@ -1,0 +1,19 @@
+.label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 7px;
+}
+.input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--surface-text);
+  background: var(--field-background);
+}
+.note {
+  color: var(--secondary-text);
+}

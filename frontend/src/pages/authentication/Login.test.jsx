@@ -9,9 +9,17 @@ vi.mock('../../services/authentication/authApiClient', () => ({
   login: vi.fn(),
 }));
 
-describe('Login', () => {
+describe('Sign in', () => {
   beforeEach(() => {
     sessionStorage.clear();
+  });
+
+  test('keeps the Sign in heading available to screen readers only', () => {
+    renderWithProviders(<Login showSnackbar={vi.fn()} />, { routeEntries: ['/login'] });
+
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toHaveStyle({
+      clipPath: 'inset(50%)',
+    });
   });
 
   test('logs in and stores the returned session', async () => {
@@ -26,7 +34,7 @@ describe('Login', () => {
 
     await userEvent.type(screen.getByLabelText('Email'), 'mapper@example.com');
     await userEvent.type(screen.getByLabelText('Password'), 'secret');
-    await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
     await waitFor(() => expect(sessionStorage.getItem('accessToken')).toBe('access-token'));
     expect(login).toHaveBeenCalledWith({ email: 'mapper@example.com', password: 'secret' });
@@ -60,11 +68,11 @@ describe('Login', () => {
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'mapper@example.com' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret' } });
 
-    const submitBtn = screen.getByRole('button', { name: 'Login' });
+    const submitBtn = screen.getByRole('button', { name: 'Sign in' });
     await userEvent.click(submitBtn);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Logging in...' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Signing in…' })).toBeDisabled();
     });
 
     resolveLogin({
@@ -75,12 +83,12 @@ describe('Login', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Login' })).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Sign in' })).not.toBeDisabled();
     });
   });
   describe.each([
-    { name: 'Forgot Password?', to: '/forgot-password', tabs: 4 },
-    { name: 'Create Account', to: '/register', tabs: 5 },
+    { name: 'Forgot password?', to: '/forgot-password', tabs: 4 },
+    { name: 'Create account', to: '/register', tabs: 5 },
   ])('navigation to $to ($name)', ({ name, to, tabs }) => {
     test.each(['click', 'keyboard'])(
       '%s follows a real link without submitting',

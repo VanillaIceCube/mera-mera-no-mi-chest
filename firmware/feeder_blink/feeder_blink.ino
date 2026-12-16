@@ -4,7 +4,10 @@
 #include <cJSON.h>
 #include <time.h>
 
+#include "certificates.h"
 #include "secrets.h"
+
+constexpr char SERVER_ORIGIN[] = "https://sabo.judeandrewalaba.com";
 
 constexpr unsigned long POLL_TIMEOUT_MS = 30000;  // Server returns idle after 20 s.
 constexpr int COMMAND_LIFETIME_SECONDS = 15;
@@ -37,7 +40,7 @@ int post(const char *path, const String &body, String *reply) {
   }
   http.setConnectTimeout(5000);
   http.setTimeout(reply ? POLL_TIMEOUT_MS : 5000);
-  http.setAuthorization(FEEDER_ID, FEEDER_PASSWORD);
+  http.setAuthorization(FEEDER_ID, FEEDER_TOKEN);
   http.addHeader("Content-Type", "application/json");
   int status = http.POST(body);
   if (reply && status == HTTP_CODE_OK && http.getSize() > 0 && http.getSize() <= 256) {

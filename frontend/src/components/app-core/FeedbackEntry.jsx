@@ -2,7 +2,6 @@ import ChatBubbleIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import { useEffect, useRef, useState } from 'react';
 import {
-  Alert,
   Box,
   Button,
   Dialog,
@@ -24,6 +23,9 @@ import {
   loadFeedbackRepository,
   feedbackBoardUrl,
 } from '../../services/feedback/feedbackClient';
+import { useSessionGuard } from '../../hooks/authentication/useSession';
+import { useSnackbar } from './AppSnackbar';
+import RequestStatus from '../app/RequestStatus';
 import styles from './FeedbackEntry.module.css';
 
 const descriptionLimit = 2000;
@@ -31,7 +33,9 @@ const counterThreshold = 1500;
 
 const emptyDraft = { kind: 'general', description: '' };
 
-export default function FeedbackEntry() {
+export default function FeedbackEntry({ onPosted }) {
+  const { showSnackbar } = useSnackbar();
+  const isCurrentSession = useSessionGuard();
   const [repository, setRepository] = useState(null);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(emptyDraft);
@@ -75,7 +79,19 @@ export default function FeedbackEntry() {
         description,
         repository,
       });
-      setSubmission({ status: 'sent', issueUrl });
+      if (!isCurrentSession()) return;
+      setOpen(false);
+      onPosted?.();
+      showSnackbar(
+        'success',
+        <>
+          Feedback posted.{' '}
+          <Link href={issueUrl} color="inherit" target="_blank" rel="noreferrer">
+            View issue
+          </Link>
+        </>,
+        12000,
+      );
     } catch (err) {
       const error =
         err.message === 'rate-limit'
@@ -109,112 +125,84 @@ export default function FeedbackEntry() {
         </ListItemIcon>
         <ListItemText primary="Send feedback" />
       </ListItemButton>
-      <Dialog
-        open={open}
-        onClose={close}
-        maxWidth={false}
-        aria-labelledby="feedback-title"
-        slotProps={{ paper: { className: styles.paper } }}
-      >
-        <Box className={styles.header}>
-          <DialogTitle className={styles.title} id="feedback-title">
-            Send feedback
-          </DialogTitle>
-          <IconButton
-            className={styles.closeButton}
-            aria-label="Close feedback"
-            onClick={close}
-            disabled={sending}
-          >
+      <Dialog open={open} onClose={close} maxWidth="xs" aria-labelledby="feedback-title">
+        <Box className="dialog-header">
+          <DialogTitle id="feedback-title">Send feedback</DialogTitle>
+          <IconButton aria-label="Close feedback" onClick={close} disabled={sending}>
             <CloseIcon />
           </IconButton>
         </Box>
-        {submission.status === 'sent' ? (
-          <>
-            <DialogContent className={styles.content}>
-              <Alert severity="success" role="status">
-                Feedback posted.{' '}
-                <Link href={submission.issueUrl} target="_blank" rel="noreferrer">
-                  View your issue
-                </Link>
-              </Alert>
-            </DialogContent>
-            <DialogActions className={styles.actions}>
-              <Button onClick={close} autoFocus>
-                Done
-              </Button>
-            </DialogActions>
-          </>
-        ) : (
-          <Box component="form" className={styles.form} onSubmit={send} noValidate>
-            <DialogContent className={styles.content}>
-              <Stack spacing={2}>
-                <TextField
-                  select
-                  label="Feedback Type"
-                  value={kind}
-                  disabled={sending}
-                  onChange={(event) => updateDraft({ ...draft, kind: event.target.value })}
-                >
-                  <MenuItem value="general">General Feedback</MenuItem>
-                  <MenuItem value="bug">Bug Report</MenuItem>
-                  <MenuItem value="feature">Feature Request</MenuItem>
-                </TextField>
-                <TextField
-                  label="Description"
-                  multiline
-                  minRows={3}
-                  maxRows={7}
-                  inputRef={descriptionInputRef}
-                  value={description}
-                  error={invalid}
-                  disabled={sending}
-                  helperText={invalid ? 'Enter a description.' : counter}
-                  slotProps={{
-                    htmlInput: {
-                      maxLength: descriptionLimit,
-                      required: true,
-                      'aria-description': 'Maximum 2,000 characters.',
-                    },
-                    formHelperText: {
-                      sx: invalid
-                        ? undefined
-                        : { textAlign: 'end', fontVariantNumeric: 'tabular-nums' },
-                    },
-                  }}
-                  onChange={(event) => updateDraft({ ...draft, description: event.target.value })}
-                />
-                <Typography
-                  id="feedback-destination"
-                  component="p"
-                  variant="caption"
-                  color="text.secondary"
-                >
-                  Your feedback will be posted publicly on{' '}
-                  <Link href={feedbackBoardUrl(repository)} target="_blank" rel="noreferrer">
-                    GitHub Issues
-                  </Link>
-                  .
-                </Typography>
-                {submission.error && <Alert severity="error">{submission.error}</Alert>}
-              </Stack>
-            </DialogContent>
-            <DialogActions className={styles.actions}>
-              <Button onClick={close} disabled={sending}>
-                Cancel
-              </Button>
-              <Button
-                aria-describedby="feedback-destination"
-                type="submit"
-                variant="contained"
-                disableElevation
+        <Box component="form" className={styles.form} onSubmit={send} noValidate>
+          <DialogContent className={styles.content}>
+            <Stack spacing={2}>
+              <TextField
+                select
+                label="Feedback type"
+                value={kind}
                 disabled={sending}
+                onChange={(event) => updateDraft({ ...draft, kind: event.target.value })}
               >
-                {sending ? 'Posting…' : 'Post Feedback'}
-              </Button>
-            </DialogActions>
-          </Box>
-        )}
+                <MenuItem value="general">General feedback</MenuItem>
+                <MenuItem value="bug">Bug report</MenuItem>
+                <MenuItem value="feature">Feature request</MenuItem>
+              </TextField>
+              <TextField
+                label="Description"
+                multiline
+                minRows={3}
+                maxRows={7}
+                inputRef={descriptionInputRef}
+                value={description}
+                error={invalid}
+                disabled={sending}
+                helperText={invalid ? 'Enter a description.' : counter}
+                slotProps={{
+                  htmlInput: {
+                    maxLength: descriptionLimit,
+                    required: true,
+                    'aria-description': 'Maximum 2,000 characters.',
+                  },
+                  formHelperText: {
+                    sx: invalid
+                      ? undefined
+                      : { textAlign: 'end', fontVariantNumeric: 'tabular-nums' },
+                  },
+                }}
+                onChange={(event) => updateDraft({ ...draft, description: event.target.value })}
+              />
+              <Typography
+                id="feedback-destination"
+                component="p"
+                variant="caption"
+                color="text.secondary"
+              >
+                Your feedback will be posted publicly on{' '}
+                <Link href={feedbackBoardUrl(repository)} target="_blank" rel="noreferrer">
+                  GitHub Issues
+                </Link>
+                .
+              </Typography>
+              {submission.error && (
+                <RequestStatus compact error>
+                  {submission.error}
+                </RequestStatus>
+              )}
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            <Button
+              aria-describedby="feedback-destination"
+              type="submit"
+              variant="contained"
+              disabled={sending}
+            >
+              {sending ? 'Posting…' : 'Post feedback'}
+            </Button>
+            <Button variant="outlined" onClick={close} disabled={sending}>
+              Cancel
+            </Button>
+          </DialogActions>
+        </Box>
       </Dialog>
     </>
   );

@@ -2,7 +2,6 @@ import { McpAvailabilityContext } from './McpAvailability';
 import useSession from '../../hooks/authentication/useSession';
 import AccountCircle from '@mui/icons-material/AccountCircleOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
-import WhatshotOutlined from '@mui/icons-material/WhatshotOutlined';
 import {
   AppBar,
   Box,
@@ -31,21 +30,25 @@ export default function AppHeader({ title, setDrawerOpen }) {
 
   return (
     <Box sx={{ flexGrow: 1 }}>
-      <AppBar
-        position="static"
-        sx={{ bgcolor: '#172d37', color: '#fff5de', borderBottom: '3px double #b7a17a' }}
-      >
-        <Toolbar sx={{ width: '100%', maxWidth: 'md', mx: 'auto' }}>
-          <WhatshotOutlined aria-hidden="true" sx={{ color: '#ffc957', mr: 1, flexShrink: 0 }} />
+      <AppBar position="static">
+        <Toolbar sx={{ width: '100%', maxWidth: 'md', mx: 'auto', px: { xs: 1.5, sm: 3 } }}>
+          <img
+            src={`${import.meta.env.BASE_URL}mera-mera-no-mi-chest-mark.svg`}
+            alt=""
+            width="30"
+            height="30"
+            style={{ marginRight: 8, flexShrink: 0 }}
+          />
           <Typography
             component="div"
             sx={{
               flexGrow: 1,
               minWidth: 0,
               fontWeight: 700,
-              fontFamily: 'Georgia, serif',
+              fontFamily: 'var(--serif)',
               fontSize: { xs: '0.95rem', sm: '1.125rem' },
               lineHeight: 1.2,
+              textWrap: 'balance',
               letterSpacing: '-0.03em',
             }}
           >
@@ -88,7 +91,7 @@ export default function AppHeader({ title, setDrawerOpen }) {
                 slotProps={{
                   primary: {
                     sx: {
-                      fontFamily: 'Georgia, serif',
+                      fontFamily: 'var(--serif)',
                       fontSize: '1.2rem',
                       fontWeight: 'bold',
                       color: 'var(--surface-text)',
@@ -108,14 +111,14 @@ export default function AppHeader({ title, setDrawerOpen }) {
                 to="/connections"
                 onClick={() => setProfileAnchorEl(null)}
               >
-                Connected Apps
+                Connected apps
               </MenuItem>
             )}
             <MenuItem
               sx={{
                 py: 0.5,
                 px: 1.5,
-                minHeight: 'auto',
+                minHeight: 44,
                 fontWeight: 'bold',
                 color: 'var(--surface-text)',
               }}
@@ -124,7 +127,7 @@ export default function AppHeader({ title, setDrawerOpen }) {
                 logout();
               }}
             >
-              Logout
+              Sign out
             </MenuItem>
           </Menu>
           <IconButton

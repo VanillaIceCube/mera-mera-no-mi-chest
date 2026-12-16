@@ -1,34 +1,5 @@
-.page {
-  min-height: 100svh;
-  background: var(--page-background);
-  color: var(--surface-text);
-  padding: clamp(24px, 8vw, 76px) 18px 48px;
-}
-.layout {
-  max-width: 400px;
-  margin-inline: auto;
-}
 .form {
   margin-top: 28px;
-}
-.form .submit {
-  min-height: 52px;
-  width: calc(100% - 3px);
-  border: 2px solid var(--surface-text);
-  border-radius: 6px;
-  background-color: var(--action);
-  color: var(--action-text);
-  box-shadow: 3px 3px var(--surface-text);
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-.form .submit:hover {
-  background-color: var(--action-hover);
-}
-.form .submit:disabled {
-  background-color: var(--action-disabled);
-  color: var(--action-text);
-  box-shadow: none;
 }
 .link {
   display: inline-flex;

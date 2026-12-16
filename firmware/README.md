@@ -4,12 +4,15 @@
 
 ## 🔐 Pair the board
 
-1. Start the [HTTPS test backend](../backend/README.md#feeder-led-test). Use a hostname the board can reach. The board initiates every connection, so Richard’s router needs no port forwarding.
-2. Sign in to Sabo’s Galley. Save a feeder name and open **Pair feeder**. Choose **Generate** or enter your own feeder password. Use a separate password of 12–128 printable characters. Copy it before selecting **Save password**. You can replace it later, but Django cannot show it again.
-3. Copy [secrets.h.example](feeder_blink/secrets.h.example) to `feeder_blink/secrets.h`. Git ignores this local file. Enter the 2.4 GHz Wi-Fi credentials, `SERVER_ORIGIN` (HTTPS with no trailing slash), `FEEDER_ID` (the number as a string) and `FEEDER_PASSWORD`. Escape double quotes and backslashes in C++ strings. Keep your account credentials off the board.
-4. For `ROOT_CA`, use the public root certificate from the server’s certificate authority. Replace the entire sample certificate, including both certificate boundary lines. Keep the C++ delimiters `R"PEM(` and `)PEM";` around it. The server must present a valid chain for the configured hostname.
+1. Sign in to [Sabo's Galley](https://sabo.judeandrewalaba.com), save a feeder name and open **Pair feeder**. The form generates a **Feeder Token**. You can also enter your own token of 12–128 printable characters. Use a separate credential from your sign-in password.
+2. Copy [secrets.h.example](feeder_blink/secrets.h.example) to `feeder_blink/secrets.h`. Fill in `WIFI_SSID` and `WIFI_PASSWORD` for a 2.4 GHz network. Set `FEEDER_ID` to the number shown on the pairing screen, in quotes, and `FEEDER_TOKEN` to the token from the form. Select **Save token** after copying both values. Django cannot show the saved token again. Escape double quotes and backslashes in C++ strings.
+3. Keep all three sketch files together. [certificates.h](feeder_blink/certificates.h) supplies the public roots for HTTPS. The Nano connects to Sabo's Galley without port forwarding.
 
-Credentials are compiled into the sketch. Keep the header and compiled binaries private. If you change the password, update the header and upload again. If your sketch uses `DEVICE_TOKEN`, pair again and upload this version with the new header.
+**Upgrading an existing board?** Remove the old `SERVER_ORIGIN` line and the entire `ROOT_CA` block from your local `secrets.h` before uploading. If your file uses `FEEDER_PASSWORD`, rename it to `FEEDER_TOKEN` and keep its value and the same feeder ID. Boards already running that sketch still work. If you still use the older `DEVICE_TOKEN` without a feeder ID, pair again and use the new example.
+
+Git ignores `secrets.h`. Keep it and the compiled firmware private. If you replace the feeder token, update the file and upload again.
+
+For a [test backend](../backend/README.md#feeder-led-test), set `SERVER_ORIGIN` in the sketch to its HTTPS origin without a trailing slash. If the test server uses another certificate authority, use its public root in your local copy of `certificates.h`. Keep certificate verification enabled.
 
 ## 🔌 Upload
 
@@ -29,7 +32,7 @@ arduino-cli upload --fqbn arduino:esp32:nano_nora --port COM5 firmware/feeder_bl
 
 Open Serial Monitor at 115200 baud. The board needs network time for certificate and expiry checks. It sends one HTTPS request at a time and starts another after each idle response. On failures it waits progressively longer, up to 30 seconds.
 
-1. With the board on a different network from Django, open **Manage pairing** and select **Test LED**. Look for one flash, `Blinked once.` and `Acknowledged.` Check that the server reports `acknowledged` for the same ID.
+1. With the board on a different network from Django, select **Test LED** on the dashboard. Look for one flash, `Blinked once.` and `Acknowledged.` Check that the server reports `acknowledged` for the same ID.
 2. Disconnect the board. Start a new test, wait 16 seconds and check for `timed_out`. Reconnect the board. The expired command must never flash the LED.
 3. Send a fresh test. Confirm one new blink and unchanged snack history.
 4. Send a dispense request and check for `Dispense request received.` and `Acknowledged.` in Serial Monitor. Check that only the confirmed request updates the timestamp.

@@ -42,7 +42,7 @@ test('waits for discovery before opening an enabled connection page', async () =
   const pending = Promise.withResolvers();
   discoverMcp.mockReturnValue(pending.promise);
   openRoute();
-  expect(screen.getByRole('status')).toHaveTextContent('Loading connections');
+  expect(screen.getByRole('status')).toHaveTextContent('Checking availability');
   await act(() => pending.resolve('enabled'));
   expect(await screen.findByText('Connection page')).toBeVisible();
   expect(discoverMcp).toHaveBeenCalledTimes(1);
@@ -57,5 +57,5 @@ test('redirects home when MCP is disabled', async () => {
 test('offers recovery when discovery fails', async () => {
   discoverMcp.mockRejectedValue(new TypeError('offline'));
   openRoute();
-  expect(await screen.findByRole('button', { name: 'Reload page' })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible();
 });

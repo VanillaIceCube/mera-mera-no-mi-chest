@@ -79,7 +79,10 @@ beforeEach(() => {
 
 test('an authenticated user goes directly to consent with application, identity and permissions', async () => {
   renderFlow();
+  expect(screen.getByRole('heading', { name: 'Connected apps' })).toBeVisible();
+  expect(screen.getByRole('status')).toHaveTextContent('Loading permissions…');
   expect(await screen.findByText('Signed in as alice')).toBeInTheDocument();
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
   expect(screen.getByText('Sample application for ChatGPT')).toBeInTheDocument();
   expect(screen.getByText('OAuth client ID: sample-chatgpt')).toBeInTheDocument();
   expect(screen.getByText(readDescription)).toBeInTheDocument();
@@ -96,7 +99,7 @@ test('signed-out users use existing login, preserve the exact request, and retur
   expect(connections.loadConsent).not.toHaveBeenCalled();
   await userEvent.type(screen.getByLabelText('Email'), 'alice@example.com');
   await userEvent.type(screen.getByLabelText('Password'), 'password');
-  await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
   expect(await screen.findByText('Signed in as alice')).toBeInTheDocument();
   expect(screen.getByTestId('location')).toHaveTextContent(`/connections/authorize${query}`);
   expect(sessionStorage.getItem('accessToken')).toBe('NEW-JWT');
@@ -107,7 +110,7 @@ test('an external login next parameter cannot redirect the user off-site', async
   renderFlow('/login?next=https%3A%2F%2Fattacker.example%2Fconnections');
   await userEvent.type(screen.getByLabelText('Email'), 'alice@example.com');
   await userEvent.type(screen.getByLabelText('Password'), 'password');
-  await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
   await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/));
   expect(connections.loadConsent).not.toHaveBeenCalled();
   expect(connections.followOAuthCallback).not.toHaveBeenCalled();
@@ -145,7 +148,7 @@ test('failed approval displays the server error without following a callback', a
   expect(connections.followOAuthCallback).not.toHaveBeenCalled();
 });
 
-test('Connected Apps lists and revokes an application', async () => {
+test('Connected apps lists and revokes an application', async () => {
   renderFlow('/connections');
   expect(await screen.findByRole('heading', { level: 2, name: 'ChatGPT' })).toBeVisible();
   expect(screen.getByText('Client ID')).toBeVisible();
@@ -153,9 +156,10 @@ test('Connected Apps lists and revokes an application', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Revoke ChatGPT' }));
   expect(await screen.findByText('No connected apps.')).toBeInTheDocument();
   expect(connections.revokeConnection).toHaveBeenCalledWith(1);
+  expect(await screen.findByRole('alert')).toHaveTextContent('App disconnected.');
 });
 
-test('Connected Apps can revoke a pending-only authorization before token exchange', async () => {
+test('Connected apps can revoke a pending-only authorization before token exchange', async () => {
   connections.loadConnections.mockResolvedValue({
     applications: [{ id: 7, name: 'Pending app', client_id: 'pending-client' }],
   });
@@ -222,7 +226,10 @@ test.each([
       approval: { ...actionPreview.approval, status },
     });
     renderFlow(`/connections/authorize${actionQuery}`);
+    expect(screen.getByRole('heading', { name: 'Connected apps' })).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading action…');
     await screen.findByText('OAuth client ID: requested-client');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByText('Signed in as alice')).toBeInTheDocument();
     expect(screen.getByText('Target ID: 42')).toBeInTheDocument();
     expect(screen.getByText(/permanently delete or archive/)).toBeInTheDocument();
@@ -279,7 +286,7 @@ test('signed-out action review returns through existing login with only the opaq
   expect(connections.loadActionApproval).not.toHaveBeenCalled();
   await userEvent.type(screen.getByLabelText('Email'), 'alice@example.com');
   await userEvent.type(screen.getByLabelText('Password'), 'password');
-  await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
   await screen.findByText('Signed in as alice');
   expect(screen.getByTestId('location')).toHaveTextContent(`/connections/authorize${actionQuery}`);
   expect(connections.decideActionApproval).not.toHaveBeenCalled();

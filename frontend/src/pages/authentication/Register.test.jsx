@@ -9,7 +9,7 @@ vi.mock('../../services/authentication/authApiClient', () => ({
   register: vi.fn(),
 }));
 
-describe('Register', () => {
+describe('Create account', () => {
   beforeEach(() => {
     sessionStorage.clear();
   });
@@ -29,8 +29,8 @@ describe('Register', () => {
     await userEvent.type(screen.getByLabelText('Email'), 'mapper@example.com');
     await userEvent.type(screen.getByLabelText('Username (optional)'), 'mapper');
     await userEvent.type(screen.getByLabelText('Password'), 'secret');
-    await userEvent.type(screen.getByLabelText('Confirm Password'), 'secret');
-    await userEvent.click(screen.getByRole('button', { name: 'Register' }));
+    await userEvent.type(screen.getByLabelText('Confirm password'), 'secret');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
     await waitFor(() => expect(sessionStorage.getItem('accessToken')).toBe('access-token'));
     expect(register).toHaveBeenCalledWith({
@@ -47,8 +47,8 @@ describe('Register', () => {
     });
 
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'one' } });
-    fireEvent.change(screen.getByLabelText('Confirm Password'), { target: { value: 'two' } });
-    await userEvent.click(screen.getByRole('button', { name: 'Register' }));
+    fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'two' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
     expect(register).not.toHaveBeenCalled();
     expect(showSnackbar).toHaveBeenCalledWith('error', 'Passwords do not match.');
@@ -69,13 +69,13 @@ describe('Register', () => {
 
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'mapper@example.com' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'short' } });
-    fireEvent.change(screen.getByLabelText('Confirm Password'), { target: { value: 'short' } });
+    fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'short' } });
 
-    const submitBtn = screen.getByRole('button', { name: 'Register' });
+    const submitBtn = screen.getByRole('button', { name: 'Create account' });
     await userEvent.click(submitBtn);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Registering...' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Creating account…' })).toBeDisabled();
     });
 
     rejectRegister(new Error('This password is too short.'));
@@ -83,7 +83,7 @@ describe('Register', () => {
     await waitFor(() => {
       expect(showSnackbar).toHaveBeenCalledWith('error', 'This password is too short.');
     });
-    expect(screen.getByRole('button', { name: 'Register' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Create account' })).not.toBeDisabled();
   });
   describe.each([{ name: 'Sign in', to: '/login', tabs: 6 }])(
     'navigation to $to ($name)',

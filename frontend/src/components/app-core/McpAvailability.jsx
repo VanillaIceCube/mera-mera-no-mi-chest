@@ -1,4 +1,6 @@
 import { createContext, use, useEffect, useState } from 'react';
+import { browserLocation } from '../../services/navigation/navigationService';
+import { PageStatus } from '../app/RequestStatus';
 import { Navigate, useLocation, useMatch } from 'react-router';
 import { connectionReturnTo } from '../../services/authentication/authRedirect';
 import { discoverMcp } from '../../services/connections/connectionsClient';
@@ -27,8 +29,10 @@ export function McpAvailabilityProvider({ signedIn, children }) {
 
 export default function McpRouteGuard({ children }) {
   const availability = use(McpAvailabilityContext);
-  if (availability === 'loading') return <p role="status">Loading connections…</p>;
-  if (availability === 'error') throw new Error('Could not check MCP availability.');
+  if (availability === 'loading') return <PageStatus>Checking availability…</PageStatus>;
+  if (availability === 'error') {
+    return <PageStatus onRetry={browserLocation.reload}>Couldn’t open this page.</PageStatus>;
+  }
   if (availability === 'disabled') return <Navigate to="/" replace />;
   return children;
 }
