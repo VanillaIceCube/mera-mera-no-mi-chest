@@ -9,6 +9,7 @@
 
 ### Changed
 
+- If you have no feeder, choose **Set up your feeder** on the dashboard to open the naming form.
 - The [Nano ESP32 sketch](firmware/README.md) includes the Sabo's Galley address and public HTTPS certificates. Setup now requires only Wi-Fi credentials, a feeder ID and a feeder password.
 - A dispense request now updates the snack timestamp only after the Nano confirms receipt. Motor control is still pending.
 - Each account can have one feeder. Existing boards need a [feeder password and a fresh upload](firmware/README.md#-pair-the-board) to replace their old device token.
@@ -17,6 +18,7 @@
 
 ### Removed
 
+- The sign-in pages and dashboard now show “Sabo’s Galley” without the dog feeder subtitle. The login screen also drops the repeated “Login” heading.
 - Feeder setup no longer asks for a local URL. The Nano connects to Django over HTTPS.
 
 ## 2026-12-14

@@ -74,19 +74,21 @@ export default function HomePage() {
   return (
     <main className={styles.canvas}>
       <div className={styles.page}>
-        <header className="galley-brand">
-          <p className="eyebrow">Richard’s dog feeder</p>
-          <h1 className="wordmark">
-            Sabo’s <em>Galley</em>
-          </h1>
-        </header>
+        <h1 className="galley-brand">
+          Sabo’s <em>Galley</em>
+        </h1>
         {status === 'loading' && <p role="status">Loading feeder…</p>}
         {status === 'failed' && (
           <Alert severity="error" action={<Button onClick={retry}>Retry</Button>}>
             Could not load your feeder.
           </Alert>
         )}
-        {status === 'ready' && (!feeder || mode === 'edit' || mode === 'delete') && (
+        {status === 'ready' && !feeder && mode === 'home' && (
+          <button type="button" className={styles.action} onClick={() => open('edit')}>
+            Set up your feeder <EastRounded fontSize="small" />
+          </button>
+        )}
+        {(mode === 'edit' || mode === 'delete') && (
           <form className={styles.setup} onSubmit={save}>
             {mode === 'delete' ? (
               <>
@@ -100,6 +102,7 @@ export default function HomePage() {
               <>
                 <h2>{feeder ? 'Edit feeder' : 'Set up your feeder'}</h2>
                 <TextField
+                  autoFocus
                   label="Feeder name"
                   name="name"
                   placeholder="Kitchen"
@@ -114,18 +117,16 @@ export default function HomePage() {
                 </button>
               </>
             )}
-            {feeder && (
-              <div className={styles.row}>
-                <Button disabled={busy} onClick={() => open('home')}>
-                  Cancel
+            <div className={styles.row}>
+              <Button disabled={busy} onClick={() => open('home')}>
+                Cancel
+              </Button>
+              {feeder && mode === 'edit' && (
+                <Button disabled={busy} onClick={() => open('delete')}>
+                  Delete feeder
                 </Button>
-                {mode === 'edit' && (
-                  <Button disabled={busy} onClick={() => open('delete')}>
-                    Delete feeder
-                  </Button>
-                )}
-              </div>
-            )}
+              )}
+            </div>
           </form>
         )}
         {feeder && (mode === 'home' || mode === 'pair') && (

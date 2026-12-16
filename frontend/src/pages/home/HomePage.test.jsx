@@ -19,12 +19,27 @@ vi.mock('../../services/feeders/feederClient', () => ({
 const kitchen = { id: 1, name: 'Kitchen', paired: true, last_snack_at: null };
 const button = (name) => screen.findByRole('button', { name });
 
+test('shows setup only on request and lets the user cancel without saving', async () => {
+  const user = userEvent.setup();
+  listFeeders.mockResolvedValue([]);
+  renderWithProviders(<HomePage />);
+  const setup = await button('Set up your feeder');
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  await user.click(setup);
+  expect(screen.getByRole('textbox', { name: /Feeder name/ })).toHaveFocus();
+  expect(screen.queryByRole('button', { name: 'Delete feeder' })).not.toBeInTheDocument();
+  await user.click(await button('Cancel'));
+  expect(await button('Set up your feeder')).toBeVisible();
+  expect(saveFeeder).not.toHaveBeenCalled();
+});
+
 test('creates one feeder by name, then offers pairing instead of a second feeder', async () => {
   const user = userEvent.setup();
   listFeeders.mockResolvedValue([]);
   saveFeeder.mockResolvedValueOnce({ ...kitchen, paired: false });
   renderWithProviders(<HomePage />);
-  const input = await screen.findByRole('textbox', { name: /Feeder name/ });
+  await user.click(await button('Set up your feeder'));
+  const input = screen.getByRole('textbox', { name: /Feeder name/ });
   expect(screen.getAllByRole('textbox')).toHaveLength(1);
   await user.type(input, '   ');
   await user.click(await button('Save feeder'));
@@ -33,6 +48,7 @@ test('creates one feeder by name, then offers pairing instead of a second feeder
   await user.click(await button('Save feeder'));
   expect(saveFeeder).toHaveBeenCalledExactlyOnceWith({ id: undefined, name: 'Kitchen' });
   expect(await button('Dispense snack')).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Set up your feeder' })).not.toBeInTheDocument();
   expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   await user.click(await button('Pair feeder'));
   expect(screen.getByRole('dialog')).toBeVisible();
@@ -54,7 +70,7 @@ test('edits and deletes only after confirmation', async () => {
   expect(deleteFeeder).not.toHaveBeenCalled();
   await user.click(await button('Delete feeder'));
   expect(deleteFeeder).toHaveBeenCalledExactlyOnceWith(1);
-  expect(await screen.findByText('Set up your feeder')).toBeVisible();
+  expect(await button('Set up your feeder')).toBeVisible();
 });
 
 test('waits for a receipt before updating the time and preserves it on timeout', async () => {

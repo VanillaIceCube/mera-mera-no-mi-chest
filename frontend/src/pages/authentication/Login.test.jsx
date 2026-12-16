@@ -14,6 +14,12 @@ describe('Login', () => {
     sessionStorage.clear();
   });
 
+  test('keeps the Login heading available to screen readers only', () => {
+    renderWithProviders(<Login showSnackbar={vi.fn()} />, { routeEntries: ['/login'] });
+
+    expect(screen.getByRole('heading', { name: 'Login' })).toHaveStyle({ clipPath: 'inset(50%)' });
+  });
+
   test('logs in and stores the returned session', async () => {
     const showSnackbar = vi.fn();
     login.mockResolvedValue({

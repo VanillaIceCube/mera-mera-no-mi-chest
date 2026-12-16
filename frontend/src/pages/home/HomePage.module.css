@@ -60,6 +60,9 @@
     sans-serif;
   cursor: pointer;
 }
+.page > h1 + .action {
+  margin-top: 28px;
+}
 .action:disabled {
   background: var(--action-disabled);
   cursor: not-allowed;

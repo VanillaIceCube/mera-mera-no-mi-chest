@@ -1,4 +1,5 @@
 import { Box, Button, Stack, Typography } from '@mui/material';
+import { visuallyHidden } from '@mui/utils';
 import { Link as RouterLink } from 'react-router';
 import styles from './AuthForm.module.css';
 
@@ -10,16 +11,21 @@ export function AuthLink({ to, children }) {
   );
 }
 
-export default function AuthForm({ title, onSubmit, isSubmitting, submitLabel, footer, children }) {
+export default function AuthForm({
+  title,
+  hideTitle = false,
+  onSubmit,
+  isSubmitting,
+  submitLabel,
+  footer,
+  children,
+}) {
   return (
     <main className={styles.page}>
       <div className={styles.layout}>
-        <header className="galley-brand">
-          <p className="eyebrow">Richard’s dog feeder</p>
-          <p className="wordmark">
-            Sabo’s <em>Galley</em>
-          </p>
-        </header>
+        <p className="galley-brand">
+          Sabo’s <em>Galley</em>
+        </p>
         <Box
           component="form"
           className={styles.form}
@@ -30,7 +36,7 @@ export default function AuthForm({ title, onSubmit, isSubmitting, submitLabel, f
             onSubmit();
           }}
         >
-          <Typography component="h1" variant="h4" sx={{ mb: 3 }}>
+          <Typography component="h1" variant="h4" sx={hideTitle ? visuallyHidden : { mb: 3 }}>
             {title}
           </Typography>
           <Stack spacing={2.5}>
