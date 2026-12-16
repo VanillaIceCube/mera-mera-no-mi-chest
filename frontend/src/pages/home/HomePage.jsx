@@ -1,45 +1,73 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Button, TextField } from '@mui/material';
+import EditOutlined from '@mui/icons-material/EditOutlined';
 import EastRounded from '@mui/icons-material/EastRounded';
 import RestaurantRounded from '@mui/icons-material/RestaurantRounded';
+import PairFeeder from '../../components/app/PairFeeder';
 import useFeederList from '../../hooks/feeders/useFeederList';
-import { dispenseSnack } from '../../services/feeders/feederClient';
+import { deleteFeeder, saveFeeder, sendCommand } from '../../services/feeders/feederClient';
 import styles from './HomePage.module.css';
 
 const snackTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
 
-function snackStatus(busy, lastSnack) {
-  if (busy) return 'Snack in progress…';
-  if (!lastSnack) return 'No snacks yet';
-  return 'Last snack · ' + snackTime.format(new Date(lastSnack));
-}
-
-export default function HomePage({ initialFeederId, onOpenDrawer }) {
+export default function HomePage() {
   const { feeders, setFeeders, status, retry } = useFeederList();
-  const [selectedId, setSelectedId] = useState(initialFeederId);
+  const [feeder] = feeders;
+  const [mode, setMode] = useState('home');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const sendingRef = useRef(false);
-  const selected = feeders.find((feeder) => feeder.id === selectedId) || feeders[0];
+  const [confirmed, setConfirmed] = useState(false);
+  const requestRef = useRef(null);
+  useEffect(() => () => requestRef.current?.abort(), []);
 
-  async function dispense() {
-    if (!selected || sendingRef.current) return;
-    sendingRef.current = true;
+  function open(view) {
+    setMode(view);
+    setError('');
+    setConfirmed(false);
+  }
+
+  async function save(event) {
+    event.preventDefault();
+    if (busy) return;
+    const name = new FormData(event.currentTarget).get('name')?.trim();
+    if (mode !== 'delete' && !name) {
+      setError('Enter a feeder name.');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
-      // Keep a fast local response visible long enough to absorb a second tap.
-      const [updated] = await Promise.all([
-        dispenseSnack(selected.id),
-        new Promise((resolve) => window.setTimeout(resolve, 800)),
-      ]);
-      setFeeders((current) =>
-        current.map((feeder) => (feeder.id === updated.id ? updated : feeder)),
-      );
-    } catch {
-      setError('Could not confirm the snack. Refresh to check the last snack time.');
+      if (mode === 'delete') {
+        await deleteFeeder(feeder.id);
+        setFeeders([]);
+      } else {
+        const saved = await saveFeeder({ id: feeder?.id, name });
+        setFeeders([saved]);
+      }
+      open('home');
+    } catch (reason) {
+      setError(reason.message || 'Could not save the feeder.');
     } finally {
-      sendingRef.current = false;
       setBusy(false);
+    }
+  }
+
+  async function dispense() {
+    if (requestRef.current) return;
+    const controller = new AbortController();
+    requestRef.current = controller;
+    setBusy(true);
+    setConfirmed(false);
+    setError('');
+    try {
+      const receipt = await sendCommand(feeder.id, 'dispense', controller.signal);
+      setFeeders([{ ...feeder, last_snack_at: receipt.last_snack_at }]);
+      setConfirmed(true);
+    } catch (reason) {
+      setError(reason.message || 'Could not confirm the request.');
+    } finally {
+      setBusy(false);
+      requestRef.current = null;
     }
   }
 
@@ -52,57 +80,104 @@ export default function HomePage({ initialFeederId, onOpenDrawer }) {
             Sabo’s <em>Galley</em>
           </h1>
         </header>
-        {status === 'loading' && <p role="status">Loading feeders…</p>}
+        {status === 'loading' && <p role="status">Loading feeder…</p>}
         {status === 'failed' && (
-          <div role="alert">
-            <p>Could not load your feeders.</p>
-            <button type="button" className={styles.secondary} onClick={retry}>
-              Retry
-            </button>
-          </div>
+          <Alert severity="error" action={<Button onClick={retry}>Retry</Button>}>
+            Could not load your feeder.
+          </Alert>
         )}
-        {status === 'ready' && !selected && (
-          <section className={styles.empty}>
-            <h2>Add your first feeder</h2>
-            <p>Give your feeder a name to get started.</p>
-            <button className={styles.action} type="button" onClick={onOpenDrawer}>
-              Open feeder drawer <EastRounded fontSize="small" />
-            </button>
-          </section>
-        )}
-        {selected && (
-          <>
-            <fieldset disabled={busy} className={styles.units}>
-              <legend>Choose a feeder</legend>
-              <div className={styles.choices}>
-                {feeders.map((feeder) => (
-                  <label key={feeder.id}>
-                    <input
-                      type="radio"
-                      name="feeder"
-                      checked={selected.id === feeder.id}
-                      onChange={() => {
-                        setSelectedId(feeder.id);
-                        setError('');
-                      }}
-                    />
-                    <span>{feeder.name}</span>
-                  </label>
-                ))}
+        {status === 'ready' && (!feeder || mode === 'edit' || mode === 'delete') && (
+          <form className={styles.setup} onSubmit={save}>
+            {mode === 'delete' ? (
+              <>
+                <h2>Delete {feeder.name}?</h2>
+                <p>This removes your pairing and the last confirmed request time.</p>
+                <Button type="submit" color="error" variant="contained" disabled={busy}>
+                  Delete feeder
+                </Button>
+              </>
+            ) : (
+              <>
+                <h2>{feeder ? 'Edit feeder' : 'Set up your feeder'}</h2>
+                <TextField
+                  label="Feeder name"
+                  name="name"
+                  placeholder="Kitchen"
+                  required
+                  defaultValue={feeder?.name}
+                  disabled={busy}
+                  slotProps={{ htmlInput: { maxLength: 48 } }}
+                  onChange={() => setError('')}
+                />
+                <button className={styles.action} disabled={busy} type="submit">
+                  {busy ? 'Saving…' : 'Save feeder'} <EastRounded fontSize="small" />
+                </button>
+              </>
+            )}
+            {feeder && (
+              <div className={styles.row}>
+                <Button disabled={busy} onClick={() => open('home')}>
+                  Cancel
+                </Button>
+                {mode === 'edit' && (
+                  <Button disabled={busy} onClick={() => open('delete')}>
+                    Delete feeder
+                  </Button>
+                )}
               </div>
-            </fieldset>
-            <button className={styles.action} disabled={busy} onClick={dispense}>
-              <RestaurantRounded aria-hidden="true" fontSize="small" />
-              {busy ? 'Dispensing…' : 'Dispense snack'}
-              <EastRounded aria-hidden="true" fontSize="small" />
-            </button>
-            <div className={styles.status} role="status" aria-atomic="true">
-              <strong>{selected.name}</strong>
-              <span>{snackStatus(busy, selected.last_snack_at)}</span>
+            )}
+          </form>
+        )}
+        {feeder && (mode === 'home' || mode === 'pair') && (
+          <>
+            <div className={styles.row}>
+              <Button
+                className={styles.name}
+                disabled={busy}
+                aria-label={`Edit ${feeder.name}`}
+                onClick={() => open('edit')}
+                endIcon={<EditOutlined />}
+              >
+                {feeder.name}
+              </Button>
+              <Button disabled={busy} onClick={() => open('pair')}>
+                {feeder.paired ? 'Manage pairing' : 'Pair feeder'}
+              </Button>
             </div>
-            {error && <p role="alert">{error}</p>}
+            <button
+              type="button"
+              className={styles.action}
+              disabled={busy || !feeder.paired}
+              onClick={dispense}
+            >
+              <RestaurantRounded fontSize="small" />
+              {busy ? 'Waiting for Nano…' : 'Dispense snack'}
+              <EastRounded fontSize="small" />
+            </button>
+            <div role="status">{confirmed && <p>Nano confirmed the request.</p>}</div>
+            <p className={styles.note}>
+              {feeder.paired
+                ? 'The Nano confirms receipt. Motor control is still in development.'
+                : 'Pair your feeder before sending a snack request.'}
+            </p>
+            <div className={styles.status}>
+              <strong>Last confirmed request</strong>
+              <span>
+                {feeder.last_snack_at
+                  ? snackTime.format(new Date(feeder.last_snack_at))
+                  : 'None yet'}
+              </span>
+            </div>
+            {mode === 'pair' && (
+              <PairFeeder
+                feeder={feeder}
+                onPaired={() => setFeeders([{ ...feeder, paired: true }])}
+                onClose={() => open('home')}
+              />
+            )}
           </>
         )}
+        {error && <Alert severity="error">{error}</Alert>}
       </div>
     </main>
   );

@@ -1,11 +1,11 @@
 import { apiFetch } from '../http/requestClient';
-import { deleteFeeder, dispenseSnack, listFeeders, saveFeeder } from './feederClient';
+import { deleteFeeder, pairFeeder, sendCommand, listFeeders, saveFeeder } from './feederClient';
 
 vi.mock('../http/requestClient', () => ({ apiFetch: vi.fn() }));
 
 beforeEach(() => apiFetch.mockReset());
 
-const porch = { name: 'Porch', connectionUrl: 'http://porch.local' };
+const porch = { name: 'Porch' };
 
 test('lists feeders and forwards the caller’s abort signal', async () => {
   const { signal } = new AbortController();
@@ -20,34 +20,30 @@ test('rejects a failed list request instead of treating it as an empty list', as
   await expect(listFeeders()).rejects.toThrow('Could not load your feeders.');
 });
 
-test('posts the feeder name and URL and returns the created feeder', async () => {
+test('posts only the feeder name and returns the created feeder', async () => {
   const feeder = { id: 2, name: 'Porch' };
   apiFetch.mockResolvedValueOnce(Response.json(feeder, { status: 201 }));
   await expect(saveFeeder(porch)).resolves.toEqual(feeder);
   expect(apiFetch).toHaveBeenCalledExactlyOnceWith('/api/feeders/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: 'Porch', connection_url: 'http://porch.local' }),
+    body: JSON.stringify({ name: 'Porch' }),
   });
 });
 
 test('surfaces the server’s name validation error', async () => {
-  const message = 'You already have a feeder with this name.';
+  const message = 'You already have a feeder. Edit it or delete it first.';
   apiFetch.mockResolvedValueOnce(Response.json({ name: [message] }, { status: 400 }));
   await expect(saveFeeder(porch)).rejects.toThrow(message);
 });
 
-test('sends edits to the selected feeder and surfaces URL errors', async () => {
-  apiFetch.mockResolvedValueOnce(
-    Response.json({ connection_url: ['Enter a valid URL.'] }, { status: 400 }),
-  );
-  await expect(saveFeeder({ id: 4, name: 'Porch', connectionUrl: 'invalid' })).rejects.toThrow(
-    'Enter a valid URL.',
-  );
+test('edits only the name', async () => {
+  apiFetch.mockResolvedValueOnce(Response.json(porch));
+  await expect(saveFeeder({ id: 4, ...porch })).resolves.toEqual(porch);
   expect(apiFetch).toHaveBeenCalledExactlyOnceWith('/api/feeders/4/', {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: 'Porch', connection_url: 'invalid' }),
+    body: JSON.stringify(porch),
   });
 });
 
@@ -67,16 +63,48 @@ test.each(['{}', 'Service unavailable'])(
   },
 );
 
-test('posts the snack request to the selected feeder and returns its updated record', async () => {
-  const updated = { id: 7, name: 'Kitchen', last_snack_at: '2026-12-09T18:00:00Z' };
-  apiFetch.mockResolvedValueOnce(Response.json(updated));
-  await expect(dispenseSnack(7)).resolves.toEqual(updated);
-  expect(apiFetch).toHaveBeenCalledExactlyOnceWith('/api/feeders/7/dispense/', {
-    method: 'POST',
-  });
+test('saves the password over HTTPS without expecting it back', async () => {
+  vi.stubGlobal('isSecureContext', true);
+  try {
+    apiFetch.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await pairFeeder(7, 'local test password', true);
+    expect(apiFetch).toHaveBeenCalledExactlyOnceWith('/api/feeders/7/pair/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: 'local test password', rotate: true }),
+    });
+    vi.stubGlobal('isSecureContext', false);
+    await expect(pairFeeder(7, 'local test password', false)).rejects.toThrow('HTTPS');
+    expect(apiFetch).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
-test('rejects a failed dispense request', async () => {
-  apiFetch.mockResolvedValueOnce(new Response(null, { status: 404 }));
-  await expect(dispenseSnack(7)).rejects.toThrow('Could not record the snack.');
+test.each(['blink', 'dispense'])(
+  'posts %s once and reads only its matching receipt',
+  async (kind) => {
+    const receipt = { id: 'one', status: 'acknowledged' };
+    apiFetch
+      .mockResolvedValueOnce(Response.json({ id: 'one' }, { status: 202 }))
+      .mockResolvedValueOnce(Response.json({ id: 'one', status: 'pending' }))
+      .mockResolvedValueOnce(Response.json(receipt));
+    await expect(sendCommand(7, kind, new AbortController().signal)).resolves.toEqual(receipt);
+    const path = `/api/feeders/7/${kind}/`;
+    expect(apiFetch.mock.calls.map(([url, init]) => [url, init.method])).toEqual([
+      [path, 'POST'],
+      [path, undefined],
+      [path, undefined],
+    ]);
+  },
+);
+
+test.each([
+  [{ id: 'two', status: 'acknowledged' }, 'no longer current'],
+  [{ id: 'one', status: 'timed_out' }, 'No reply'],
+])('rejects an unrelated or expired reply %o', async (reply, message) => {
+  apiFetch
+    .mockResolvedValueOnce(Response.json({ id: 'one' }, { status: 202 }))
+    .mockResolvedValueOnce(Response.json(reply));
+  await expect(sendCommand(7, 'blink', new AbortController().signal)).rejects.toThrow(message);
 });

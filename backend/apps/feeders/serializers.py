@@ -1,36 +1,46 @@
-from urllib.parse import urlsplit
-
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from .models import Feeder
 
 
-class BlinkAcknowledgmentSerializer(serializers.Serializer):
+class AcknowledgmentSerializer(serializers.Serializer):
     id = serializers.RegexField(r"\A[0-9a-f]{32}\Z", trim_whitespace=False)
-    result = serializers.ChoiceField(choices=["blinked"])
+    result = serializers.ChoiceField(choices=["blinked", "received"])
 
 
 class PairFeederSerializer(serializers.Serializer):
+    password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+        min_length=12,
+        max_length=128,
+        validators=[validate_password],
+    )
     rotate = serializers.BooleanField(default=False)
+
+    def validate_password(self, value):
+        if len(value.strip()) < 12 or not value.isprintable():
+            raise serializers.ValidationError("Use at least 12 printable characters.")
+        return value
 
 
 class FeederSerializer(serializers.ModelSerializer):
+    paired = serializers.SerializerMethodField()
+
     class Meta:
         model = Feeder
-        fields = ["id", "name", "connection_url", "last_snack_at"]
+        fields = ["id", "name", "paired", "last_snack_at"]
         read_only_fields = ["id", "last_snack_at"]
-        # Older feeders can have no address. New addresses must be nonempty.
-        extra_kwargs = {"connection_url": {"required": True, "allow_blank": False}}
 
-    def validate_connection_url(self, value):
-        address = urlsplit(value)
-        if address.scheme not in {"http", "https"}:
-            raise serializers.ValidationError("Enter a valid URL.")
-        if address.username is not None or address.query or address.fragment:
-            raise serializers.ValidationError(
-                "Enter a feeder URL without credentials, a query, or a fragment."
-            )
-        return value
+    def get_paired(self, feeder):
+        device = getattr(feeder, "feederdevice", None)
+        return bool(device and device.password_hash)
+
+    def validate(self, attrs):
+        if "connection_url" in self.initial_data:
+            raise serializers.ValidationError("Feeder URLs are no longer supported.")
+        return attrs
 
     def update(self, instance, validated_data):
         # A settings edit must preserve snack timestamps written concurrently.

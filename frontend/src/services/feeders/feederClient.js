@@ -7,13 +7,13 @@ export async function listFeeders(signal) {
   return response.json();
 }
 
-export async function saveFeeder({ id, name, connectionUrl }) {
+export async function saveFeeder({ id, name }) {
   const creating = id == null;
   const url = creating ? '/api/feeders/' : `/api/feeders/${id}/`;
   const response = await apiFetch(url, {
     method: creating ? 'POST' : 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, connection_url: connectionUrl }),
+    body: JSON.stringify({ name }),
   });
   if (!response.ok) {
     throw new Error(
@@ -28,8 +28,39 @@ export async function deleteFeeder(id) {
   if (!response.ok) throw new Error('Could not delete the feeder. Try again.');
 }
 
-export async function dispenseSnack(id) {
-  const response = await apiFetch(`/api/feeders/${id}/dispense/`, { method: 'POST' });
-  if (!response.ok) throw new Error('Could not record the snack.');
-  return response.json();
+export async function pairFeeder(id, password, rotate) {
+  if (!window.isSecureContext) throw new Error('Pairing requires HTTPS.');
+  const response = await apiFetch(`/api/feeders/${id}/pair/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password, rotate }),
+  });
+  if (!response.ok) {
+    throw new Error(await getResponseErrorMessage(response, 'Could not pair the feeder.'));
+  }
+}
+
+export async function sendCommand(id, kind, cancel) {
+  const signal = AbortSignal.any([cancel, AbortSignal.timeout(22000)]);
+  const url = `/api/feeders/${id}/${kind}/`;
+  const response = await apiFetch(url, { method: 'POST', signal });
+  if (!response.ok) {
+    throw new Error(await getResponseErrorMessage(response, 'Could not start the command.'));
+  }
+  const command = await response.json();
+  // A lost reply is ambiguous. Only repeat the status read, never the command.
+  while (true) {
+    await new Promise((resolve) => window.setTimeout(resolve, 750));
+    signal.throwIfAborted();
+    const check = await apiFetch(url, { signal });
+    if (!check.ok) throw new Error('Could not check the Nano response.');
+    const result = await check.json();
+    if (!command.id || result.id !== command.id) {
+      throw new Error('This request is no longer current. Check the feeder before retrying.');
+    }
+    if (result.status === 'acknowledged') return result;
+    if (result.status === 'timed_out') {
+      throw new Error('No reply in 15 seconds. Check the Nano before trying again.');
+    }
+  }
 }

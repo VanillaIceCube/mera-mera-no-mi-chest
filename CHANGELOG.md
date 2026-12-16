@@ -4,12 +4,19 @@
 
 ### Added
 
+- Generate a device credential or choose your own password in **Pair feeder**. Use **Test LED** to check the Nano from the browser.
 - Pair an Arduino Nano ESP32 and [test its LED](firmware/README.md) from Django over HTTPS without dispensing food or recording a snack.
 
 ### Changed
 
+- A dispense request now updates the snack timestamp only after the Nano confirms receipt. Motor control is still pending.
+- Each account can have one feeder. Existing boards need a [feeder password and a fresh upload](firmware/README.md#-pair-the-board) to replace their old device token.
 - Uvicorn now serves Django with MCP on or off, so the Arduino can long poll without enabling the connector.
 - The [README](README.md) now shows how to set up feeders and record a simulated snack in Sabo’s Galley. The [architecture guide](docs/ARCHITECTURE.md#mcp) clarifies which MCP changes start in FullStackTemplate.
+
+### Removed
+
+- Feeder setup no longer asks for a local URL. The Nano connects to Django over HTTPS.
 
 ## 2026-12-14
 

@@ -41,17 +41,17 @@ A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client
 | `public/` | Put assets served by URL here, such as the web manifest and browser icon referenced by `index.html`. Connector listing artwork has a separate home under `backend/apps/mcp/chatgpt/assets/`. |
 | `src/` | `index.jsx` mounts React, `App.jsx` composes routes, providers and the shell, and `theme.js` defines Material UI styles and document defaults through `CssBaseline`. Put page-specific layout with the page or component. |
 | `src/components/app-core/` | Shared shell and controls, including the header, drawer, auth form, route guard, route content, navigation bridge, notification menu, and [Settings dialog](../frontend/src/components/app-core/SettingsDialog.jsx). Keep route-level composition in `src/pages/`. |
-| `src/components/app/` | Product UI, including feeder management in the drawer and [AppSettings](../frontend/src/components/app/AppSettings.jsx) for account preferences. |
+| `src/components/app/` | Product UI, including [device pairing](../frontend/src/components/app/PairFeeder.jsx) and [AppSettings](../frontend/src/components/app/AppSettings.jsx) for account preferences. |
 | `src/pages/authentication/` | Route-level login, registration, forgotten-password and reset screens. Register new route paths in `App.jsx`. |
 | `src/pages/connections/` | Connected Apps and OAuth consent screens. The optional action review uses the same Connections page. |
-| `src/pages/home/` | The signed-in dashboard owns feeder selection and snack status. |
+| `src/pages/home/` | The signed-in dashboard owns single-feeder setup, editing, deletion and command status. |
 | `src/hooks/authentication/` | Reactive session access and guards for work that may finish after the account or route changes. |
-| `src/hooks/feeders/` | The home page and drawer each load a fresh list on mount through `useFeederList`. The hook handles cancellation and retry. |
+| `src/hooks/feeders/` | Home loads the account’s feeder on mount through `useFeederList`. The hook handles cancellation and retry. |
 | `src/hooks/gestures/` | Shared touch recognition for the navigation drawer and page refresh. The drawer and refresh indicator render feedback in `src/components/app-core/`. |
 | `src/hooks/notifications/` | Notification loading and state. Put its HTTP calls under `src/services/notifications/`. |
 | `src/services/authentication/` | Auth requests, post-login return paths for connected apps, and browser session storage. |
 | `src/services/connections/` | Consent, approval and connection-management requests. |
-| `src/services/feeders/` | Feeder and snack requests through the authenticated HTTP client. |
+| `src/services/feeders/` | Feeder requests, credential changes and command polling through the authenticated HTTP client. |
 | `src/services/http/` | Authenticated transport, token refresh, response parsing and API errors. |
 | `src/services/navigation/` | Imperative navigation from outside React through the router or native browser. |
 | `src/services/notifications/` | Calls to the notification endpoints. |
@@ -80,7 +80,7 @@ The [project workflow](../.github/workflows/triage-project.yml) calls Infrastruc
 | `apps/` | Register Django apps in `config/settings.py`. For REST apps, mount the app’s `urls.py` in `config/urls.py`, put HTTP handling in `views.py` and request validation in `serializers.py`. Keep persisted models in `models.py`, schema history in `migrations/` and multi-module behavior suites under `tests/`. |
 | `apps/authentication/` | Custom user model, admin registration, account serializers, registration, login and password recovery. Put schema changes in `migrations/` and behavior tests under `tests/`, grouped by flow. |
 | `apps/notifications/` | Notification model, admin registration, serialization and recipient-scoped API. Put endpoint behavior in `views.py`, routes in `urls.py`, model migrations in `migrations/` and regression cases in `tests/`. |
-| `apps/feeders/` | Account-owned feeders and their last snack times. The dispense endpoint records a timestamp without contacting hardware. The viewset scopes queries to the signed-in owner. The serializer validates addresses and limits edits to submitted fields. The [LED test](../backend/README.md#feeder-led-test) pairs one board per feeder. The app stores the token hash and latest test in `FeederDevice`. Async device views use HTTPS long polling and a separate acknowledgment. See [firmware](../firmware/README.md) for the board setup and `tests/` for both API suites. |
+| `apps/feeders/` | One private feeder per owner, enforced by the database. The viewset scopes queries to the signed-in owner. Renaming preserves snack history. The [LED test](../backend/README.md#feeder-led-test) pairs a Nano using its feeder ID and a separate password. `FeederDevice` holds the salted password hash and one command. Only the first matching dispense receipt updates the snack timestamp. Physical delivery remains unverified. Async device views use HTTPS long polling and a separate acknowledgment. See [firmware](../firmware/README.md) for the board setup and `tests/` for both API suites. |
 | `apps/settings/` | Per-account settings model and validation shared by the authenticated REST endpoint and scoped MCP tools. |
 | `apps/feedback/` | `services.py` handles public submissions from REST and MCP. `publishing.py` creates the issue and returns its number. Put behavior tests in `tests/`. |
 | `apps/mcp/` | The MCP guide and packages for the shared implementation, Mera’s tool registry and connector materials. Use the locations below for each. |

@@ -1,11 +1,9 @@
 import NavigationDrawerFooter from './NavigationDrawerFooter';
-import DrawerFeeders from '../app/DrawerFeeders';
 import GestureDrawer from './GestureDrawer';
 import CloseIcon from '@mui/icons-material/Close';
 import HomeIcon from '@mui/icons-material/HomeOutlined';
 import {
   Box,
-  Divider,
   IconButton,
   ListItemButton,
   ListItemIcon,
@@ -17,13 +15,7 @@ import {
 import { NavLink } from 'react-router';
 import useSession from '../../hooks/authentication/useSession';
 
-export default function AppNavigationDrawer({
-  open,
-  setOpen,
-  onOpenSettings,
-  drawerGestureRef,
-  onSelectFeeder,
-}) {
+export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, drawerGestureRef }) {
   const { accessToken } = useSession();
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   return (
@@ -85,15 +77,6 @@ export default function AppNavigationDrawer({
             </ListItemIcon>
             <ListItemText primary="Home" />
           </ListItemButton>
-          {accessToken && onSelectFeeder && (
-            <Box component="section" aria-label="Feeders" sx={{ py: 1.5 }}>
-              <Divider sx={{ mb: 2 }} />
-              <Typography component="h3" variant="subtitle2" sx={{ px: 2, pb: 0.5 }}>
-                Feeders
-              </Typography>
-              <DrawerFeeders onSelectFeeder={onSelectFeeder} />
-            </Box>
-          )}
         </Box>
         {accessToken && <NavigationDrawerFooter onOpenSettings={onOpenSettings} />}
       </Box>
