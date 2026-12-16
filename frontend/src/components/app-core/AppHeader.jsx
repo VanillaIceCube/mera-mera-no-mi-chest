@@ -31,26 +31,14 @@ export default function AppHeader({ title, setDrawerOpen }) {
   return (
     <Box sx={{ flexGrow: 1 }}>
       <AppBar position="static">
-        <Toolbar sx={{ width: '100%', maxWidth: 'md', mx: 'auto' }}>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 26"
-            width="24"
-            height="26"
+        <Toolbar sx={{ width: '100%', maxWidth: 'md', mx: 'auto', px: { xs: 1.5, sm: 3 } }}>
+          <img
+            src={`${import.meta.env.BASE_URL}mera-mera-no-mi-chest-mark.svg`}
+            alt=""
+            width="30"
+            height="30"
             style={{ marginRight: 8, flexShrink: 0 }}
-          >
-            <path
-              fill="var(--flame)"
-              d="M12 24C5 24 1 17 6 10c0 2 1 3 2 3 0-4 6-7 3-12 6 3 8 8 6 12 2-1 3-3 3-4 4 10-2 15-8 15Z"
-            />
-            <path
-              fill="none"
-              stroke="var(--flame-detail)"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              d="M13 23C5 22 7 13 12 13c5 0 5 7 1 7-3 0-3-4-.5-3.5"
-            />
-          </svg>
+          />
           <Typography
             component="div"
             sx={{
@@ -60,6 +48,7 @@ export default function AppHeader({ title, setDrawerOpen }) {
               fontFamily: 'var(--serif)',
               fontSize: { xs: '0.95rem', sm: '1.125rem' },
               lineHeight: 1.2,
+              textWrap: 'balance',
               letterSpacing: '-0.03em',
             }}
           >

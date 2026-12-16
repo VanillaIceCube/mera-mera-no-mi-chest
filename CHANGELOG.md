@@ -9,6 +9,7 @@
 
 ### Changed
 
+- The header, browser tab and home screen now share the Flame fruit logo.
 - Unread notifications now highlight the entire row, including the action button. Dividers separate errors and individual notifications, and a spinner shows which action is pending. Loading and error panels have even spacing above and below.
 - Brief confirmations now appear after feeder changes, token saves and replacements, confirmed snack requests, app disconnections and clearing all notifications. Posting feedback closes the form and offers **View issue** for 12 seconds.
 - The Galley now uses consistent page headings, buttons and dialogs. Pairing failures keep the token available for retry, and disabled snack controls are visibly muted while the Nano is busy.

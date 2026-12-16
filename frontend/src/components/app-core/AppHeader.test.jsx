@@ -62,6 +62,7 @@ describe('AppHeader', () => {
     renderWithProviders(<AppHeader title="Mera Mera no Mi Chest" setDrawerOpen={setDrawerOpen} />);
 
     expect(screen.getByText('Mera Mera no Mi Chest')).toBeInTheDocument();
+    expect(screen.getByAltText('')).toHaveAttribute('src', '/mera-mera-no-mi-chest-mark.svg');
     expect(screen.getByLabelText('notifications')).toBeInTheDocument();
     expect(screen.getByLabelText('user profile')).toBeInTheDocument();
     expect(screen.getByLabelText('menu')).toBeInTheDocument();
