@@ -46,7 +46,10 @@
 .panel[data-compact='true'] button {
   flex-shrink: 0;
 }
-.panel[data-compact='true'] .message svg {
+.panel[data-compact='true'][data-error='false'] {
+  justify-content: center;
+}
+.panel[data-compact='true'][data-error='true'] .message svg {
   color: var(--warning-text);
 }
 .heading {

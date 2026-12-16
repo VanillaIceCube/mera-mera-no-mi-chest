@@ -9,7 +9,9 @@
 
 ### Changed
 
-- Set up or rename a feeder in the device dialog. The trash icon next to the Nano opens a confirmation before deletion.
+- Feeder setup shows progress and errors below the name or deletion prompt. Retry a failed save, rename or deletion in place. The trash icon next to the Nano opens a confirmation before deletion.
+- Pairing shows a brief notification with vertically centered text and icons when you copy the feeder ID or token. If automatic copying fails, the notification tells you to copy it manually.
+- Connected apps shows the same progress panel while checking availability, loading permissions and fetching an action for review.
 - Loading and error panels now offer a retry where the request failed. Pairing keeps your token in place and notification updates keep the inbox visible.
 - The dashboard and account forms now sit on a raised cream panel. **Manage pairing** shows the token replacement warning alongside the Nano’s name.
 - If you have no feeder, choose **Set up your feeder** on the dashboard to open the naming form.

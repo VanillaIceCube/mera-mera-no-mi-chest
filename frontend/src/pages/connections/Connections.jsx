@@ -1,5 +1,5 @@
 import ArrowBack from '@mui/icons-material/ArrowBack';
-import RequestStatus from '../../components/app/RequestStatus';
+import RequestStatus, { PageStatus } from '../../components/app/RequestStatus';
 import ConnectedAppRow from '../../components/app/ConnectedAppRow';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -95,10 +95,11 @@ function OAuthConnectionConsent() {
     }
   };
 
+  if (!consent && !error) return <PageStatus>Loading permissions…</PageStatus>;
+
   return (
     <ConnectionSurface title="Connect to Mera Mera no Mi Chest">
       {error && <Alert severity="error">{error}</Alert>}
-      {!consent && !error && <Typography role="status">Loading permissions…</Typography>}
       {consent && (
         <>
           <Typography variant="h6">{consent.application.name}</Typography>
@@ -162,6 +163,9 @@ function ActionApproval({ reference, search }) {
       if (isCurrentSession()) setBusy(false);
     }
   };
+
+  if (!framed && !data && !error) return <PageStatus>Loading action…</PageStatus>;
+
   const approval = data?.approval;
   return (
     <ConnectionSurface title="Review this action">
@@ -174,7 +178,6 @@ function ActionApproval({ reference, search }) {
           {error && (
             <Alert severity="error">{error} Reload this page to review the current action.</Alert>
           )}
-          {!data && !error && <Typography role="status">Loading action...</Typography>}
           {approval && (
             <>
               <Typography>Action: {approval.action}</Typography>

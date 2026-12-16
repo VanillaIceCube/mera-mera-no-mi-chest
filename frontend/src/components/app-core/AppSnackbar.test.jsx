@@ -19,6 +19,16 @@ describe('AppSnackbar', () => {
     expect(screen.getByText('Saved!')).toBeInTheDocument();
   });
 
+  test('centers the message and close button even when the button is taller', () => {
+    renderWithProviders(
+      <AppSnackbar open severity="warning" message="Copy the token manually." onClose={vi.fn()} />,
+    );
+    expect(screen.getByRole('alert')).toHaveStyle({ alignItems: 'center' });
+    expect(screen.getByRole('button', { name: /close/i }).parentElement).toHaveStyle({
+      paddingTop: '0px',
+    });
+  });
+
   test('when a severity is provided, it renders an alert with that severity', () => {
     renderWithProviders(<AppSnackbar open severity="error" message="Boom" onClose={vi.fn()} />);
 

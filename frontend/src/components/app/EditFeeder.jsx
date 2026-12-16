@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Button, Dialog, DialogTitle, IconButton, Tooltip } from '@mui/material';
 import Close from '@mui/icons-material/Close';
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined';
-import ErrorOutlineRounded from '@mui/icons-material/ErrorOutlineRounded';
 import MemoryOutlined from '@mui/icons-material/MemoryOutlined';
 import { deleteFeeder, saveFeeder } from '../../services/feeders/feederClient';
+import RequestStatus from './RequestStatus';
 import styles from './EditFeeder.module.css';
 
 export default function EditFeeder({ feeder, onClose, onSaved }) {
@@ -49,10 +49,7 @@ export default function EditFeeder({ feeder, onClose, onSaved }) {
     }
   }
 
-  let action = feeder ? 'Save name' : 'Save feeder';
-  if (deleting) action = 'Delete feeder';
-  if (error) action = 'Try again';
-  if (busy) action = deleting ? 'Deleting…' : 'Saving…';
+  const action = deleting ? 'Delete feeder' : feeder ? 'Save name' : 'Save feeder';
 
   return (
     <Dialog
@@ -73,33 +70,25 @@ export default function EditFeeder({ feeder, onClose, onSaved }) {
             <Close />
           </IconButton>
         </div>
-        <div className={styles.device} data-error={Boolean(error)}>
-          <div className={styles.row}>
-            <span className={styles.chip}>
-              <MemoryOutlined fontSize="small" />
-            </span>
-            <div className={styles.identity}>
-              <strong>Nano ESP32</strong>
-              {feeder && <span>ID {feeder.id}</span>}
-            </div>
-            {feeder && !deleting && (
-              <Tooltip title="Delete feeder">
-                <IconButton
-                  aria-label="Delete feeder"
-                  color="primary"
-                  disabled={busy}
-                  onClick={() => confirmDelete(true)}
-                >
-                  <DeleteOutlined fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
+        <div className={styles.device}>
+          <span className={styles.chip}>
+            <MemoryOutlined fontSize="small" />
+          </span>
+          <div className={styles.identity}>
+            <strong>Nano ESP32</strong>
+            {feeder && <span>ID {feeder.id}</span>}
           </div>
-          {error && (
-            <div className={styles.error} role="alert">
-              <ErrorOutlineRounded fontSize="small" />
-              <span>{error}</span>
-            </div>
+          {feeder && !deleting && (
+            <Tooltip title="Delete feeder">
+              <IconButton
+                aria-label="Delete feeder"
+                color="primary"
+                disabled={busy}
+                onClick={() => confirmDelete(true)}
+              >
+                <DeleteOutlined fontSize="small" />
+              </IconButton>
+            </Tooltip>
           )}
         </div>
         {deleting ? (
@@ -131,19 +120,27 @@ export default function EditFeeder({ feeder, onClose, onSaved }) {
               }}
             />
             {invalid && (
-              <div id="name-error" role="alert" className={styles.invalid}>
+              <RequestStatus compact error id="name-error">
                 Enter a feeder name.
-              </div>
+              </RequestStatus>
             )}
           </>
         )}
+        {busy && <RequestStatus compact>{deleting ? 'Deleting…' : 'Saving…'}</RequestStatus>}
+        {error && (
+          <RequestStatus compact onRetry={(event) => event.currentTarget.form.requestSubmit()}>
+            {error}
+          </RequestStatus>
+        )}
         <div className={styles.actions}>
-          <Button type="submit" variant="contained" disabled={busy}>
-            {action}
-          </Button>
+          {!busy && !error && (
+            <Button type="submit" variant="contained">
+              {action}
+            </Button>
+          )}
           <Button
-            key={deleting ? 'keep' : 'cancel'}
-            autoFocus={deleting}
+            key={error ? 'failed' : deleting ? 'keep' : 'cancel'}
+            autoFocus={deleting || Boolean(error)}
             variant="outlined"
             onClick={cancel}
             disabled={busy}

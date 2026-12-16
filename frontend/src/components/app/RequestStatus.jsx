@@ -8,19 +8,22 @@ import styles from './RequestStatus.module.css';
 export default function RequestStatus({
   children,
   onRetry,
+  error = Boolean(onRetry),
+  id,
   compact = false,
   disabled = false,
   messageRef,
 }) {
   return (
-    <div className={styles.panel} data-compact={compact} data-error={Boolean(onRetry)}>
+    <div className={styles.panel} data-compact={compact} data-error={error}>
       <div
-        role={onRetry ? 'alert' : 'status'}
+        id={id}
+        role={error ? 'alert' : 'status'}
         className={styles.message}
         ref={messageRef}
         tabIndex={messageRef ? -1 : undefined}
       >
-        {onRetry ? (
+        {error ? (
           <ErrorOutlineRounded fontSize="small" />
         ) : (
           <CircularProgress size={18} aria-hidden="true" />

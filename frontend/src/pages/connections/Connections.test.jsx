@@ -79,7 +79,10 @@ beforeEach(() => {
 
 test('an authenticated user goes directly to consent with application, identity and permissions', async () => {
   renderFlow();
+  expect(screen.getByRole('heading', { name: 'Connected apps' })).toBeVisible();
+  expect(screen.getByRole('status')).toHaveTextContent('Loading permissions…');
   expect(await screen.findByText('Signed in as alice')).toBeInTheDocument();
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
   expect(screen.getByText('Sample application for ChatGPT')).toBeInTheDocument();
   expect(screen.getByText('OAuth client ID: sample-chatgpt')).toBeInTheDocument();
   expect(screen.getByText(readDescription)).toBeInTheDocument();
@@ -222,7 +225,10 @@ test.each([
       approval: { ...actionPreview.approval, status },
     });
     renderFlow(`/connections/authorize${actionQuery}`);
+    expect(screen.getByRole('heading', { name: 'Connected apps' })).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading action…');
     await screen.findByText('OAuth client ID: requested-client');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByText('Signed in as alice')).toBeInTheDocument();
     expect(screen.getByText('Target ID: 42')).toBeInTheDocument();
     expect(screen.getByText(/permanently delete or archive/)).toBeInTheDocument();

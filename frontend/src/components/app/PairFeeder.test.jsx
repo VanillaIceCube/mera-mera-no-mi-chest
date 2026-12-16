@@ -22,17 +22,34 @@ test('generates a token silently and copies the ID and token separately', async 
   expect(input).toHaveAttribute('type', 'password');
   await user.click(button('Copy feeder ID'));
   expect(await navigator.clipboard.readText()).toBe('7');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Feeder ID copied.');
   await user.click(button('Generate'));
-  expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   expect(input).toHaveAttribute('type', 'text');
   expect(input.value).not.toBe(initial);
   expect(input.value).toMatch(/^[a-f0-9]{32}$/);
   await user.click(button('Hide token'));
   await user.click(button('Copy token'));
   expect(await navigator.clipboard.readText()).toBe(input.value);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Token copied.');
   await user.click(button('Save token'));
   expect(pairFeeder).toHaveBeenCalledExactlyOnceWith(7, input.value, false);
   expect(saved).toHaveBeenCalledOnce();
+});
+
+test('shows manual copy instructions and selects the token if the clipboard is unavailable', async () => {
+  const user = userEvent.setup();
+  vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('Copy blocked'));
+  renderWithProviders(<PairFeeder feeder={feeder} onPaired={vi.fn()} onClose={vi.fn()} />);
+  const input = screen.getByLabelText('Feeder Token');
+  await user.click(button('Copy feeder ID'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Copy the feeder ID manually.');
+  expect(input).toHaveAttribute('type', 'password');
+  await user.click(button('Copy token'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Copy the token manually.');
+  expect(input).toHaveAttribute('type', 'text');
+  expect(input.selectionStart).toBe(0);
+  expect(input.selectionEnd).toBe(input.value.length);
 });
 
 test('asks for a new token before replacing a pairing and allows a correction', async () => {

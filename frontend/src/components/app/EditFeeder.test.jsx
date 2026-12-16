@@ -32,12 +32,66 @@ test('keeps the draft after an unsuccessful save and retries with the same name'
   renderWithProviders(<EditFeeder onClose={vi.fn()} onSaved={saved} />);
   await user.click(button('Save feeder'));
   expect(screen.getByRole('alert')).toHaveTextContent('Enter a feeder name.');
+  expect(screen.getByLabelText('Feeder name')).toHaveAccessibleDescription('Enter a feeder name.');
+  expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
   await user.type(screen.getByLabelText('Feeder name'), 'Kitchen');
   await user.click(button('Save feeder'));
   expect(await screen.findByRole('alert')).toHaveTextContent('Please try again.');
   expect(screen.getByLabelText('Feeder name')).toHaveValue('Kitchen');
-  await user.click(button('Try again'));
+  expect(screen.queryByRole('button', { name: 'Save feeder' })).not.toBeInTheDocument();
+  await user.click(button('Retry'));
   expect(saved).toHaveBeenCalledWith(feeder);
+});
+
+test('retries a failed rename with the draft name and a single retry action', async () => {
+  const user = userEvent.setup();
+  const saved = vi.fn();
+  const renamed = { ...feeder, name: 'Pantry' };
+  saveFeeder
+    .mockRejectedValueOnce(new Error('Couldn’t save the new name.'))
+    .mockResolvedValueOnce(renamed);
+  renderWithProviders(<EditFeeder feeder={feeder} onClose={vi.fn()} onSaved={saved} />);
+  const input = screen.getByLabelText('New name');
+  await user.clear(input);
+  await user.type(input, renamed.name);
+  await user.click(button('Save name'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save the new name.');
+  expect(input).toHaveValue(renamed.name);
+  expect(button('Cancel')).toBeEnabled();
+  expect(screen.queryByRole('button', { name: /Save name|Try again/ })).not.toBeInTheDocument();
+  await user.click(button('Retry'));
+  expect(saveFeeder).toHaveBeenLastCalledWith(renamed);
+  expect(saved).toHaveBeenCalledWith(renamed);
+});
+
+test('editing a failed rename clears the error and restores Save name', async () => {
+  const user = userEvent.setup();
+  saveFeeder.mockRejectedValueOnce(new Error('Couldn’t save the new name.'));
+  renderWithProviders(<EditFeeder feeder={feeder} onClose={vi.fn()} onSaved={vi.fn()} />);
+  const input = screen.getByLabelText('New name');
+  await user.type(input, ' A{Enter}');
+  expect(await screen.findByRole('button', { name: 'Retry' })).toBeEnabled();
+  await user.type(input, '1');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+  expect(button('Save name')).toBeEnabled();
+});
+
+test('retries a failed deletion only when requested', async () => {
+  const user = userEvent.setup();
+  const saved = vi.fn();
+  deleteFeeder.mockRejectedValueOnce(new Error('Delete failed.')).mockResolvedValueOnce();
+  renderWithProviders(<EditFeeder feeder={feeder} onClose={vi.fn()} onSaved={saved} />);
+  await user.click(button('Delete feeder'));
+  await user.click(button('Delete feeder'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Delete failed.');
+  expect(button('Keep feeder')).toHaveFocus();
+  expect(screen.queryByRole('button', { name: 'Delete feeder' })).not.toBeInTheDocument();
+  expect(saved).not.toHaveBeenCalled();
+  await user.click(button('Retry'));
+  expect(deleteFeeder).toHaveBeenCalledTimes(2);
+  expect(deleteFeeder).toHaveBeenLastCalledWith(42);
+  expect(saved).toHaveBeenCalledWith(null);
 });
 
 test('a failed delete can be cancelled without sending a second delete', async () => {

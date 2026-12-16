@@ -8,7 +8,12 @@ export default function AppSnackbar({ open, severity, message, onClose }) {
       onClose={onClose}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
     >
-      <Alert sx={{ width: '100%' }} onClose={onClose} severity={severity}>
+      <Alert
+        sx={{ width: '100%', alignItems: 'center' }}
+        slotProps={{ action: { sx: { pt: 0 } } }}
+        onClose={onClose}
+        severity={severity}
+      >
         {message}
       </Alert>
     </Snackbar>

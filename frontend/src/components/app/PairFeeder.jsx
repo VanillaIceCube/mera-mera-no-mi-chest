@@ -8,6 +8,7 @@ import Refresh from '@mui/icons-material/Refresh';
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlined from '@mui/icons-material/VisibilityOffOutlined';
 import { pairFeeder } from '../../services/feeders/feederClient';
+import AppSnackbar from '../app-core/AppSnackbar';
 import styles from './PairFeeder.module.css';
 
 function generateToken() {
@@ -19,26 +20,30 @@ export default function PairFeeder({ feeder, onPaired, onClose }) {
   const [token, setToken] = useState(() => (feeder.paired ? '' : generateToken()));
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const [notice, setNotice] = useState(null);
   const [error, setError] = useState('');
   const inputRef = useRef(null);
 
   function changeToken(value) {
     setToken(value);
-    setMessage('');
+    setNotice(null);
     setError('');
   }
 
   async function copy(value, label) {
+    setNotice(null);
     try {
       await navigator.clipboard.writeText(value);
-      setMessage(`${label} copied.`);
+      setNotice({ severity: 'success', message: `${label} copied.` });
     } catch {
       if (label === 'Token') {
         setVisible(true);
         inputRef.current?.select();
       }
-      setMessage(`Copy the ${label.toLowerCase()} manually.`);
+      setNotice({
+        severity: 'warning',
+        message: label === 'Token' ? 'Copy the token manually.' : 'Copy the feeder ID manually.',
+      });
     }
   }
 
@@ -46,7 +51,7 @@ export default function PairFeeder({ feeder, onPaired, onClose }) {
     event.preventDefault();
     if (busy) return;
     setError('');
-    setMessage('');
+    setNotice(null);
     setBusy(true);
     try {
       await pairFeeder(feeder.id, token, feeder.paired);
@@ -164,7 +169,6 @@ export default function PairFeeder({ feeder, onPaired, onClose }) {
             </>
           )}
         </p>
-        <div role="status">{message}</div>
         <div className={styles.actions}>
           <Button disabled={busy} onClick={onClose} className={styles.cancel}>
             Cancel
@@ -180,6 +184,17 @@ export default function PairFeeder({ feeder, onPaired, onClose }) {
           </Button>
         </div>
       </form>
+      {notice && (
+        <AppSnackbar
+          key={notice.message}
+          open
+          severity={notice.severity}
+          message={notice.message}
+          onClose={(_, reason) => {
+            if (reason !== 'clickaway') setNotice(null);
+          }}
+        />
+      )}
     </Dialog>
   );
 }
