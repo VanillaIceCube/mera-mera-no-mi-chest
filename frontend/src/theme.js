@@ -69,6 +69,16 @@ export default createTheme({
           '--action': colors.action,
         },
         '.dialog-header': {
+          '& .dialog-icon': {
+            display: 'grid',
+            placeItems: 'center',
+            width: 34,
+            height: 34,
+            flexShrink: 0,
+            border: '1px solid var(--divider)',
+            borderRadius: 10,
+            background: 'var(--field-background)',
+          },
           display: 'flex',
           alignItems: 'center',
           gap: 10,
