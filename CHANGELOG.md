@@ -9,6 +9,8 @@
 
 ### Changed
 
+- The Galley now uses consistent page headings, buttons and dialogs. Pairing failures keep the token available for retry, and disabled snack controls are visibly muted while the Nano is busy.
+
 - Feeder setup shows progress and errors below the name or deletion prompt. Retry a failed save, rename or deletion in place. The trash icon next to the Nano opens a confirmation before deletion.
 - Pairing shows a brief notification with vertically centered text and icons when you copy the feeder ID or token. If automatic copying fails, the notification tells you to copy it manually.
 - Connected apps shows the same progress panel while checking availability, loading permissions and fetching an action for review.

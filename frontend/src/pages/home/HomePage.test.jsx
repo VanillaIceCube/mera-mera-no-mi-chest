@@ -68,11 +68,14 @@ test('saving a token returns to the dashboard and an LED receipt leaves snack hi
   expect(screen.getByText('Untested')).toBeVisible();
   expect(screen.getByText('secrets.h')).toBeVisible();
   expect(sendCommand).not.toHaveBeenCalled();
+  const dispense = await button('Dispense snack');
+  const activeColor = getComputedStyle(dispense).color;
   const blink = Promise.withResolvers();
   sendCommand.mockReturnValueOnce(blink.promise);
   await user.dblClick(await button('Test LED'));
   expect(sendCommand).toHaveBeenCalledExactlyOnceWith(1, 'blink', expect.any(AbortSignal));
   expect(await button('Dispense snack')).toBeDisabled();
+  expect(getComputedStyle(dispense).color).not.toBe(activeColor);
   expect(screen.queryByText('Verified')).not.toBeInTheDocument();
   await act(async () => blink.resolve({ status: 'acknowledged' }));
   expect(await screen.findByText('Verified')).toBeVisible();

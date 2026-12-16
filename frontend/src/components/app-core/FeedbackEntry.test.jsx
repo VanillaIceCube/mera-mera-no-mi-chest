@@ -19,7 +19,7 @@ test('validates a keyboard-opened form and keeps the draft after a network error
   act(() => entry.focus());
   await user.keyboard('{Enter}');
   const dialog = within(screen.getByRole('dialog'));
-  const send = dialog.getByRole('button', { name: 'Post Feedback' });
+  const send = dialog.getByRole('button', { name: 'Post feedback' });
   expect(send).toHaveAccessibleDescription(
     /Your feedback will be posted publicly on GitHub Issues/,
   );
@@ -33,14 +33,14 @@ test('validates a keyboard-opened form and keeps the draft after a network error
   expect(description.labels[0].textContent.trim()).toBe('Description');
   expect(description).toBeRequired();
   await user.type(description, 'The confirmation disappears too quickly.');
-  await user.click(dialog.getByRole('combobox', { name: 'Feedback Type' }));
-  const choices = within(screen.getByRole('listbox', { name: 'Feedback Type' }));
+  await user.click(dialog.getByRole('combobox', { name: 'Feedback type' }));
+  const choices = within(screen.getByRole('listbox', { name: 'Feedback type' }));
   expect(choices.getAllByRole('option').map((option) => option.textContent)).toEqual([
-    'General Feedback',
-    'Bug Report',
-    'Feature Request',
+    'General feedback',
+    'Bug report',
+    'Feature request',
   ]);
-  await user.click(choices.getByRole('option', { name: 'Bug Report' }));
+  await user.click(choices.getByRole('option', { name: 'Bug report' }));
   let rejectRequest;
   submitFeedback.mockImplementationOnce(
     () =>
@@ -72,7 +72,7 @@ test('editing a failed draft starts a new submission and reopening clears it', a
   const entry = await screen.findByRole('button', { name: 'Send feedback' });
   await user.click(entry);
   const description = screen.getByRole('textbox', { name: 'Description' });
-  const send = screen.getByRole('button', { name: 'Post Feedback' });
+  const send = screen.getByRole('button', { name: 'Post feedback' });
   submitFeedback.mockRejectedValueOnce(new Error('rate-limit'));
   await user.type(description, 'First draft');
   await user.click(send);

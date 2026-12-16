@@ -2,7 +2,6 @@ import { McpAvailabilityContext } from './McpAvailability';
 import useSession from '../../hooks/authentication/useSession';
 import AccountCircle from '@mui/icons-material/AccountCircleOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
-import WhatshotOutlined from '@mui/icons-material/WhatshotOutlined';
 import {
   AppBar,
   Box,
@@ -31,19 +30,34 @@ export default function AppHeader({ title, setDrawerOpen }) {
 
   return (
     <Box sx={{ flexGrow: 1 }}>
-      <AppBar
-        position="static"
-        sx={{ bgcolor: '#172d37', color: '#fff5de', borderBottom: '3px double #b7a17a' }}
-      >
+      <AppBar position="static">
         <Toolbar sx={{ width: '100%', maxWidth: 'md', mx: 'auto' }}>
-          <WhatshotOutlined aria-hidden="true" sx={{ color: '#ffc957', mr: 1, flexShrink: 0 }} />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 26"
+            width="24"
+            height="26"
+            style={{ marginRight: 8, flexShrink: 0 }}
+          >
+            <path
+              fill="var(--flame)"
+              d="M12 24C5 24 1 17 6 10c0 2 1 3 2 3 0-4 6-7 3-12 6 3 8 8 6 12 2-1 3-3 3-4 4 10-2 15-8 15Z"
+            />
+            <path
+              fill="none"
+              stroke="var(--flame-detail)"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              d="M13 23C5 22 7 13 12 13c5 0 5 7 1 7-3 0-3-4-.5-3.5"
+            />
+          </svg>
           <Typography
             component="div"
             sx={{
               flexGrow: 1,
               minWidth: 0,
               fontWeight: 700,
-              fontFamily: 'Georgia, serif',
+              fontFamily: 'var(--serif)',
               fontSize: { xs: '0.95rem', sm: '1.125rem' },
               lineHeight: 1.2,
               letterSpacing: '-0.03em',
@@ -88,7 +102,7 @@ export default function AppHeader({ title, setDrawerOpen }) {
                 slotProps={{
                   primary: {
                     sx: {
-                      fontFamily: 'Georgia, serif',
+                      fontFamily: 'var(--serif)',
                       fontSize: '1.2rem',
                       fontWeight: 'bold',
                       color: 'var(--surface-text)',
@@ -108,14 +122,14 @@ export default function AppHeader({ title, setDrawerOpen }) {
                 to="/connections"
                 onClick={() => setProfileAnchorEl(null)}
               >
-                Connected Apps
+                Connected apps
               </MenuItem>
             )}
             <MenuItem
               sx={{
                 py: 0.5,
                 px: 1.5,
-                minHeight: 'auto',
+                minHeight: 44,
                 fontWeight: 'bold',
                 color: 'var(--surface-text)',
               }}
@@ -124,7 +138,7 @@ export default function AppHeader({ title, setDrawerOpen }) {
                 logout();
               }}
             >
-              Logout
+              Sign out
             </MenuItem>
           </Menu>
           <IconButton

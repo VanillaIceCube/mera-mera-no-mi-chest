@@ -24,6 +24,7 @@ import {
   loadFeedbackRepository,
   feedbackBoardUrl,
 } from '../../services/feedback/feedbackClient';
+import RequestStatus from '../app/RequestStatus';
 import styles from './FeedbackEntry.module.css';
 
 const descriptionLimit = 2000;
@@ -109,23 +110,10 @@ export default function FeedbackEntry() {
         </ListItemIcon>
         <ListItemText primary="Send feedback" />
       </ListItemButton>
-      <Dialog
-        open={open}
-        onClose={close}
-        maxWidth={false}
-        aria-labelledby="feedback-title"
-        slotProps={{ paper: { className: styles.paper } }}
-      >
-        <Box className={styles.header}>
-          <DialogTitle className={styles.title} id="feedback-title">
-            Send feedback
-          </DialogTitle>
-          <IconButton
-            className={styles.closeButton}
-            aria-label="Close feedback"
-            onClick={close}
-            disabled={sending}
-          >
+      <Dialog open={open} onClose={close} maxWidth="xs" aria-labelledby="feedback-title">
+        <Box className="dialog-header">
+          <DialogTitle id="feedback-title">Send feedback</DialogTitle>
+          <IconButton aria-label="Close feedback" onClick={close} disabled={sending}>
             <CloseIcon />
           </IconButton>
         </Box>
@@ -139,8 +127,8 @@ export default function FeedbackEntry() {
                 </Link>
               </Alert>
             </DialogContent>
-            <DialogActions className={styles.actions}>
-              <Button onClick={close} autoFocus>
+            <DialogActions>
+              <Button variant="outlined" onClick={close} autoFocus>
                 Done
               </Button>
             </DialogActions>
@@ -151,14 +139,14 @@ export default function FeedbackEntry() {
               <Stack spacing={2}>
                 <TextField
                   select
-                  label="Feedback Type"
+                  label="Feedback type"
                   value={kind}
                   disabled={sending}
                   onChange={(event) => updateDraft({ ...draft, kind: event.target.value })}
                 >
-                  <MenuItem value="general">General Feedback</MenuItem>
-                  <MenuItem value="bug">Bug Report</MenuItem>
-                  <MenuItem value="feature">Feature Request</MenuItem>
+                  <MenuItem value="general">General feedback</MenuItem>
+                  <MenuItem value="bug">Bug report</MenuItem>
+                  <MenuItem value="feature">Feature request</MenuItem>
                 </TextField>
                 <TextField
                   label="Description"
@@ -196,21 +184,24 @@ export default function FeedbackEntry() {
                   </Link>
                   .
                 </Typography>
-                {submission.error && <Alert severity="error">{submission.error}</Alert>}
+                {submission.error && (
+                  <RequestStatus compact error>
+                    {submission.error}
+                  </RequestStatus>
+                )}
               </Stack>
             </DialogContent>
-            <DialogActions className={styles.actions}>
-              <Button onClick={close} disabled={sending}>
-                Cancel
-              </Button>
+            <DialogActions>
               <Button
                 aria-describedby="feedback-destination"
                 type="submit"
                 variant="contained"
-                disableElevation
                 disabled={sending}
               >
-                {sending ? 'Posting…' : 'Post Feedback'}
+                {sending ? 'Posting…' : 'Post feedback'}
+              </Button>
+              <Button variant="outlined" onClick={close} disabled={sending}>
+                Cancel
               </Button>
             </DialogActions>
           </Box>

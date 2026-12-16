@@ -1,8 +1,8 @@
 import { useMatch } from 'react-router';
-import { Button, CircularProgress, Paper } from '@mui/material';
+import { Button, CircularProgress } from '@mui/material';
 import ErrorOutlineRounded from '@mui/icons-material/ErrorOutlineRounded';
 import RefreshRounded from '@mui/icons-material/RefreshRounded';
-import ExtensionOutlined from '@mui/icons-material/ExtensionOutlined';
+import GalleyPage from './GalleyPage';
 import styles from './RequestStatus.module.css';
 
 export default function RequestStatus({
@@ -47,20 +47,8 @@ export default function RequestStatus({
 export function PageStatus({ children, onRetry }) {
   const connections = useMatch('/connections/*');
   return (
-    <main className="galley-page">
-      <Paper elevation={3} className="galley-paper">
-        {connections ? (
-          <h1 className={styles.heading}>
-            <ExtensionOutlined />
-            Connected apps
-          </h1>
-        ) : (
-          <h1 className="galley-brand">
-            Sabo’s <em>Galley</em>
-          </h1>
-        )}
-        <RequestStatus onRetry={onRetry}>{children}</RequestStatus>
-      </Paper>
-    </main>
+    <GalleyPage title={connections ? 'Connected apps' : undefined}>
+      <RequestStatus onRetry={onRetry}>{children}</RequestStatus>
+    </GalleyPage>
   );
 }

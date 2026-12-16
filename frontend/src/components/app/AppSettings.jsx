@@ -31,7 +31,7 @@ export default function AppSettings() {
   useLayoutEffect(() => {
     if (retryingRef.current) {
       messageRef.current.focus();
-      retryingRef.current = false;
+      retryingRef.current = status === 'loading';
     }
   }, [status]);
 
@@ -40,10 +40,14 @@ export default function AppSettings() {
     setStatus('loading');
   }
 
-  if (status === 'error') {
+  if (status !== 'ready') {
     return (
-      <RequestStatus compact messageRef={messageRef} onRetry={retry}>
-        {messages.error}
+      <RequestStatus
+        compact
+        messageRef={messageRef}
+        onRetry={status === 'error' ? retry : undefined}
+      >
+        {messages[status]}
       </RequestStatus>
     );
   }

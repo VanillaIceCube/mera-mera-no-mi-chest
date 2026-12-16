@@ -11,7 +11,7 @@ describe('App', () => {
   test('redirects signed-out users to login', async () => {
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
   });
 
   test('shows the protected application shell to signed-in users', async () => {
@@ -86,7 +86,7 @@ describe('real session route lifecycle', () => {
     window.history.replaceState({}, '', '/' + page + query);
     render(<SessionApp />);
     const form = await screen.findByRole('form');
-    for (const label of ['Email', 'Password', 'Confirm Password', 'New Password']) {
+    for (const label of ['Email', 'Password', 'Confirm password', 'New password']) {
       const input = screen.queryByLabelText(label, { exact: true });
       if (input)
         fireEvent.change(input, {
@@ -160,11 +160,11 @@ describe('real session route lifecycle', () => {
       await user.type(screen.getByLabelText('Password', { exact: true }), 'password123');
       if (page === 'register') {
         await user.type(screen.getByRole('textbox', { name: /Username/ }), 'Reader');
-        await user.type(screen.getByLabelText('Confirm Password'), 'password123');
+        await user.type(screen.getByLabelText('Confirm password'), 'password123');
       }
       await user.click(
         screen.getByRole('button', {
-          name: page === 'login' ? /^Login$/i : /^(Register|Create account)$/i,
+          name: page === 'login' ? 'Sign in' : 'Create account',
         }),
       );
       expect(
@@ -184,9 +184,9 @@ describe('real session route lifecycle', () => {
     render(<SessionApp />);
     const user = userEvent.setup();
     await user.click(await screen.findByLabelText('user profile'));
-    await user.click(screen.getByText('Logout'));
-    expect(await screen.findByRole('heading', { name: 'Login' })).toBeVisible();
-    expect(await screen.findByText('Logout Successful :)')).toBeVisible();
+    await user.click(screen.getByText('Sign out'));
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible();
+    expect(await screen.findByText('Signed out.')).toBeVisible();
     expect(sessionStorage.getItem('pendingSnackbar')).toBeNull();
   });
 
@@ -197,8 +197,8 @@ describe('real session route lifecycle', () => {
     expect(await screen.findByLabelText('user profile')).toBeVisible();
     const { apiFetch } = await import('./services/http/requestClient');
     await act(() => apiFetch('/api/expired/'));
-    expect(await screen.findByRole('heading', { name: 'Login' })).toBeVisible();
-    expect(await screen.findByText('Your session expired. Please log in again.')).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible();
+    expect(await screen.findByText('Your session expired. Please sign in again.')).toBeVisible();
   });
 
   test('keeps a consent link in place while discovery is pending or unavailable', async () => {
@@ -239,7 +239,7 @@ describe('real session route lifecycle', () => {
     mcpEnabled = false;
     window.history.replaceState({}, '', '/connections/authorize?client_id=reader');
     render(<SessionApp />);
-    expect(await screen.findByRole('heading', { name: 'Login' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible();
     expect(screen.queryByText('Connect to Mera Mera no Mi Chest')).not.toBeInTheDocument();
     expect(fetch.mock.calls.some(([url]) => url.includes('/auth/mcp/'))).toBe(false);
     expect(window.location.pathname).toBe('/login');
@@ -256,7 +256,7 @@ describe('real session route lifecycle', () => {
     await user.type(await screen.findByRole('textbox', { name: 'Email' }), 'reader@example.com');
     expect(new URLSearchParams(window.location.search).get('next')).toBe(pending);
     await user.type(screen.getByLabelText('Password', { exact: true }), 'password123');
-    await user.click(screen.getByRole('button', { name: 'Login' }));
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('Connect to Mera Mera no Mi Chest')).toBeVisible();
     expect(`${window.location.pathname}${window.location.search}`).toBe(pending);
     expect(await screen.findByText('Signed in as Reader')).toBeVisible();

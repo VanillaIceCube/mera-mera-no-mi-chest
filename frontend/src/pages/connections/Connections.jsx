@@ -1,9 +1,10 @@
+import GalleyPage from '../../components/app/GalleyPage';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import RequestStatus, { PageStatus } from '../../components/app/RequestStatus';
 import ConnectedAppRow from '../../components/app/ConnectedAppRow';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, Divider, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, DialogActions, Divider, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useLocation } from 'react-router';
 import PullToRefreshIndicator from '../../components/app-core/PullToRefreshIndicator';
 import { usePageGestures } from '../../hooks/gestures/usePageGestures';
@@ -19,40 +20,22 @@ import {
 
 function ConnectionSurface({ title, backLabel, children, gestureRef, refreshIndicator }) {
   return (
-    <Stack
-      ref={gestureRef}
-      component="main"
-      spacing={2}
-      sx={{
-        p: { xs: 2, sm: 3 },
-        mx: 'auto',
-        maxWidth: 600,
-        mt: { xs: 2, sm: 5 },
-        minHeight: gestureRef ? { xs: 'calc(100dvh - 72px)', sm: 'calc(100dvh - 104px)' } : 0,
-        overflowWrap: 'anywhere',
-      }}
-    >
-      {backLabel && (
-        <Button
-          component={RouterLink}
-          to="/"
-          startIcon={<ArrowBack />}
-          aria-label={`Back to ${backLabel}`}
-          sx={{ alignSelf: 'flex-start', minHeight: 44, textTransform: 'none', px: 1 }}
-        >
-          {backLabel}
-        </Button>
-      )}
-      <Box>
-        {refreshIndicator}
-        <Typography component="h1" variant="h4">
-          {title}
-        </Typography>
-      </Box>
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: '10px' }}>
-        <Stack spacing={2}>{children}</Stack>
-      </Paper>
-    </Stack>
+    <GalleyPage title={title} gestureRef={gestureRef} refreshIndicator={refreshIndicator}>
+      <Stack spacing={2} sx={{ mt: 2 }}>
+        {backLabel && (
+          <Button
+            component={RouterLink}
+            to="/"
+            startIcon={<ArrowBack />}
+            aria-label={`Back to ${backLabel}`}
+            sx={{ alignSelf: 'flex-start', px: 0 }}
+          >
+            {backLabel}
+          </Button>
+        )}
+        {children}
+      </Stack>
+    </GalleyPage>
   );
 }
 
@@ -99,7 +82,11 @@ function OAuthConnectionConsent() {
 
   return (
     <ConnectionSurface title="Connect to Mera Mera no Mi Chest">
-      {error && <Alert severity="error">{error}</Alert>}
+      {error && (
+        <RequestStatus error compact>
+          {error}
+        </RequestStatus>
+      )}
       {consent && (
         <>
           <Typography variant="h6">{consent.application.name}</Typography>
@@ -111,14 +98,14 @@ function OAuthConnectionConsent() {
               <li key={permission.scope}>{permission.description}</li>
             ))}
           </Box>
-          <Stack direction="row" spacing={2}>
-            <Button disabled={busy} variant="outlined" onClick={() => decide('cancel')}>
-              Cancel
-            </Button>
+          <DialogActions>
             <Button disabled={busy} variant="contained" onClick={() => decide('allow')}>
               Allow
             </Button>
-          </Stack>
+            <Button disabled={busy} variant="outlined" onClick={() => decide('cancel')}>
+              Cancel
+            </Button>
+          </DialogActions>
         </>
       )}
     </ConnectionSurface>
@@ -170,13 +157,15 @@ function ActionApproval({ reference, search }) {
   return (
     <ConnectionSurface title="Review this action">
       {framed ? (
-        <Alert severity="error">
+        <RequestStatus error compact>
           Open this page directly in your browser to review the action.
-        </Alert>
+        </RequestStatus>
       ) : (
         <>
           {error && (
-            <Alert severity="error">{error} Reload this page to review the current action.</Alert>
+            <RequestStatus error compact>
+              {error} Reload this page to review the current action.
+            </RequestStatus>
           )}
           {approval && (
             <>
@@ -223,14 +212,14 @@ function ActionApproval({ reference, search }) {
                 </>
               )}
               {approval.status === 'prepared' && data.ticket && (
-                <Stack direction="row" spacing={2}>
-                  <Button disabled={busy} variant="outlined" onClick={() => decide('cancel')}>
-                    Cancel action
-                  </Button>
+                <DialogActions>
                   <Button disabled={busy} variant="contained" onClick={() => decide('allow')}>
                     Approve this action
                   </Button>
-                </Stack>
+                  <Button disabled={busy} variant="outlined" onClick={() => decide('cancel')}>
+                    Cancel action
+                  </Button>
+                </DialogActions>
               )}
               {approval.status === 'approved' && (
                 <>
@@ -329,7 +318,7 @@ export default function ConnectedApps({ gesturesEnabled, onOpenDrawer, drawerGes
 
   return (
     <ConnectionSurface
-      title="Connected Apps"
+      title="Connected apps"
       backLabel="Sabo’s Galley"
       gestureRef={gestureRef}
       refreshIndicator={<PullToRefreshIndicator {...pull} />}
@@ -338,7 +327,9 @@ export default function ConnectedApps({ gesturesEnabled, onOpenDrawer, drawerGes
         (!applications ? (
           <RequestStatus onRetry={refreshApplications}>{error}</RequestStatus>
         ) : (
-          <Alert severity="error">{error}</Alert>
+          <RequestStatus error compact>
+            {error}
+          </RequestStatus>
         ))}
       {!applications && loading && !pull.isRefreshing && (
         <RequestStatus>Loading connected apps…</RequestStatus>

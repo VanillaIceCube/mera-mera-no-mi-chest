@@ -51,10 +51,10 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, dra
             py: 1.5,
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderBottom: '3px double #b7a17a',
+            borderBottom: '3px double var(--header-rule)',
           }}
         >
-          <Typography component="h2" sx={{ fontFamily: 'Georgia, serif', fontSize: '1.6rem' }}>
+          <Typography component="h2" sx={{ fontFamily: 'var(--serif)', fontSize: '1.6rem' }}>
             Sabo’s Galley
           </Typography>
           <IconButton aria-label="close navigation" color="inherit" onClick={() => setOpen(false)}>

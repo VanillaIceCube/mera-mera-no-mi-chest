@@ -26,10 +26,10 @@ describe('AppHeader', () => {
     );
     await user.click(screen.getByLabelText('user profile'));
     if (enabled) {
-      await user.click(screen.getByText('Connected Apps'));
-      await waitFor(() => expect(screen.queryByText('Logout')).not.toBeInTheDocument());
+      await user.click(screen.getByText('Connected apps'));
+      await waitFor(() => expect(screen.queryByText('Sign out')).not.toBeInTheDocument());
     } else {
-      expect(screen.queryByText('Connected Apps')).not.toBeInTheDocument();
+      expect(screen.queryByText('Connected apps')).not.toBeInTheDocument();
     }
   });
 
@@ -86,7 +86,7 @@ describe('AppHeader', () => {
     await user.click(screen.getByLabelText('user profile'));
     expect(screen.getByText('template-user')).toBeInTheDocument();
     expect(screen.getByText('template@example.com')).toBeInTheDocument();
-    await user.click(screen.getByText('Logout'));
+    await user.click(screen.getByText('Sign out'));
 
     expect(logout).toHaveBeenCalled();
   });
@@ -107,7 +107,7 @@ describe('AppHeader', () => {
     await user.click(screen.getByLabelText('user profile'));
     expect(screen.getByRole('menu')).toBeInTheDocument();
     await user.keyboard('{End}');
-    expect(screen.getByRole('menuitem', { name: 'Logout' })).toHaveFocus();
+    expect(screen.getByRole('menuitem', { name: 'Sign out' })).toHaveFocus();
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
     expect(logout).not.toHaveBeenCalled();
@@ -126,7 +126,7 @@ describe('AppHeader navigation', () => {
     fetchNotifications.mockResolvedValue(Response.json([]));
   });
   test.each(['click', 'keyboard'])(
-    'Connected Apps supports %s navigation through its real link',
+    'Connected apps supports %s navigation through its real link',
     async (activation) => {
       const user = userEvent.setup();
       renderWithProviders(
@@ -139,11 +139,11 @@ describe('AppHeader navigation', () => {
               </McpAvailabilityContext>
             }
           />
-          <Route path="/connections" element={<h1>Connected Apps destination</h1>} />
+          <Route path="/connections" element={<h1>Connected apps destination</h1>} />
         </Routes>,
       );
       await user.click(screen.getByLabelText('user profile'));
-      const link = screen.getByRole('menuitem', { name: 'Connected Apps' });
+      const link = screen.getByRole('menuitem', { name: 'Connected apps' });
       expect(link).toHaveAttribute('href', '/connections');
       if (activation === 'keyboard') {
         await screen.findByRole('menu');
@@ -152,7 +152,7 @@ describe('AppHeader navigation', () => {
         await user.keyboard('{Enter}');
       } else await user.click(link);
       expect(
-        await screen.findByRole('heading', { name: 'Connected Apps destination' }),
+        await screen.findByRole('heading', { name: 'Connected apps destination' }),
       ).toBeVisible();
     },
   );

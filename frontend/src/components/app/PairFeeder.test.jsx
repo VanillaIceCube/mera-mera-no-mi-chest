@@ -71,6 +71,7 @@ test('asks for a new token before replacing a pairing and allows a correction', 
   pairFeeder.mockRejectedValueOnce(new Error('Try another token.'));
   await user.click(button('Replace token'));
   expect(await screen.findByRole('alert')).toHaveTextContent('Try another token.');
+  expect(button('Retry')).toBeEnabled();
   expect(saved).not.toHaveBeenCalled();
   await user.type(input, '2');
   await user.click(button('Replace token'));
@@ -88,7 +89,8 @@ test('keeps the first pairing token in place for a retry', async () => {
   await user.click(button('Save token'));
   expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t pair your feeder.');
   expect(input).toHaveValue(token);
-  await user.click(button('Try again'));
+  expect(screen.queryByRole('button', { name: 'Save token' })).not.toBeInTheDocument();
+  await user.click(button('Retry'));
   expect(pairFeeder).toHaveBeenLastCalledWith(7, token, false);
   expect(saved).toHaveBeenCalledOnce();
 });

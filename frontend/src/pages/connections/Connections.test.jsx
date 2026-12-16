@@ -99,7 +99,7 @@ test('signed-out users use existing login, preserve the exact request, and retur
   expect(connections.loadConsent).not.toHaveBeenCalled();
   await userEvent.type(screen.getByLabelText('Email'), 'alice@example.com');
   await userEvent.type(screen.getByLabelText('Password'), 'password');
-  await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
   expect(await screen.findByText('Signed in as alice')).toBeInTheDocument();
   expect(screen.getByTestId('location')).toHaveTextContent(`/connections/authorize${query}`);
   expect(sessionStorage.getItem('accessToken')).toBe('NEW-JWT');
@@ -110,7 +110,7 @@ test('an external login next parameter cannot redirect the user off-site', async
   renderFlow('/login?next=https%3A%2F%2Fattacker.example%2Fconnections');
   await userEvent.type(screen.getByLabelText('Email'), 'alice@example.com');
   await userEvent.type(screen.getByLabelText('Password'), 'password');
-  await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
   await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/));
   expect(connections.loadConsent).not.toHaveBeenCalled();
   expect(connections.followOAuthCallback).not.toHaveBeenCalled();
@@ -148,7 +148,7 @@ test('failed approval displays the server error without following a callback', a
   expect(connections.followOAuthCallback).not.toHaveBeenCalled();
 });
 
-test('Connected Apps lists and revokes an application', async () => {
+test('Connected apps lists and revokes an application', async () => {
   renderFlow('/connections');
   expect(await screen.findByRole('heading', { level: 2, name: 'ChatGPT' })).toBeVisible();
   expect(screen.getByText('Client ID')).toBeVisible();
@@ -158,7 +158,7 @@ test('Connected Apps lists and revokes an application', async () => {
   expect(connections.revokeConnection).toHaveBeenCalledWith(1);
 });
 
-test('Connected Apps can revoke a pending-only authorization before token exchange', async () => {
+test('Connected apps can revoke a pending-only authorization before token exchange', async () => {
   connections.loadConnections.mockResolvedValue({
     applications: [{ id: 7, name: 'Pending app', client_id: 'pending-client' }],
   });
@@ -285,7 +285,7 @@ test('signed-out action review returns through existing login with only the opaq
   expect(connections.loadActionApproval).not.toHaveBeenCalled();
   await userEvent.type(screen.getByLabelText('Email'), 'alice@example.com');
   await userEvent.type(screen.getByLabelText('Password'), 'password');
-  await userEvent.click(screen.getByRole('button', { name: 'Login' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
   await screen.findByText('Signed in as alice');
   expect(screen.getByTestId('location')).toHaveTextContent(`/connections/authorize${actionQuery}`);
   expect(connections.decideActionApproval).not.toHaveBeenCalled();

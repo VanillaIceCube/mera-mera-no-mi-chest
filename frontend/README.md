@@ -56,7 +56,7 @@ Public routes are `/login`, `/register`, `/forgot-password`, and
 Unknown routes redirect there.
 
 Authentication-page destinations use React Router links with real `href` values,
-keyboard activation and native new-tab behavior. Connected Apps is discoverable
+keyboard activation and native new-tab behavior. Connected apps is discoverable
 in the profile menu when the connector is enabled.
 
 ## 🔐 Sessions and connections
@@ -85,7 +85,8 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 - Set the cream surfaces, navy text, red actions and focus styles in `src/theme.js`. Component styles use the theme’s CSS variables.
 - Replace `public/mera-mera-no-mi-chest-mark.svg` for the wordmark icon and browser install surfaces. Update the connector copy in `backend/apps/mcp/chatgpt/assets/logo.svg`, the browser title and theme color in `index.html`, and install metadata in `public/manifest.json`.
-- The dashboard and sign-in forms use a single column capped at 400 px. The dashboard heading is **Sabo’s Galley**. Authentication pages use the form title. The `.galley-brand` styles in `src/theme.js` keep the wordmark consistent.
+- [GalleyPage](src/components/app/GalleyPage.jsx) provides the paper and heading for the dashboard, account forms and connected apps. The dashboard and account forms use the Sabo’s Galley wordmark. Keep one main heading per page.
+- Use the raised button for the main entry action, contained buttons for primary tasks and outlined buttons for secondary actions. [FeederDialog](src/components/app/FeederDialog.jsx) shares the Nano row and form actions between setup and pairing. Keep transient clipboard notices in the snackbar and use [RequestStatus](src/components/app/RequestStatus.jsx) for progress and failures.
 
 ### Authentication
 
@@ -99,7 +100,7 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 ### Application shell
 
 - Home manages one feeder. Pairing and [device commands](../backend/README.md#feeder-led-test) use HTTPS. Only the first matching Nano receipt updates the time of a snack request. The drawer provides Home, Settings and Send feedback when enabled.
-- The header contains notifications and the profile menu. The profile menu includes Logout and, when MCP is enabled, Connected Apps.
+- The header contains notifications and the profile menu. The profile menu includes **Sign out** and, when MCP is enabled, **Connected apps**.
 - Add future product routes behind `AuthenticatedRoute` unless they are
   intentionally public.
 

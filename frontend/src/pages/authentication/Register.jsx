@@ -47,7 +47,7 @@ export default function Register({ showSnackbar }) {
       title="Create account"
       onSubmit={handleRegister}
       isSubmitting={isSubmitting}
-      submitLabel={isSubmitting ? 'Registering...' : 'Register'}
+      submitLabel={isSubmitting ? 'Creating account…' : 'Create account'}
       footer={
         <>
           Already have an account? <AuthLink to="/login">Sign in</AuthLink>
@@ -83,7 +83,7 @@ export default function Register({ showSnackbar }) {
       <TextField
         fullWidth
         disabled={isSubmitting}
-        label="Confirm Password"
+        label="Confirm password"
         type="password"
         autoComplete="new-password"
         value={confirmPassword}

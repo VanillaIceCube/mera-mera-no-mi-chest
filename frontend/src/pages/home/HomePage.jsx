@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Paper } from '@mui/material';
+import { Button } from '@mui/material';
 import EditFeeder from '../../components/app/EditFeeder';
 import RequestStatus from '../../components/app/RequestStatus';
 import EditOutlined from '@mui/icons-material/EditOutlined';
@@ -11,6 +11,7 @@ import WifiOffOutlined from '@mui/icons-material/WifiOffOutlined';
 import PairFeeder from '../../components/app/PairFeeder';
 import useFeederList from '../../hooks/feeders/useFeederList';
 import { sendCommand } from '../../services/feeders/feederClient';
+import GalleyPage from '../../components/app/GalleyPage';
 import styles from './HomePage.module.css';
 
 const snackTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
@@ -107,92 +108,90 @@ export default function HomePage() {
   }
 
   return (
-    <main className="galley-page">
-      <Paper elevation={3} className="galley-paper">
-        <h1 className="galley-brand">
-          Sabo’s <em>Galley</em>
-        </h1>
-        {status === 'loading' && <RequestStatus>Loading your feeder…</RequestStatus>}
-        {status === 'failed' && (
-          <RequestStatus onRetry={retry}>Couldn’t load your feeder.</RequestStatus>
-        )}
-        {status === 'ready' && !feeder && (
-          <button type="button" className={styles.action} onClick={() => open('edit')}>
-            Set up your feeder <EastRounded fontSize="small" />
-          </button>
-        )}
-        {mode === 'edit' && (
-          <EditFeeder
-            feeder={feeder}
-            onClose={() => open('home')}
-            onSaved={(saved) => {
-              setFeeders(saved ? [saved] : []);
-              if (!saved) setLedStatus('Untested');
-              open('home');
-            }}
-          />
-        )}
-        {feeder && (
-          <>
-            <div className={styles.row}>
-              <Button
-                className={styles.name}
-                disabled={busy}
-                aria-label={`Edit ${feeder.name}`}
-                onClick={() => open('edit')}
-                endIcon={<EditOutlined />}
-              >
-                {feeder.name}
-              </Button>
-              <Button disabled={busy} onClick={() => open('pair')}>
-                {feeder.paired ? 'Manage pairing' : 'Pair feeder'}
-              </Button>
-            </div>
-            {feeder.paired && (
-              <NanoConnection
-                name={feeder.name}
-                status={ledStatus}
-                error={error}
-                busy={busy}
-                onTest={() => runCommand('blink')}
-              />
-            )}
-            <button
-              type="button"
-              className={styles.action}
-              disabled={busy || !feeder.paired}
-              onClick={() => runCommand('dispense')}
+    <GalleyPage>
+      {status === 'loading' && <RequestStatus>Loading your feeder…</RequestStatus>}
+      {status === 'failed' && (
+        <RequestStatus onRetry={retry}>Couldn’t load your feeder.</RequestStatus>
+      )}
+      {status === 'ready' && !feeder && (
+        <Button
+          variant="raised"
+          sx={{ mt: 3.5 }}
+          endIcon={<EastRounded />}
+          onClick={() => open('edit')}
+        >
+          Set up your feeder
+        </Button>
+      )}
+      {mode === 'edit' && (
+        <EditFeeder
+          feeder={feeder}
+          onClose={() => open('home')}
+          onSaved={(saved) => {
+            setFeeders(saved ? [saved] : []);
+            if (!saved) setLedStatus('Untested');
+            open('home');
+          }}
+        />
+      )}
+      {feeder && (
+        <>
+          <div className={styles.row}>
+            <Button
+              className={styles.name}
+              disabled={busy}
+              aria-label={`Edit ${feeder.name}`}
+              onClick={() => open('edit')}
+              endIcon={<EditOutlined />}
             >
-              <RestaurantRounded fontSize="small" />
-              {pending === 'dispense' ? 'Waiting for Nano…' : 'Dispense snack'}
-              <EastRounded fontSize="small" />
-            </button>
-            <div role="status">{confirmed && <p>Nano confirmed the request.</p>}</div>
-            {!feeder.paired && (
-              <p className={styles.note}>Pair your feeder before sending a snack request.</p>
-            )}
-            <div className={styles.status}>
-              <strong>Last confirmed request</strong>
-              <span>
-                {feeder.last_snack_at
-                  ? snackTime.format(new Date(feeder.last_snack_at))
-                  : 'None yet'}
-              </span>
-            </div>
-            {mode === 'pair' && (
-              <PairFeeder
-                feeder={feeder}
-                onPaired={() => {
-                  setFeeders([{ ...feeder, paired: true }]);
-                  setLedStatus('Untested');
-                  open('home');
-                }}
-                onClose={() => open('home')}
-              />
-            )}
-          </>
-        )}
-      </Paper>
-    </main>
+              {feeder.name}
+            </Button>
+            <Button disabled={busy} onClick={() => open('pair')}>
+              {feeder.paired ? 'Manage pairing' : 'Pair feeder'}
+            </Button>
+          </div>
+          {feeder.paired && (
+            <NanoConnection
+              name={feeder.name}
+              status={ledStatus}
+              error={error}
+              busy={busy}
+              onTest={() => runCommand('blink')}
+            />
+          )}
+          <Button
+            variant="outlined"
+            fullWidth
+            startIcon={<RestaurantRounded />}
+            endIcon={!busy && feeder.paired ? <EastRounded /> : null}
+            disabled={busy || !feeder.paired}
+            onClick={() => runCommand('dispense')}
+          >
+            {pending === 'dispense' ? 'Waiting for Nano…' : 'Dispense snack'}
+          </Button>
+          <div role="status">{confirmed && <p>Nano confirmed the request.</p>}</div>
+          {!feeder.paired && (
+            <p className={styles.note}>Pair your feeder before sending a snack request.</p>
+          )}
+          <div className={styles.status}>
+            <strong>Last confirmed request</strong>
+            <span>
+              {feeder.last_snack_at ? snackTime.format(new Date(feeder.last_snack_at)) : 'None yet'}
+            </span>
+          </div>
+          {mode === 'pair' && (
+            <PairFeeder
+              feeder={feeder}
+              onPaired={() => {
+                setFeeders([{ ...feeder, paired: true }]);
+                setLedStatus('Untested');
+                open('home');
+              }}
+              onClose={() => open('home')}
+            />
+          )}
+        </>
+      )}
+    </GalleyPage>
   );
 }

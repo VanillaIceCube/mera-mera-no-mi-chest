@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { Button, Dialog, DialogTitle, IconButton, Tooltip } from '@mui/material';
-import Close from '@mui/icons-material/Close';
+import { IconButton, Tooltip } from '@mui/material';
+import FeederDialog, { FeederActions } from './FeederDialog';
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined';
-import MemoryOutlined from '@mui/icons-material/MemoryOutlined';
 import { deleteFeeder, saveFeeder } from '../../services/feeders/feederClient';
 import RequestStatus from './RequestStatus';
 import styles from './EditFeeder.module.css';
@@ -52,45 +51,29 @@ export default function EditFeeder({ feeder, onClose, onSaved }) {
   const action = deleting ? 'Delete feeder' : feeder ? 'Save name' : 'Save feeder';
 
   return (
-    <Dialog
-      open
-      aria-labelledby="edit-title"
-      aria-describedby={deleting ? 'delete-description' : undefined}
-      onClose={busy ? undefined : cancel}
-      fullWidth
-      maxWidth="xs"
-      slotProps={{ paper: { className: 'feeder-dialog' } }}
+    <FeederDialog
+      title={deleting ? `Delete ${feeder.name}?` : feeder ? 'Manage feeder' : 'Set up feeder'}
+      descriptionId={deleting ? 'delete-description' : undefined}
+      detail={feeder && `ID ${feeder.id}`}
+      busy={busy}
+      onClose={cancel}
+      deviceAction={
+        feeder &&
+        !deleting && (
+          <Tooltip title="Delete feeder">
+            <IconButton
+              aria-label="Delete feeder"
+              color="primary"
+              disabled={busy}
+              onClick={() => confirmDelete(true)}
+            >
+              <DeleteOutlined fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        )
+      }
     >
       <form noValidate onSubmit={submit}>
-        <div className={styles.header}>
-          <DialogTitle id="edit-title">
-            {deleting ? `Delete ${feeder.name}?` : feeder ? 'Manage feeder' : 'Set up feeder'}
-          </DialogTitle>
-          <IconButton aria-label="Close" disabled={busy} onClick={cancel}>
-            <Close />
-          </IconButton>
-        </div>
-        <div className={styles.device}>
-          <span className={styles.chip}>
-            <MemoryOutlined fontSize="small" />
-          </span>
-          <div className={styles.identity}>
-            <strong>Nano ESP32</strong>
-            {feeder && <span>ID {feeder.id}</span>}
-          </div>
-          {feeder && !deleting && (
-            <Tooltip title="Delete feeder">
-              <IconButton
-                aria-label="Delete feeder"
-                color="primary"
-                disabled={busy}
-                onClick={() => confirmDelete(true)}
-              >
-                <DeleteOutlined fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          )}
-        </div>
         {deleting ? (
           <p id="delete-description" className={styles.note}>
             This removes the pairing and the last confirmed request time.
@@ -126,29 +109,14 @@ export default function EditFeeder({ feeder, onClose, onSaved }) {
             )}
           </>
         )}
-        {busy && <RequestStatus compact>{deleting ? 'Deleting…' : 'Saving…'}</RequestStatus>}
-        {error && (
-          <RequestStatus compact onRetry={(event) => event.currentTarget.form.requestSubmit()}>
-            {error}
-          </RequestStatus>
-        )}
-        <div className={styles.actions}>
-          {!busy && !error && (
-            <Button type="submit" variant="contained">
-              {action}
-            </Button>
-          )}
-          <Button
-            key={error ? 'failed' : deleting ? 'keep' : 'cancel'}
-            autoFocus={deleting || Boolean(error)}
-            variant="outlined"
-            onClick={cancel}
-            disabled={busy}
-          >
-            {deleting ? 'Keep feeder' : 'Cancel'}
-          </Button>
-        </div>
+        <FeederActions
+          action={action}
+          busy={busy}
+          error={error}
+          deleting={deleting}
+          onCancel={cancel}
+        />
       </form>
-    </Dialog>
+    </FeederDialog>
   );
 }

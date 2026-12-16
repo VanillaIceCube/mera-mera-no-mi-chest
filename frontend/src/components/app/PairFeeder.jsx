@@ -1,9 +1,7 @@
 import { useRef, useState } from 'react';
-import { Button, Dialog, DialogTitle, IconButton } from '@mui/material';
-import ErrorOutlineRounded from '@mui/icons-material/ErrorOutlineRounded';
-import Close from '@mui/icons-material/Close';
+import { Button, IconButton } from '@mui/material';
+import FeederDialog, { FeederActions } from './FeederDialog';
 import ContentCopyOutlined from '@mui/icons-material/ContentCopyOutlined';
-import MemoryOutlined from '@mui/icons-material/MemoryOutlined';
 import Refresh from '@mui/icons-material/Refresh';
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlined from '@mui/icons-material/VisibilityOffOutlined';
@@ -63,42 +61,19 @@ export default function PairFeeder({ feeder, onPaired, onClose }) {
   }
 
   return (
-    <Dialog
-      open
-      onClose={busy ? undefined : onClose}
-      aria-labelledby="pair-title"
-      aria-describedby={feeder.paired ? 'token-warning' : undefined}
-      fullWidth
-      maxWidth="xs"
-      slotProps={{ paper: { className: 'feeder-dialog' } }}
+    <FeederDialog
+      title={feeder.paired ? 'Manage pairing' : 'Pair feeder'}
+      descriptionId={feeder.paired ? 'token-warning' : undefined}
+      detail={feeder.name}
+      busy={busy}
+      onClose={onClose}
     >
       <form onSubmit={submit}>
-        <div className={styles.row}>
-          <DialogTitle id="pair-title">
-            {feeder.paired ? 'Manage pairing' : 'Pair feeder'}
-          </DialogTitle>
-          <IconButton aria-label="Close" disabled={busy} onClick={onClose}>
-            <Close />
-          </IconButton>
-        </div>
-        <div className={feeder.paired || error ? styles.warning : styles.device}>
-          <div className={styles.board}>
-            <MemoryOutlined fontSize="small" />
-            <strong>{feeder.name}</strong>
-            <span>Nano ESP32</span>
-          </div>
-          {feeder.paired && (
-            <p id="token-warning">
-              Replacing the token disconnects the Nano until you upload the updated sketch.
-            </p>
-          )}
-          {error && (
-            <p role="alert" className={styles.error}>
-              <ErrorOutlineRounded fontSize="small" />
-              <span>{error}</span>
-            </p>
-          )}
-        </div>
+        {feeder.paired && (
+          <p className={styles.warning} id="token-warning">
+            Replacing the token disconnects the Nano until you upload the updated sketch.
+          </p>
+        )}
         <div className={styles.row}>
           <strong>Feeder ID</strong>
           <span className={styles.id}>{feeder.id}</span>
@@ -169,20 +144,13 @@ export default function PairFeeder({ feeder, onPaired, onClose }) {
             </>
           )}
         </p>
-        <div className={styles.actions}>
-          <Button disabled={busy} onClick={onClose} className={styles.cancel}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={busy || !token} variant="contained">
-            {busy
-              ? 'Saving…'
-              : error
-                ? 'Try again'
-                : feeder.paired
-                  ? 'Replace token'
-                  : 'Save token'}
-          </Button>
-        </div>
+        <FeederActions
+          action={feeder.paired ? 'Replace token' : 'Save token'}
+          busy={busy}
+          error={error}
+          disabled={!token}
+          onCancel={onClose}
+        />
       </form>
       {notice && (
         <AppSnackbar
@@ -195,6 +163,6 @@ export default function PairFeeder({ feeder, onPaired, onClose }) {
           }}
         />
       )}
-    </Dialog>
+    </FeederDialog>
   );
 }
