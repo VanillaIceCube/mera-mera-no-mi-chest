@@ -5,6 +5,15 @@ from rest_framework import serializers
 from .models import Feeder
 
 
+class BlinkAcknowledgmentSerializer(serializers.Serializer):
+    id = serializers.RegexField(r"\A[0-9a-f]{32}\Z", trim_whitespace=False)
+    result = serializers.ChoiceField(choices=["blinked"])
+
+
+class PairFeederSerializer(serializers.Serializer):
+    rotate = serializers.BooleanField(default=False)
+
+
 class FeederSerializer(serializers.ModelSerializer):
     class Meta:
         model = Feeder

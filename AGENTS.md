@@ -1,4 +1,4 @@
-# 🧱 Working in Mera Mera no Mi Chest
+# 🔥 Working in Mera Mera no Mi Chest
 
 ## 🧭 Scope and ownership
 
@@ -8,7 +8,7 @@ Mera Mera no Mi Chest, Notoli, and MacroMapper are JudeVerse applications built 
 - **Infrastructure** owns shared hosting, ingress, release tooling, CI gates, scanners and JudeVerse project membership.
 - **AgentHub** (`agent-hub`) owns the AI reviewers, prompts, review actions, issue classification and security alert triage.
 
-This repository owns Mera Mera no Mi Chest product behavior, app settings, permissions, and tests. Compare shared changes with Notoli and MacroMapper. Start changes to the common foundation in FullStackTemplate.
+This repository owns Sabo’s Galley, including feeder management, snack timestamps, account permissions and tests. Compare shared changes with Notoli and MacroMapper. Start changes to the common foundation in FullStackTemplate.
 
 ## 🤝 Working agreements
 

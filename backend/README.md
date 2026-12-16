@@ -22,10 +22,10 @@ Install uv, then synchronize the locked Python 3.12 project from the repository 
 ```powershell
 uv sync --locked --project backend
 uv run --locked --project backend python backend/manage.py migrate
-uv run --locked --project backend python backend/manage.py runserver 8000
+uv run --locked --project backend uvicorn config.asgi:application --app-dir backend --port 8000 --reload --no-proxy-headers
 ```
 
-For Docker hot reload, follow the [deployment guide](../deploy/README.md).
+Uvicorn serves REST in both modes. Set `DJANGO_MCP_ENABLED=1` to enable MCP as well. For Docker hot reload, follow the [deployment guide](../deploy/README.md).
 
 ## ⚙️ Configuration
 
@@ -42,6 +42,45 @@ Local runs load `backend/.env` and use `backend/db.sqlite3` unless `DJANGO_SQLIT
 | `DJANGO_EMAIL_HOST_USER`, `DJANGO_EMAIL_HOST_KEY`, `DJANGO_EMAIL_TIMEOUT` | Delivery credentials and timeout; keep credentials out of source control. |
 
 ## 🗺️ API routes
+
+<a id="feeder-led-test"></a>
+
+### 💡 Feeder LED test
+
+Use a test instance of Django served over HTTPS through **ASGI**. From the repository root, apply migrations and start the existing Uvicorn entry point. This example binds to loopback for a local HTTPS reverse proxy.
+
+```powershell
+uv run --locked --project backend python backend/manage.py migrate
+uv run --locked --project backend uvicorn config.asgi:application --app-dir backend --host 127.0.0.1 --port 8000 --no-proxy-headers
+```
+
+Set `DJANGO_ALLOWED_HOSTS` to the test hostname and `DJANGO_TRUSTED_PROXY_IPS` to the proxy’s exact IP in `backend/.env` before starting. The proxy must overwrite `X-Forwarded-Proto` with the actual scheme, preserve the original host, and allow at least 30 seconds for a response. Use a hostname and certificate trusted by the Nano. For a remote board use a reachable HTTPS test server with debug disabled and a private Django secret key. The Docker images use Uvicorn even with MCP disabled. Django’s `runserver` uses WSGI and returns 503 for long polls.
+
+**Pair once.** In your API client, sign in with `POST /auth/login/`. Use `Authorization: Bearer <access>` for the owner requests below. Find the feeder ID with `GET /api/feeders/`. Replace `1` with that ID.
+
+| Owner request | Result |
+| --- | --- |
+| `POST /api/feeders/1/pair/` with JSON `{}` | Returns a device token once. Only its hash is stored. A second pairing returns 409. |
+| `POST /api/feeders/1/pair/` with JSON `{"rotate":true}` | Replaces the token and clears the current test. |
+| `POST /api/feeders/1/blink/` | Starts a test and returns 202 with its ID and expiry. An active test or unpaired feeder returns 409. |
+| `GET /api/feeders/1/blink/` | Returns the latest test status. Check that the ID matches. Status is `idle` before the first test, then `pending`, `acknowledged` or `timed_out`. |
+
+**Run a test.** After [uploading the sketch](../firmware/README.md), run the following in PowerShell with your test origin and account access token.
+
+```powershell
+$base = 'https://feeder-test.example.com/api/feeders/1'
+$auth = @{ Authorization = "Bearer $env:SABO_ACCESS_TOKEN" }
+$test = Invoke-RestMethod -Method Post -Uri "$base/blink/" -Headers $auth
+$test
+Invoke-RestMethod -Method Get -Uri "$base/blink/" -Headers $auth
+```
+
+Repeat the GET while pending. A blink expires after about 15 seconds. The existing `dispense/` endpoint and snack timestamp are independent of this test.
+
+**Board requests** use `Authorization: Device <token>` over HTTPS. Django identifies the feeder from that token.
+
+- `POST /api/device/poll/` holds one empty request for up to 20 seconds. Django checks for work every half second. A 204 means poll again. A 200 delivers a command once, for example `{"command":"blink","id":"a1835c8eabe54f528866bbddf9603722","expires_at":1800000000}`. Expiry is in Unix seconds.
+- `POST /api/device/ack/` accepts JSON such as `{"id":"a1835c8eabe54f528866bbddf9603722","result":"blinked"}`. A matching, delivered, unexpired command returns 204, including retried acknowledgments. Stale or unrelated IDs return 409. Invalid credentials return 403.
 
 <a id="-authentication-api"></a>
 

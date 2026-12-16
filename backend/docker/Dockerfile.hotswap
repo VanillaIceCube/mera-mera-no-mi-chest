@@ -25,4 +25,4 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-cache
 
 EXPOSE 8000
-CMD ["uv", "run", "--locked", "python", "manage.py", "runserver", "0.0.0.0:8000"]
+CMD ["uv", "run", "--locked", "uvicorn", "config.asgi:application", "--host", "0.0.0.0", "--port", "8000", "--reload", "--no-proxy-headers"]
