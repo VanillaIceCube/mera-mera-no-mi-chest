@@ -56,7 +56,7 @@ export default function SettingsDialog({
             <ArrowBackRounded fontSize="small" />
           </IconButton>
         ) : (
-          <span className={styles.titleIcon} aria-hidden="true">
+          <span className="dialog-icon" aria-hidden="true">
             <TuneRounded fontSize="small" />
           </span>
         )}

@@ -121,12 +121,15 @@ export default function FeedbackEntry({ onPosted }) {
         <ListItemText primary="Send feedback" />
       </ListItemButton>
       <Dialog open={open} onClose={close} maxWidth="xs" aria-labelledby="feedback-title">
-        <Box className="dialog-header">
+        <header className="dialog-header">
+          <span className="dialog-icon" aria-hidden="true">
+            <ChatBubbleIcon fontSize="small" />
+          </span>
           <DialogTitle id="feedback-title">Send feedback</DialogTitle>
           <IconButton aria-label="Close feedback" onClick={close} disabled={sending}>
-            <CloseIcon />
+            <CloseIcon fontSize="small" />
           </IconButton>
-        </Box>
+        </header>
         <Box component="form" className={styles.form} onSubmit={send} noValidate>
           <DialogContent className={styles.content}>
             <Stack spacing={2}>

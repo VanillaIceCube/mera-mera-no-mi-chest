@@ -1,13 +1,3 @@
-.titleIcon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--divider);
-  border-radius: 10px;
-  background: var(--field-background);
-}
-
 .scroll {
   margin-top: 14px;
   border-top: 3px double var(--divider);
