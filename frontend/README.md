@@ -1,6 +1,6 @@
 # 🖥️ Mera Mera no Mi Chest frontend
 
-Sabo’s Galley uses React, Vite and Material UI. Signed-in users can manage feeders and record simulated snacks.
+Sabo’s Galley uses React, Vite and Material UI. Signed-in users can pair their feeder, test its LED and send snack requests.
 
 ## 🧭 Structure
 
@@ -13,8 +13,8 @@ Start with the entry points below. The architecture guide covers folder ownershi
 | Header and notifications | [AppHeader](src/components/app-core/AppHeader.jsx), [NotificationsMenu](src/components/app-core/NotificationsMenu.jsx) |
 | Sign-in, registration, and password reset | [AuthForm](src/components/app-core/AuthForm.jsx) and [route pages](src/pages/authentication/) |
 | Shared colors, typography, and component styles | [Theme](src/theme.js) |
-| Feeder selection and snacks | [HomePage](src/pages/home/HomePage.jsx) |
-| Add, edit, or delete a feeder | [DrawerFeeders](src/components/app/DrawerFeeders.jsx) |
+| Feeder setup, editing, deletion and snack requests | [HomePage](src/pages/home/HomePage.jsx) |
+| Credentials and LED testing | [PairFeeder](src/components/app/PairFeeder.jsx) |
 | Loading and saving feeders | [Feeder list hook](src/hooks/feeders/useFeederList.js) and [API client](src/services/feeders/feederClient.js) |
 
 ## 💻 Local development
@@ -96,7 +96,7 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 ### Application shell
 
-- Home lets the signed-in user choose a feeder and record a snack time. Hardware control is still in development. The drawer provides feeder management, a Home link, Settings and Send feedback when feedback is enabled.
+- Home manages one feeder. Pairing and [device commands](../backend/README.md#feeder-led-test) use HTTPS. Only the first matching Nano receipt updates the time of a snack request. The drawer provides Home, Settings and Send feedback when enabled.
 - The header contains notifications and the profile menu. The profile menu includes Logout and, when MCP is enabled, Connected Apps.
 - Add future product routes behind `AuthenticatedRoute` unless they are
   intentionally public.

@@ -88,3 +88,28 @@
 .actions .cancel:hover {
   background: var(--selected-background);
 }
+
+.controls,
+.device {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.controls {
+  justify-content: space-between;
+}
+.controls button {
+  min-height: 44px;
+}
+.content p {
+  margin-block: 0;
+}
+.content > div:empty {
+  display: none;
+}
+.field,
+.content {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}

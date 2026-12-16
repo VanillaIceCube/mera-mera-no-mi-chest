@@ -7,11 +7,12 @@
 #include "secrets.h"
 
 constexpr unsigned long POLL_TIMEOUT_MS = 30000;  // Server returns idle after 20 s.
-constexpr int BLINK_LIFETIME_SECONDS = 15;
+constexpr int COMMAND_LIFETIME_SECONDS = 15;
 constexpr time_t MIN_SYNCED_TIME = 1704067200;  // January 1, 2024 UTC
 constexpr unsigned long MAX_BACKOFF_MS = 30000;
 unsigned long backoffMs = 1000;
-String lastBlinkId;
+String lastCommandId;
+const char *ackResult = "";
 time_t ackDeadline = 0;
 
 void setup() {
@@ -36,7 +37,7 @@ int post(const char *path, const String &body, String *reply) {
   }
   http.setConnectTimeout(5000);
   http.setTimeout(reply ? POLL_TIMEOUT_MS : 5000);
-  http.addHeader("Authorization", String("Device ") + DEVICE_TOKEN);
+  http.setAuthorization(FEEDER_ID, FEEDER_PASSWORD);
   http.addHeader("Content-Type", "application/json");
   int status = http.POST(body);
   if (reply && status == HTTP_CODE_OK && http.getSize() > 0 && http.getSize() <= 256) {
@@ -46,7 +47,7 @@ int post(const char *path, const String &body, String *reply) {
   return status;
 }
 
-bool acceptBlink(const String &body) {
+bool acceptCommand(const String &body) {
   cJSON *message = cJSON_ParseWithOpts(body.c_str(), nullptr, true);
   if (!cJSON_IsObject(message)) {
     cJSON_Delete(message);
@@ -56,17 +57,29 @@ bool acceptBlink(const String &body) {
   const char *id = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(message, "id"));
   const cJSON *expiry = cJSON_GetObjectItemCaseSensitive(message, "expires_at");
   bool isBlink = command && strcmp(command, "blink") == 0;
+  bool isDispense = command && strcmp(command, "dispense") == 0;
   bool newId = id && strlen(id) == 32 && strspn(id, "0123456789abcdef") == 32 &&
-               lastBlinkId != id;
+               lastCommandId != id;
 
   time_t now = time(nullptr);
   bool fresh = cJSON_IsNumber(expiry) && expiry->valuedouble > now &&
-               expiry->valuedouble <= now + BLINK_LIFETIME_SECONDS &&
+               expiry->valuedouble <= now + COMMAND_LIFETIME_SECONDS &&
                expiry->valuedouble == floor(expiry->valuedouble);
 
-  bool valid = cJSON_GetArraySize(message) == 3 && isBlink && newId && fresh;
+  bool valid = cJSON_GetArraySize(message) == 3 && (isBlink || isDispense) && newId && fresh;
   if (valid) {
-    lastBlinkId = id;
+    lastCommandId = id;
+    if (isBlink) {
+      digitalWrite(LED_BUILTIN, HIGH);
+      delay(200);
+      digitalWrite(LED_BUILTIN, LOW);
+      Serial.println("Blinked once.");
+      ackResult = "blinked";
+    } else {
+      // Acknowledge receipt only. The motor is not connected yet.
+      Serial.println("Dispense request received.");
+      ackResult = "received";
+    }
     ackDeadline = static_cast<time_t>(expiry->valuedouble);
   }
   cJSON_Delete(message);
@@ -80,19 +93,14 @@ bool checkIn() {
     if (status == HTTP_CODE_NO_CONTENT) {
       return true;
     }
-    if (status != HTTP_CODE_OK || !acceptBlink(reply)) {
+    if (status != HTTP_CODE_OK || !acceptCommand(reply)) {
       Serial.printf("Poll failed or invalid command (HTTP %d).\n", status);
       return false;
     }
-
-    digitalWrite(LED_BUILTIN, HIGH);
-    delay(200);
-    digitalWrite(LED_BUILTIN, LOW);
-    Serial.println("Blinked once.");
   }
 
-  // On a lost response retry only the acknowledgment, never the blink.
-  String body = String("{\"id\":\"") + lastBlinkId + "\",\"result\":\"blinked\"}";
+  // Retry the receipt without repeating the action.
+  String body = String("{\"id\":\"") + lastCommandId + "\",\"result\":\"" + ackResult + "\"}";
   int status = post("/api/device/ack/", body, nullptr);
   if (status == HTTP_CODE_NO_CONTENT || status == HTTP_CODE_CONFLICT) {
     ackDeadline = 0;

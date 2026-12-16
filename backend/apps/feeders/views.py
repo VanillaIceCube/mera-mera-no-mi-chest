@@ -1,11 +1,12 @@
 import asyncio
-import hashlib
+import base64
 import json
 import re
-import secrets
 import uuid
 from datetime import timedelta
 
+from asgiref.sync import sync_to_async
+from django.contrib.auth.hashers import check_password, make_password
 from django.core.handlers.asgi import ASGIRequest
 from django.db import IntegrityError, transaction
 from django.db.models import Q
@@ -21,18 +22,18 @@ from rest_framework.response import Response
 
 from .models import Feeder, FeederDevice
 from .serializers import (
-    BlinkAcknowledgmentSerializer,
+    AcknowledgmentSerializer,
     FeederSerializer,
     PairFeederSerializer,
 )
 
 POLL_SECONDS = 20
 CHECK_INTERVAL = 0.5
-BLINK_LIFETIME = timedelta(seconds=15)
+COMMAND_LIFETIME = timedelta(seconds=15)
 
 
-def blink_details(blink_id, expires_at):
-    return {"id": blink_id.hex, "expires_at": int(expires_at.timestamp())}
+def command_details(command_id, expires_at):
+    return {"id": command_id.hex, "expires_at": int(expires_at.timestamp())}
 
 
 class FeederViewSet(
@@ -48,26 +49,14 @@ class FeederViewSet(
         return Feeder.objects.filter(owner=self.request.user)
 
     def perform_create(self, serializer):
-        self._save_feeder(serializer, owner=self.request.user)
-
-    def perform_update(self, serializer):
-        self._save_feeder(serializer)
-
-    def _save_feeder(self, serializer, **kwargs):
         try:
             with transaction.atomic():
-                serializer.save(**kwargs)
+                serializer.save(owner=self.request.user)
         except IntegrityError:
-            name = serializer.validated_data.get("name")
-            if not name:
-                raise
-            conflicts = self.get_queryset().filter(name__iexact=name)
-            if serializer.instance is not None:
-                conflicts = conflicts.exclude(pk=serializer.instance.pk)
-            if not conflicts.exists():
+            if not self.get_queryset().exists():
                 raise
             raise serializers.ValidationError(
-                {"name": ["You already have a feeder with this name."]}
+                {"name": ["You already have a feeder. Edit it or delete it first."]}
             ) from None
 
     @action(detail=True, methods=["post"])
@@ -78,104 +67,128 @@ class FeederViewSet(
 
         options = PairFeederSerializer(data=request.data)
         options.is_valid(raise_exception=True)
-        token = secrets.token_hex(32)
-        digest = hashlib.sha256(token.encode()).hexdigest()
-        if options.validated_data["rotate"]:
-            FeederDevice.objects.update_or_create(
-                feeder=feeder,
-                defaults={
-                    "token_digest": digest,
-                    "blink_id": None,
-                    "expires_at": None,
-                    "delivered": False,
-                    "acknowledged": False,
-                },
+        password_hash = make_password(options.validated_data["password"])
+        with transaction.atomic():
+            device, _ = FeederDevice.objects.get_or_create(feeder=feeder)
+            targets = FeederDevice.objects.filter(pk=device.pk)
+            if not options.validated_data["rotate"]:
+                targets = targets.filter(password_hash="")
+            saved = targets.update(
+                password_hash=password_hash,
+                command_id=None,
+                expires_at=None,
+                delivered=False,
+                acknowledged=False,
             )
-        else:
-            _, created = FeederDevice.objects.get_or_create(
-                feeder=feeder, defaults={"token_digest": digest}
+        if not saved:
+            return Response(
+                {"detail": "Already paired. Confirm a password change."}, status=409
             )
-            if not created:
-                message = "Already paired. Set rotate to true to replace the token."
-                return Response({"detail": message}, status=409)
-        return Response({"token": token}, headers={"Cache-Control": "no-store"})
+        return Response(status=204, headers={"Cache-Control": "no-store"})
 
     @action(detail=True, methods=["get", "post"])
     def blink(self, request, pk=None):
-        devices = FeederDevice.objects.filter(feeder=self.get_object())
+        return self.command(request, "blink")
+
+    @action(detail=True, methods=["get", "post"])
+    def dispense(self, request, pk=None):
+        return self.command(request, "dispense")
+
+    def command(self, request, kind):
+        feeder = self.get_object()
+        devices = FeederDevice.objects.filter(feeder=feeder).exclude(password_hash="")
         device = devices.first()
         if device is None:
             return Response({"detail": "Pair this feeder first."}, status=409)
 
         if request.method != "POST":
-            data = {"status": device.blink_status()}
-            if device.blink_id:
-                data.update(blink_details(device.blink_id, device.expires_at))
+            data = {"status": "idle"}
+            if device.command == kind and device.command_id:
+                data["status"] = device.command_status()
+                data.update(command_details(device.command_id, device.expires_at))
+                if kind == "dispense" and device.acknowledged:
+                    feeder.refresh_from_db(fields=["last_snack_at"])
+                    data["last_snack_at"] = feeder.last_snack_at
             return Response(data, headers={"Cache-Control": "no-store"})
 
         now = timezone.now()
-        blink_id = uuid.uuid4()
-        expires_at = (now + BLINK_LIFETIME).replace(microsecond=0)
+        command_id = uuid.uuid4()
+        expires_at = (now + COMMAND_LIFETIME).replace(microsecond=0)
 
-        # Only one of two simultaneous requests may start a test.
-        available = Q(blink_id=None) | Q(acknowledged=True) | Q(expires_at__lte=now)
+        # Only one of two simultaneous requests can claim the command slot.
+        available = Q(command_id=None) | Q(acknowledged=True) | Q(expires_at__lte=now)
         queued = devices.filter(available).update(
-            blink_id=blink_id,
+            command=kind,
+            command_id=command_id,
             expires_at=expires_at,
             delivered=False,
             acknowledged=False,
         )
         if not queued:
-            return Response({"detail": "A blink test is already pending."}, status=409)
+            return Response({"detail": "A command is already pending."}, status=409)
 
-        data = blink_details(blink_id, expires_at)
+        data = command_details(command_id, expires_at)
         data["status"] = "pending"
         return Response(data, status=202)
 
-    @action(detail=True, methods=["post"])
-    def dispense(self, request, pk=None):
-        feeder = self.get_object()
-        feeder.last_snack_at = timezone.now()
-        feeder.save(update_fields=["last_snack_at"])
-        return Response(self.get_serializer(feeder).data)
 
-
-# The board authenticates with a token only. Neither endpoint uses browser cookies.
-def devices_for_token(request):
-    match = re.fullmatch(
-        r"Device ([0-9a-f]{64})", request.headers.get("Authorization", "")
-    )
-    if not request.is_secure() or not match:
+async def authenticated_device(request):
+    # Device credentials never authenticate a browser session.
+    scheme, _, credentials = request.headers.get("Authorization", "").partition(" ")
+    if not request.is_secure() or scheme.lower() != "basic":
         return None
-    digest = hashlib.sha256(match[1].encode()).hexdigest()
-    return FeederDevice.objects.filter(token_digest=digest)
+    try:
+        decoded = base64.b64decode(credentials, validate=True).decode("utf-8")
+        feeder_id, password = decoded.split(":", 1)
+    except ValueError:
+        return None
+    if (
+        not re.fullmatch(r"[1-9][0-9]{0,17}", feeder_id)
+        or not 12 <= len(password) <= 128
+    ):
+        return None
+
+    devices = FeederDevice.objects.filter(feeder_id=feeder_id)
+    device = await devices.afirst()
+    if not device or not device.password_hash:
+        return None
+    # Run the expensive password check once, off the event loop.
+    if not await sync_to_async(check_password, thread_sensitive=False)(
+        password, device.password_hash
+    ):
+        return None
+    return device
 
 
 @csrf_exempt
 @require_POST
 @never_cache
 async def poll(request):
-    devices = devices_for_token(request)
-    if devices is None:
+    board = await authenticated_device(request)
+    if board is None:
         return HttpResponse(status=403)
     # A long poll would tie up a synchronous WSGI worker.
     if not isinstance(request, ASGIRequest):
         return HttpResponse("Long polling requires ASGI.", status=503)
 
+    # A password change also invalidates a poll already in flight.
+    devices = FeederDevice.objects.filter(
+        pk=board.pk, password_hash=board.password_hash
+    )
     loop = asyncio.get_running_loop()
     deadline = loop.time() + POLL_SECONDS
     while True:
         device = await devices.afirst()
         if device is None:
             return HttpResponse(status=403)
-        if not device.delivered and device.blink_status() == "pending":
-            # The token or the command may change between reading and claiming it.
+        if not device.delivered and device.command_status() == "pending":
+            # The password or the command may change between reading and claiming it.
             claimed = await devices.filter(
-                blink_id=device.blink_id, delivered=False, expires_at__gt=Now()
+                command_id=device.command_id, delivered=False, expires_at__gt=Now()
             ).aupdate(delivered=True)
             if claimed:
-                data = blink_details(device.blink_id, device.expires_at)
-                data["command"] = "blink"
+                data = command_details(device.command_id, device.expires_at)
+                data["command"] = device.command
                 return JsonResponse(data)
 
         remaining = deadline - loop.time()
@@ -188,8 +201,8 @@ async def poll(request):
 @require_POST
 @never_cache
 async def acknowledge(request):
-    devices = devices_for_token(request)
-    if devices is None or not await devices.aexists():
+    board = await authenticated_device(request)
+    if board is None:
         return HttpResponse(status=403)
     if request.content_type != "application/json":
         return HttpResponse(status=415)
@@ -197,13 +210,30 @@ async def acknowledge(request):
         payload = json.loads(request.body)
     except (ValueError, RecursionError):
         return HttpResponse(status=400)
-    acknowledgment = BlinkAcknowledgmentSerializer(data=payload)
+    acknowledgment = AcknowledgmentSerializer(data=payload)
     if not acknowledgment.is_valid():
         return HttpResponse(status=400)
 
-    accepted = await devices.filter(
-        blink_id=acknowledgment.validated_data["id"],
+    accepted = await sync_to_async(confirm_command)(
+        board, acknowledgment.validated_data
+    )
+    return HttpResponse(status=204 if accepted else 409)
+
+
+def confirm_command(board, receipt):
+    kind = "blink" if receipt["result"] == "blinked" else "dispense"
+    matching = FeederDevice.objects.filter(
+        pk=board.pk,
+        password_hash=board.password_hash,
+        command=kind,
+        command_id=receipt["id"],
         delivered=True,
         expires_at__gt=Now(),
-    ).aupdate(acknowledged=True)
-    return HttpResponse(status=204 if accepted else 409)
+    )
+    with transaction.atomic():
+        if not matching.filter(acknowledged=False).update(acknowledged=True):
+            # A retry after a lost response must not record a second snack.
+            return matching.filter(acknowledged=True).exists()
+        if kind == "dispense":
+            Feeder.objects.filter(pk=board.pk).update(last_snack_at=Now())
+    return True

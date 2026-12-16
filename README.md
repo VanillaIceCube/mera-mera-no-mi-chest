@@ -2,44 +2,26 @@
 
 **Sabo’s Galley is the app for Richard’s custom dog feeder.**
 
-When did Sabo last get a snack? Richard can open [Sabo’s Galley](https://sabo.judeandrewalaba.com), choose a feeder and see the last time he recorded one for his dog.
-
-**Dispense snack** currently simulates a feeding. It saves the time without contacting the feeder. Hardware control is still in development.
+[Sabo’s Galley](https://sabo.judeandrewalaba.com) connects one private feeder per account to an Arduino Nano ESP32 over HTTPS. **Dispense snack** sends a request to the board and shows the time of the last confirmed request. The Nano acknowledges receipt. Motor control is still in development.
 
 This JudeVerse app shares its [FullStackTemplate](https://github.com/VanillaIceCube/fullstack-template/tree/18fb91c5950e51658261feb34248592f810e7fe9) foundation with [Notoli](https://github.com/VanillaIceCube/notoli) and [MacroMapper](https://github.com/VanillaIceCube/macromapper).
 
-## ✨ Features
+## 🔌 Set up the feeder
 
-- Give each feeder a name and save its local network address.
-- Record a snack with one tap and check the last snack time for each feeder.
-- Rename a feeder or update its address without losing its last snack time.
-- Manage your own feeders from the drawer. Other accounts can’t see or change them.
+1. Sign in, enter a name such as **Kitchen**, and choose **Save feeder**. Select the name later to rename or delete the feeder.
+2. Open **Pair feeder**. Choose **Generate** or enter a separate feeder password. Copy it before choosing **Save password**.
+3. Put the feeder ID and password in the [Nano sketch configuration](firmware/README.md) and upload the sketch. If you used an older device token, complete these steps again.
+4. Choose **Test LED** to blink once without changing snack history. To replace a credential, open **Manage pairing** and choose **Change password**.
 
-## 🔍 Feature Highlights
+## 🍪 Send a request
 
-<details open>
-<summary><strong>Track snacks separately for each feeder</strong></summary>
-
-In this example, Richard selects **Kitchen** and taps **Dispense snack**. The time appears below the button. When he switches to **Porch**, the screen still says **No snacks yet**. Switching back to **Kitchen** brings its timestamp back.
-
-<a href="https://github.com/user-attachments/assets/6ce8e733-fc32-459b-b750-b70e173d233e"><img src="https://github.com/user-attachments/assets/6ce8e733-fc32-459b-b750-b70e173d233e" width="260" alt="Kitchen selected in Sabo’s Galley with the last snack recorded at 3:18 PM."></a> <a href="https://github.com/user-attachments/assets/d3a03180-9aba-4197-a871-0b8219094838"><img src="https://github.com/user-attachments/assets/d3a03180-9aba-4197-a871-0b8219094838" width="260" alt="Porch selected on the same dashboard with No snacks yet below the button."></a>
-
-</details>
-
-<details>
-<summary><strong>Set up a feeder</strong></summary>
-
-Open the menu in the top right and choose **Add feeder**. Enter a name and an HTTP or HTTPS address, then tap **Save feeder**. Use the pencil to edit a feeder later. Deleting it also removes its last snack time.
-
-<a href="https://github.com/user-attachments/assets/425b000d-f448-4216-bd03-f5419e570ca9"><img src="https://github.com/user-attachments/assets/425b000d-f448-4216-bd03-f5419e570ca9" width="260" alt="Add feeder form filled in with Kitchen and http://kitchen-feeder.local."></a> <a href="https://github.com/user-attachments/assets/fe179bed-418a-48c2-9d69-94299a03c7b3"><img src="https://github.com/user-attachments/assets/fe179bed-418a-48c2-9d69-94299a03c7b3" width="260" alt="The drawer lists Kitchen and Porch with edit and delete controls beside each feeder."></a>
-
-</details>
+Select **Dispense snack** and wait for the Nano to confirm. If the request times out, check the board before trying again. The app never resends a command automatically.
 
 <a id="local-development"></a>
 
 ## 💻 Local development
 
-Follow the [Docker setup](deploy/README.md#-local-development) and sign in at `http://mera-mera-no-mi-chest.localhost:3000`. To try the example without hardware, add **Kitchen** at `http://kitchen-feeder.local` and **Porch** at `http://porch-feeder.local`.
+Follow the [Docker setup](deploy/README.md#-local-development) and sign in at `http://mera-mera-no-mi-chest.localhost:3000`. Pairing and the [board test](backend/README.md#feeder-led-test) require HTTPS.
 
 ## 🚀 Tech Stack
 
