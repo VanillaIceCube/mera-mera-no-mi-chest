@@ -5,6 +5,7 @@ import {
   Badge,
   Box,
   Button,
+  CircularProgress,
   Divider,
   IconButton,
   List,
@@ -74,6 +75,10 @@ export default function NotificationsMenu() {
       ? () => perform(failedAction.action, failedAction.message)
       : loadNotifications;
 
+  const bulkAction = unreadCount > 0 ? 'Mark all read' : 'Clear all';
+  const bulkProgress = unreadCount > 0 ? 'Marking…' : 'Clearing…';
+  const showStatus = notificationsLoading || notificationError || !notifications.length;
+
   return (
     <>
       <IconButton
@@ -104,7 +109,7 @@ export default function NotificationsMenu() {
           },
         }}
       >
-        <Box sx={{ p: 1.5 }}>
+        <Box className={styles.menu}>
           <Stack
             direction="row"
             sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 1 }}
@@ -118,19 +123,28 @@ export default function NotificationsMenu() {
             {notifications.length > 0 && (
               <Button
                 size="small"
+                aria-busy={actionPending}
+                startIcon={actionPending && <CircularProgress color="inherit" size={14} />}
                 disabled={actionPending || pendingIds.size > 0}
-                sx={{ color: 'var(--surface-text)', fontWeight: 'bold' }}
+                sx={{ color: 'var(--action)', fontWeight: 'bold' }}
                 onClick={() =>
                   unreadCount > 0
                     ? perform(markAllRead, 'Couldn’t mark all as read.')
                     : perform(clearInbox, 'Couldn’t clear notifications.')
                 }
               >
-                {unreadCount > 0 ? 'Mark all read' : 'Clear all'}
+                {actionPending ? bulkProgress : bulkAction}
               </Button>
             )}
           </Stack>
-          <Divider sx={{ my: 1, borderBottom: '3px double', borderColor: 'divider' }} />
+          <Divider
+            sx={{
+              mt: 1,
+              mb: showStatus ? 1.5 : 0,
+              borderBottom: '3px double',
+              borderColor: 'divider',
+            }}
+          />
           {notificationsLoading && <RequestStatus compact>Loading notifications…</RequestStatus>}
           {!notificationsLoading && notificationError && (
             <RequestStatus compact onRetry={retry} disabled={actionPending || pendingIds.size > 0}>
@@ -138,6 +152,9 @@ export default function NotificationsMenu() {
                 ? failedAction?.message || notificationError
                 : 'Couldn’t load notifications.'}
             </RequestStatus>
+          )}
+          {!notificationsLoading && notificationError && notifications.length > 0 && (
+            <Divider sx={{ mt: 1.5 }} />
           )}
           {!notificationsLoading && !notificationError && notifications.length === 0 && (
             <Typography variant="body2">No notifications yet.</Typography>
@@ -150,50 +167,52 @@ export default function NotificationsMenu() {
                   disablePadding
                   divider={index < notifications.length - 1}
                 >
-                  <ListItemButton
-                    disabled={actionPending || pendingIds.has(notification.id)}
-                    onClick={() =>
-                      perform(() => openNotification(notification), 'Couldn’t mark this as read.')
-                    }
-                    className={styles.row}
-                    data-unread={!notification.is_read || undefined}
-                  >
-                    <ListItemText
-                      primary={notification.title}
-                      secondary={
-                        <>
-                          {!notification.is_read && <strong>Unread · </strong>}
-                          <span>{notification.message}</span>
-                        </>
-                      }
-                    />
-                  </ListItemButton>
-                  <Tooltip title={notification.is_read ? 'Delete notification' : 'Mark as read'}>
-                    <IconButton
-                      aria-label={
-                        notification.is_read
-                          ? `Delete notification: ${notification.title}`
-                          : `Mark as read: ${notification.title}`
-                      }
+                  <Box className={styles.item} data-unread={!notification.is_read || undefined}>
+                    <ListItemButton
                       disabled={actionPending || pendingIds.has(notification.id)}
-                      size="small"
                       onClick={() =>
-                        notification.is_read
-                          ? perform(
-                              () => clearNotification(notification.id),
-                              'Couldn’t delete this notification.',
-                            )
-                          : perform(() => markRead(notification), 'Couldn’t mark this as read.')
+                        perform(() => openNotification(notification), 'Couldn’t mark this as read.')
                       }
-                      className={styles.action}
+                      className={styles.row}
                     >
-                      {notification.is_read ? (
-                        <DeleteOutlined fontSize="small" />
-                      ) : (
-                        <MarkEmailReadOutlined fontSize="small" />
-                      )}
-                    </IconButton>
-                  </Tooltip>
+                      <ListItemText
+                        primary={
+                          <>
+                            {notification.title}{' '}
+                            {!notification.is_read && <span className={styles.unread}>Unread</span>}
+                          </>
+                        }
+                        secondary={notification.message}
+                      />
+                    </ListItemButton>
+                    <Tooltip title={notification.is_read ? 'Delete notification' : 'Mark as read'}>
+                      <IconButton
+                        aria-label={
+                          notification.is_read
+                            ? `Delete notification: ${notification.title}`
+                            : `Mark as read: ${notification.title}`
+                        }
+                        disabled={actionPending}
+                        loading={pendingIds.has(notification.id)}
+                        size="small"
+                        onClick={() =>
+                          notification.is_read
+                            ? perform(
+                                () => clearNotification(notification.id),
+                                'Couldn’t delete this notification.',
+                              )
+                            : perform(() => markRead(notification), 'Couldn’t mark this as read.')
+                        }
+                        className={styles.action}
+                      >
+                        {notification.is_read ? (
+                          <DeleteOutlined fontSize="small" />
+                        ) : (
+                          <MarkEmailReadOutlined fontSize="small" />
+                        )}
+                      </IconButton>
+                    </Tooltip>
+                  </Box>
                 </ListItem>
               ))}
             </List>

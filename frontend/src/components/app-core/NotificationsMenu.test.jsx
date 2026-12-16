@@ -44,6 +44,30 @@ describe('NotificationsMenu', () => {
     );
   });
 
+  test('keeps the unread label until Mark all read succeeds', async () => {
+    const user = userEvent.setup();
+    sessionStorage.setItem('accessToken', 'access');
+    fetchNotifications.mockResolvedValue(
+      response([{ id: 1, title: 'Welcome', message: 'Your account is ready.', is_read: false }]),
+    );
+    let complete;
+    markAllNotificationsRead.mockReturnValueOnce(
+      new Promise((resolve) => {
+        complete = resolve;
+      }),
+    );
+    renderWithProviders(<NotificationsMenu />);
+
+    await user.click(screen.getByLabelText('notifications'));
+    await user.click(await screen.findByRole('button', { name: 'Mark all read' }));
+    expect(screen.getByRole('button', { name: /Marking/ })).toBeDisabled();
+    expect(screen.getByText('Unread')).toBeVisible();
+
+    complete(response({ updated: 1 }));
+    expect(await screen.findByRole('button', { name: 'Clear all' })).toBeEnabled();
+    expect(screen.queryByText('Unread')).not.toBeInTheDocument();
+  });
+
   test('marks one notification as read in place before offering to delete it', async () => {
     sessionStorage.setItem('accessToken', 'access');
     const user = userEvent.setup();
@@ -248,6 +272,8 @@ describe('NotificationsMenu', () => {
     await user.click(screen.getByLabelText('notifications'));
     await user.click(await screen.findByText('Slow notification'));
     expect(screen.getByRole('button', { name: /^Mark as read:/ })).toBeDisabled();
+    expect(screen.getByRole('progressbar')).toBeVisible();
+    expect(screen.getByText('Unread')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Mark all read' })).toBeDisabled();
     resolveJson({ ...notification, is_read: true });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Clear all' })).toBeEnabled());
