@@ -2,8 +2,13 @@
 
 ## 2026-12-16
 
+### Added
+
+- AppSnackbar accepts an optional action button, such as Undo.
+
 ### Changed
 
+- Settings and Send feedback use the same header spacing and icon treatment.
 - Sign-in, registration and password recovery forms sit in the center of the screen when space allows.
 - Choose General, Bug or Feature directly in Send feedback.
 

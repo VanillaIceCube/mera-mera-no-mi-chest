@@ -133,6 +133,15 @@ describe.runIf(import.meta.env.MODE === 'phone')('feedback dialog layout', () =>
     startSession({ access: 'demo-access', refresh: 'demo-refresh' });
     renderWithProviders(<AppNavigationDrawer open setOpen={vi.fn()} />);
     const trigger = await screen.findByRole('button', { name: 'Send feedback' });
+    const title = screen.getByText('Sabo’s Galley');
+    const closeButton = screen
+      .getByRole('button', { name: 'close navigation' })
+      .getBoundingClientRect();
+    expect(closeButton.width).toBeGreaterThanOrEqual(44);
+    expect(closeButton.height).toBeGreaterThanOrEqual(44);
+    expect(title.getBoundingClientRect().right).toBeLessThanOrEqual(closeButton.left);
+    expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+
     await browserUser.click(trigger);
     const dialog = await screen.findByRole('dialog', { name: 'Send feedback' });
     const viewport = document.documentElement;
