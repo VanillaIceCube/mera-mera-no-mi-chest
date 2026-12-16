@@ -79,6 +79,13 @@ export default createTheme({
           overflowWrap: 'anywhere',
           padding: 'clamp(16px, 6vw, 56px) 12px 40px',
         },
+        '.galley-page-centered': {
+          display: 'grid',
+          alignContent: 'center',
+          minHeight: '100dvh',
+          paddingBlock: 'clamp(16px, 6vw, 56px)',
+          '& .galley-paper': { width: '100%' },
+        },
         '.galley-paper': {
           maxWidth: 464,
           marginInline: 'auto',

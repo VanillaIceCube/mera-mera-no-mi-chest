@@ -1,8 +1,12 @@
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Box, Button, Stack, TextField, Typography } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
 import { Link as RouterLink } from 'react-router';
 import GalleyPage from '../app/GalleyPage';
 import styles from './AuthForm.module.css';
+
+export function AuthField(props) {
+  return <TextField fullWidth variant="outlined" {...props} />;
+}
 
 export function AuthLink({ to, children }) {
   return (
@@ -22,7 +26,7 @@ export default function AuthForm({
   children,
 }) {
   return (
-    <GalleyPage brandAs="p">
+    <GalleyPage brandAs="p" centered>
       <Box
         component="form"
         className={styles.form}

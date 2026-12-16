@@ -19,21 +19,27 @@ export function SnackbarProvider({ children }) {
   );
 }
 
-// Pairing renders its copy notices inside the dialog so keyboard and screen reader users can reach them.
+// Render the notice inside an open dialog or drawer so it stays in the keyboard focus order.
 export function useSnackbarState() {
   const { version } = useSession();
+  const hidePageSnackbar = useSnackbar()?.hideSnackbar;
   const [notice, setNotice] = useState(null);
-  const showSnackbar = useCallback((severity, message, duration) => {
-    const session = getSessionVersion();
-    setNotice((previous) => ({
-      key: (previous?.key ?? 0) + 1,
-      severity,
-      message,
-      duration,
-      session,
-      open: true,
-    }));
-  }, []);
+  const showSnackbar = useCallback(
+    (severity, message, duration) => {
+      // A previous page notice can cover the dialog's close button even when hidden from readers.
+      hidePageSnackbar?.();
+      const session = getSessionVersion();
+      setNotice((previous) => ({
+        key: (previous?.key ?? 0) + 1,
+        severity,
+        message,
+        duration,
+        session,
+        open: true,
+      }));
+    },
+    [hidePageSnackbar],
+  );
   const hideSnackbar = useCallback(() => setNotice(null), []);
 
   const snackbar = notice?.session === version && (
@@ -61,7 +67,7 @@ export default function AppSnackbar({ open, severity, message, onClose, duration
     >
       <Alert
         sx={{ width: '100%', alignItems: 'center' }}
-        slotProps={{ action: { sx: { pt: 0 } } }}
+        slotProps={{ message: { sx: { overflowWrap: 'anywhere' } }, action: { sx: { pt: 0 } } }}
         onClose={onClose}
         severity={severity}
       >

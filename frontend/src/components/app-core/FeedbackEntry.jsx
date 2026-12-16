@@ -13,7 +13,6 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  MenuItem,
   Stack,
   TextField,
   Typography,
@@ -30,7 +29,7 @@ import styles from './FeedbackEntry.module.css';
 
 const descriptionLimit = 2000;
 const counterThreshold = 1500;
-
+const feedbackTypes = { general: 'General', bug: 'Bug', feature: 'Feature' };
 const emptyDraft = { kind: 'general', description: '' };
 
 export default function FeedbackEntry({ onPosted }) {
@@ -74,11 +73,7 @@ export default function FeedbackEntry({ onPosted }) {
     }
     setSubmission({ status: 'sending' });
     try {
-      const issueUrl = await submitFeedback({
-        kind,
-        description,
-        repository,
-      });
+      const issueUrl = await submitFeedback({ kind, description, repository });
       if (!isCurrentSession()) return;
       setOpen(false);
       onPosted?.();
@@ -135,17 +130,19 @@ export default function FeedbackEntry({ onPosted }) {
         <Box component="form" className={styles.form} onSubmit={send} noValidate>
           <DialogContent className={styles.content}>
             <Stack spacing={2}>
-              <TextField
-                select
-                label="Feedback type"
-                value={kind}
-                disabled={sending}
-                onChange={(event) => updateDraft({ ...draft, kind: event.target.value })}
-              >
-                <MenuItem value="general">General feedback</MenuItem>
-                <MenuItem value="bug">Bug report</MenuItem>
-                <MenuItem value="feature">Feature request</MenuItem>
-              </TextField>
+              <Box role="group" aria-label="Feedback type" className={styles.kinds}>
+                {Object.entries(feedbackTypes).map(([value, label]) => (
+                  <Button
+                    key={value}
+                    type="button"
+                    aria-pressed={kind === value}
+                    disabled={sending}
+                    onClick={() => updateDraft({ ...draft, kind: value })}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </Box>
               <TextField
                 label="Description"
                 multiline

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-16
+
+### Changed
+
+- Sign-in, registration and password recovery forms sit in the center of the screen when space allows.
+- Choose General, Bug or Feature directly in Send feedback.
+
+### Fixed
+
+- Long confirmation messages wrap on narrow screens, and a previous page message no longer covers pairing confirmations.
+
 ## 2026-12-15
 
 ### Added

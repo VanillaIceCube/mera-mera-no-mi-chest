@@ -5,11 +5,15 @@ export default function GalleyPage({
   children,
   title,
   brandAs: Brand = 'h1',
+  centered = false,
   gestureRef,
   refreshIndicator,
 }) {
   return (
-    <main className="galley-page" ref={gestureRef}>
+    <main
+      className={centered ? 'galley-page galley-page-centered' : 'galley-page'}
+      ref={gestureRef}
+    >
       <Paper elevation={3} className="galley-paper">
         {refreshIndicator}
         {title ? (
