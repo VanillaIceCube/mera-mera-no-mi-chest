@@ -4,15 +4,18 @@
 
 ### Added
 
-- Generate a device credential or choose your own password in **Pair feeder**. Use **Test LED** to check the Nano from the browser.
+- **Pair feeder** generates a feeder token. Save it to return to the dashboard, where **Test LED** checks the Nano without dispensing a snack.
 - Pair an Arduino Nano ESP32 and [test its LED](firmware/README.md) from Django over HTTPS without dispensing food or recording a snack.
 
 ### Changed
 
+- Set up or rename a feeder in the device dialog. The trash icon next to the Nano opens a confirmation before deletion.
+- Loading and error panels now offer a retry where the request failed. Pairing keeps your token in place and notification updates keep the inbox visible.
+- The dashboard and account forms now sit on a raised cream panel. **Manage pairing** shows the token replacement warning alongside the Nano’s name.
 - If you have no feeder, choose **Set up your feeder** on the dashboard to open the naming form.
-- The [Nano ESP32 sketch](firmware/README.md) includes the Sabo's Galley address and public HTTPS certificates. Setup now requires only Wi-Fi credentials, a feeder ID and a feeder password.
-- A dispense request now updates the snack timestamp only after the Nano confirms receipt. Motor control is still pending.
-- Each account can have one feeder. Existing boards need a [feeder password and a fresh upload](firmware/README.md#-pair-the-board) to replace their old device token.
+- The [Nano ESP32 sketch](firmware/README.md) includes the Sabo's Galley address and public HTTPS certificates. Setup now requires only Wi-Fi credentials, a feeder ID and a feeder token. Before rebuilding an existing sketch, rename `FEEDER_PASSWORD` to `FEEDER_TOKEN` in `secrets.h` and keep its value.
+- The Nano connection panel shows LED and snack request timeouts. You can test the LED without resending a snack request. **Last confirmed request** updates only when the Nano acknowledges a snack request.
+- Each account can have one feeder. Boards using the original `DEVICE_TOKEN` need [a feeder ID, a new token and a fresh upload](firmware/README.md#-pair-the-board).
 - Uvicorn now serves Django with MCP on or off, so the Arduino can long poll without enabling the connector.
 - The [README](README.md) now shows how to set up feeders and record a simulated snack in Sabo’s Galley. The [architecture guide](docs/ARCHITECTURE.md#mcp) clarifies which MCP changes start in FullStackTemplate.
 

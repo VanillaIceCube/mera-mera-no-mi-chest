@@ -1,4 +1,5 @@
 import ArrowBack from '@mui/icons-material/ArrowBack';
+import RequestStatus from '../../components/app/RequestStatus';
 import ConnectedAppRow from '../../components/app/ConnectedAppRow';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -330,9 +331,14 @@ export default function ConnectedApps({ gesturesEnabled, onOpenDrawer, drawerGes
       gestureRef={gestureRef}
       refreshIndicator={<PullToRefreshIndicator {...pull} />}
     >
-      {error && <Alert severity="error">{error}</Alert>}
+      {error &&
+        (!applications ? (
+          <RequestStatus onRetry={refreshApplications}>{error}</RequestStatus>
+        ) : (
+          <Alert severity="error">{error}</Alert>
+        ))}
       {!applications && loading && !pull.isRefreshing && (
-        <Typography role="status">Loading connected apps…</Typography>
+        <RequestStatus>Loading connected apps…</RequestStatus>
       )}
       {applications?.length === 0 && (
         <Box>

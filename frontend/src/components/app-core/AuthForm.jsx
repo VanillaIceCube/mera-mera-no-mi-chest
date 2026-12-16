@@ -1,4 +1,4 @@
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
 import { Link as RouterLink } from 'react-router';
 import styles from './AuthForm.module.css';
@@ -21,8 +21,8 @@ export default function AuthForm({
   children,
 }) {
   return (
-    <main className={styles.page}>
-      <div className={styles.layout}>
+    <main className="galley-page">
+      <Paper elevation={3} className="galley-paper">
         <p className="galley-brand">
           Sabo’s <em>Galley</em>
         </p>
@@ -57,7 +57,7 @@ export default function AuthForm({
             )}
           </Stack>
         </Box>
-      </div>
+      </Paper>
     </main>
   );
 }

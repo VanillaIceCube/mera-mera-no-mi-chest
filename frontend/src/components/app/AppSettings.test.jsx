@@ -44,7 +44,7 @@ test('retries a failed settings request', async () => {
   );
   try {
     render(<AppSettings />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load settings.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t load settings.');
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByText('No settings available yet.')).toHaveFocus();
   } finally {

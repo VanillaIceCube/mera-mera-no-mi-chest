@@ -82,7 +82,7 @@ class FeederViewSet(
             )
         if not saved:
             return Response(
-                {"detail": "Already paired. Confirm a password change."}, status=409
+                {"detail": "Already paired. Confirm token replacement."}, status=409
             )
         return Response(status=204, headers={"Cache-Control": "no-store"})
 
@@ -171,7 +171,7 @@ async def poll(request):
     if not isinstance(request, ASGIRequest):
         return HttpResponse("Long polling requires ASGI.", status=503)
 
-    # A password change also invalidates a poll already in flight.
+    # Token replacement also invalidates a poll already in flight.
     devices = FeederDevice.objects.filter(
         pk=board.pk, password_hash=board.password_hash
     )
@@ -182,7 +182,7 @@ async def poll(request):
         if device is None:
             return HttpResponse(status=403)
         if not device.delivered and device.command_status() == "pending":
-            # The password or the command may change between reading and claiming it.
+            # The token or the command may change between reading and claiming it.
             claimed = await devices.filter(
                 command_id=device.command_id, delivered=False, expires_at__gt=Now()
             ).aupdate(delivered=True)

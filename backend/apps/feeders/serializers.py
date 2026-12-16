@@ -1,4 +1,5 @@
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from .models import Feeder
@@ -15,13 +16,18 @@ class PairFeederSerializer(serializers.Serializer):
         trim_whitespace=False,
         min_length=12,
         max_length=128,
-        validators=[validate_password],
     )
     rotate = serializers.BooleanField(default=False)
 
     def validate_password(self, value):
         if len(value.strip()) < 12 or not value.isprintable():
             raise serializers.ValidationError("Use at least 12 printable characters.")
+        try:
+            validate_password(value)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(
+                "Choose a less predictable feeder token or use Generate."
+            ) from error
         return value
 
 

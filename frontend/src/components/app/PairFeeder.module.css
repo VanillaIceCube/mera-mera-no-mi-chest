@@ -1,115 +1,91 @@
-.paper:global(.MuiDialog-paper) {
-  margin: 16px;
-  width: calc(100% - 32px);
-  max-width: 400px;
-  max-height: calc(100dvh - 32px);
-  box-shadow: 4px 4px var(--surface-text);
-  padding: clamp(18px, 5vw, 28px);
-}
-.paper .title {
-  border-block: 4px double #96815b;
-  padding: 12px 0 14px;
-  font:
-    500 clamp(2rem, 8vw, 2.6rem)/1.1 Georgia,
-    serif;
-  letter-spacing: -0.04em;
-  overflow-wrap: anywhere;
-}
-.paper .title + .content {
-  display: grid;
-  gap: 16px;
-  padding: 20px 0;
-  overflow: visible;
-}
-.field {
-  display: grid;
-  gap: 6px;
-  font:
-    700 0.9rem/1.4 system-ui,
-    sans-serif;
-}
-.field input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: 48px;
-  padding: 10px 12px;
-  border: 1px solid #97876b;
-  border-radius: 5px;
-  background: var(--field-background);
-  color: var(--surface-text);
-  font:
-    400 1rem/1.4 system-ui,
-    sans-serif;
-}
-.field input::placeholder {
-  color: #686153;
-}
-.field input:focus,
-.actions button:focus-visible {
-  outline: 2px solid var(--action);
-  outline-offset: 2px;
-}
-.hint {
-  margin: -9px 0 0;
-  color: var(--secondary-text);
-  font-size: 0.85rem;
-}
-.paper .actions {
-  display: grid;
-  grid-template-columns: 1fr 1.6fr;
-  gap: 12px;
-  padding: 14px 3px 3px 0;
-  border-top: 3px double var(--divider);
-}
-.actions .save,
-.actions .cancel {
-  min-height: 48px;
-  border: 2px solid var(--surface-text);
-  border-radius: 6px;
-  font-weight: 700;
-}
-.actions .save {
-  background: var(--action);
-  color: var(--action-text);
-  box-shadow: 3px 3px var(--surface-text);
-}
-.actions .save:hover {
-  background: var(--action-hover);
-}
-.actions .save:disabled {
-  background: var(--action-disabled);
-  color: var(--action-text);
-  box-shadow: none;
-}
-.actions .cancel {
-  color: var(--surface-text);
-}
-.actions .cancel:hover {
-  background: var(--selected-background);
-}
-
-.controls,
-.device {
+.row,
+.field,
+.board,
+.actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  overflow-wrap: anywhere;
 }
-.controls {
+.row {
   justify-content: space-between;
 }
-.controls button {
-  min-height: 44px;
+.row label,
+.row strong {
+  font-weight: 650;
 }
-.content p {
-  margin-block: 0;
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--warning-text);
+  overflow-wrap: anywhere;
 }
-.content > div:empty {
-  display: none;
+.error svg {
+  flex-shrink: 0;
 }
-.field,
-.content {
+.device {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--divider);
+  margin-bottom: 8px;
+}
+.warning {
+  margin: 16px 0 6px;
+  padding: clamp(12px, 4vw, 15px);
+  border: 1px solid var(--warning-border);
+  border-radius: 9px;
+  background: var(--warning-background);
+}
+.warning p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+.board {
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.board span {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--secondary-text);
+  font-size: 0.8125rem;
+}
+.warning .board span {
+  color: var(--warning-text);
+  font-weight: 600;
+}
+.id {
+  margin-left: auto;
+  font: 600 1rem monospace;
+}
+.field {
+  gap: 0;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  background: var(--field-background);
+}
+.field input {
+  flex: 1;
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
+  min-height: 48px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--surface-text);
+  padding: 0 12px;
+  font: 1rem monospace;
+}
+.help {
+  color: var(--secondary-text);
+  line-height: 1.5;
+}
+.help code {
+  color: var(--surface-text);
+  font-weight: 600;
+}
+.actions {
+  margin-top: 20px;
+  gap: 14px;
+}
+.actions .cancel {
+  color: var(--surface-text);
 }

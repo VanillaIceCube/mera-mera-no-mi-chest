@@ -13,8 +13,10 @@ Start with the entry points below. The architecture guide covers folder ownershi
 | Header and notifications | [AppHeader](src/components/app-core/AppHeader.jsx), [NotificationsMenu](src/components/app-core/NotificationsMenu.jsx) |
 | Sign-in, registration, and password reset | [AuthForm](src/components/app-core/AuthForm.jsx) and [route pages](src/pages/authentication/) |
 | Shared colors, typography, and component styles | [Theme](src/theme.js) |
-| Feeder setup, editing, deletion and snack requests | [HomePage](src/pages/home/HomePage.jsx) |
-| Credentials and LED testing | [PairFeeder](src/components/app/PairFeeder.jsx) |
+| Feeder setup, renaming and deletion | [EditFeeder](src/components/app/EditFeeder.jsx) |
+| Loading and error panels | [RequestStatus](src/components/app/RequestStatus.jsx) |
+| Feeder dashboard, LED tests and snack requests | [HomePage](src/pages/home/HomePage.jsx) |
+| Feeder token setup and replacement | [PairFeeder](src/components/app/PairFeeder.jsx) |
 | Loading and saving feeders | [Feeder list hook](src/hooks/feeders/useFeederList.js) and [API client](src/services/feeders/feederClient.js) |
 
 ## 💻 Local development

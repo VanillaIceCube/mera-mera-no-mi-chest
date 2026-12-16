@@ -9,9 +9,9 @@ This JudeVerse app shares its [FullStackTemplate](https://github.com/VanillaIceC
 ## 🔌 Set up the feeder
 
 1. Sign in and select **Set up your feeder**. Enter a name such as **Kitchen** and choose **Save feeder**. Select the name later to rename or delete the feeder.
-2. Open **Pair feeder**. Choose **Generate** or enter a separate feeder password. Copy it before choosing **Save password**.
-3. Put the feeder ID and password in the [Nano sketch configuration](firmware/README.md) and upload the sketch. If you used an older device token, complete these steps again.
-4. Choose **Test LED** to blink once without changing snack history. To replace a credential, open **Manage pairing** and choose **Change password**.
+2. Open **Pair feeder**. Copy the feeder ID and the generated **Feeder Token** into [`secrets.h`](firmware/README.md). Choose **Save token** to return to the dashboard.
+3. Upload the sketch to your Nano. On the dashboard, choose **Test LED** to blink once without changing snack history. **Verified** means the Nano acknowledged the test during this visit.
+4. To replace a token, open **Manage pairing**, generate or enter a new token, copy it into `secrets.h` and choose **Replace token**. Upload the sketch again.
 
 ## 🍪 Send a request
 

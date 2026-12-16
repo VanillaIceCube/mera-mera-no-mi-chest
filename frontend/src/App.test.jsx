@@ -212,14 +212,14 @@ describe('real session route lifecycle', () => {
     const path = '/connections/authorize?state=keep%26this';
     window.history.replaceState({}, '', path);
     render(<SessionApp />);
-    expect(await screen.findByText('Loading connections…')).toBeVisible();
+    expect(await screen.findByText('Checking availability…')).toBeVisible();
     expect(window.location.pathname + window.location.search).toBe(path);
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining('/.well-known/oauth-protected-resource/mcp'),
       expect.objectContaining({ credentials: 'omit', headers: { Accept: 'application/json' } }),
     );
     await act(() => pending.resolve(reply({}, 503)));
-    expect(await screen.findByRole('button', { name: 'Reload page' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible();
     expect(window.location.pathname + window.location.search).toBe(path);
     expect(fetch.mock.calls.some(([url]) => url.includes('/auth/mcp/'))).toBe(false);
   });

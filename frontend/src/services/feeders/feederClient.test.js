@@ -52,29 +52,29 @@ test('deletes the selected feeder and reports failed deletes', async () => {
   await deleteFeeder(7);
   expect(apiFetch).toHaveBeenCalledExactlyOnceWith('/api/feeders/7/', { method: 'DELETE' });
   apiFetch.mockResolvedValueOnce(new Response(null, { status: 404 }));
-  await expect(deleteFeeder(7)).rejects.toThrow('Could not delete the feeder.');
+  await expect(deleteFeeder(7)).rejects.toThrow('Couldn’t delete this feeder.');
 });
 
 test.each(['{}', 'Service unavailable'])(
   'handles an unstructured save error (%s)',
   async (body) => {
     apiFetch.mockResolvedValueOnce(new Response(body, { status: 503 }));
-    await expect(saveFeeder(porch)).rejects.toThrow('Could not save the feeder. Try again.');
+    await expect(saveFeeder(porch)).rejects.toThrow('Couldn’t save this feeder.');
   },
 );
 
-test('saves the password over HTTPS without expecting it back', async () => {
+test('saves the feeder token over HTTPS without expecting it back', async () => {
   vi.stubGlobal('isSecureContext', true);
   try {
     apiFetch.mockResolvedValueOnce(new Response(null, { status: 204 }));
-    await pairFeeder(7, 'local test password', true);
+    await pairFeeder(7, 'local test token', true);
     expect(apiFetch).toHaveBeenCalledExactlyOnceWith('/api/feeders/7/pair/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: 'local test password', rotate: true }),
+      body: JSON.stringify({ password: 'local test token', rotate: true }),
     });
     vi.stubGlobal('isSecureContext', false);
-    await expect(pairFeeder(7, 'local test password', false)).rejects.toThrow('HTTPS');
+    await expect(pairFeeder(7, 'local test token', false)).rejects.toThrow('HTTPS');
     expect(apiFetch).toHaveBeenCalledTimes(1);
   } finally {
     vi.unstubAllGlobals();
@@ -100,11 +100,14 @@ test.each(['blink', 'dispense'])(
 );
 
 test.each([
-  [{ id: 'two', status: 'acknowledged' }, 'no longer current'],
-  [{ id: 'one', status: 'timed_out' }, 'No reply'],
-])('rejects an unrelated or expired reply %o', async (reply, message) => {
+  [
+    { id: 'two', status: 'acknowledged' },
+    { message: expect.stringContaining('no longer current') },
+  ],
+  [{ id: 'one', status: 'timed_out' }, { name: 'TimeoutError' }],
+])('rejects an unrelated or expired reply %o', async (reply, error) => {
   apiFetch
     .mockResolvedValueOnce(Response.json({ id: 'one' }, { status: 202 }))
     .mockResolvedValueOnce(Response.json(reply));
-  await expect(sendCommand(7, 'blink', new AbortController().signal)).rejects.toThrow(message);
+  await expect(sendCommand(7, 'blink', new AbortController().signal)).rejects.toMatchObject(error);
 });

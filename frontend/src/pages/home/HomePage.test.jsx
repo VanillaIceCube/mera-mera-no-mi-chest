@@ -1,9 +1,10 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HomePage from './HomePage';
 import { renderWithProviders } from '../../test-helpers/utils';
 import {
   listFeeders,
+  pairFeeder,
   saveFeeder,
   deleteFeeder,
   sendCommand,
@@ -11,6 +12,7 @@ import {
 
 vi.mock('../../services/feeders/feederClient', () => ({
   listFeeders: vi.fn(),
+  pairFeeder: vi.fn(),
   saveFeeder: vi.fn(),
   deleteFeeder: vi.fn(),
   sendCommand: vi.fn(),
@@ -54,6 +56,52 @@ test('creates one feeder by name, then offers pairing instead of a second feeder
   expect(screen.getByRole('dialog')).toBeVisible();
 });
 
+test('saving a token returns to the dashboard and an LED receipt leaves snack history alone', async () => {
+  const user = userEvent.setup();
+  listFeeders.mockResolvedValue([{ ...kitchen, paired: false }]);
+  renderWithProviders(<HomePage />);
+  await user.click(await button('Pair feeder'));
+  const token = screen.getByLabelText('Feeder Token').value;
+  await user.click(await button('Save token'));
+  expect(pairFeeder).toHaveBeenCalledWith(1, token, false);
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(screen.getByText('Untested')).toBeVisible();
+  expect(screen.getByText('secrets.h')).toBeVisible();
+  expect(sendCommand).not.toHaveBeenCalled();
+  const blink = Promise.withResolvers();
+  sendCommand.mockReturnValueOnce(blink.promise);
+  await user.dblClick(await button('Test LED'));
+  expect(sendCommand).toHaveBeenCalledExactlyOnceWith(1, 'blink', expect.any(AbortSignal));
+  expect(await button('Dispense snack')).toBeDisabled();
+  expect(screen.queryByText('Verified')).not.toBeInTheDocument();
+  await act(async () => blink.resolve({ status: 'acknowledged' }));
+  expect(await screen.findByText('Verified')).toBeVisible();
+  expect(screen.getByText('None yet')).toBeVisible();
+  await user.click(await button('Manage pairing'));
+  await user.click(await button('Generate'));
+  await user.click(await button('Replace token'));
+  expect(await screen.findByText('Untested')).toBeVisible();
+});
+
+test('an LED timeout allows a retry without claiming a connection', async () => {
+  const user = userEvent.setup();
+  listFeeders.mockResolvedValue([kitchen]);
+  sendCommand.mockRejectedValueOnce(new DOMException('No reply from the Nano.', 'TimeoutError'));
+  renderWithProviders(<HomePage />);
+  await user.click(await button('Test LED'));
+  const alert = await screen.findByRole('alert');
+  expect(screen.getByRole('region', { name: 'Nano connection' })).toContainElement(alert);
+  expect(alert).toHaveTextContent('LED test timed out.');
+  expect(alert).not.toHaveTextContent('Check power and Wi-Fi.');
+  expect(screen.getByText('No reply')).toBeVisible();
+
+  sendCommand.mockResolvedValueOnce({ status: 'acknowledged' });
+  await user.click(await button('Retry LED test'));
+  expect(await screen.findByText('Verified')).toBeVisible();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(sendCommand).toHaveBeenLastCalledWith(1, 'blink', expect.any(AbortSignal));
+});
+
 test('edits and deletes only after confirmation', async () => {
   const user = userEvent.setup();
   listFeeders.mockResolvedValue([kitchen]);
@@ -63,7 +111,7 @@ test('edits and deletes only after confirmation', async () => {
   const input = screen.getByRole('textbox');
   await user.clear(input);
   await user.type(input, 'Porch');
-  await user.click(await button('Save feeder'));
+  await user.click(await button('Save name'));
   expect(saveFeeder).toHaveBeenCalledExactlyOnceWith({ id: 1, name: 'Porch' });
   await user.click(await button('Edit Porch'));
   await user.click(await button('Delete feeder'));
@@ -87,8 +135,38 @@ test('waits for a receipt before updating the time and preserves it on timeout',
   expect(await screen.findByText('Nano confirmed the request.')).toBeVisible();
   const time = screen.getByText('Last confirmed request').nextElementSibling.textContent;
   expect(time).not.toBe('None yet');
-  sendCommand.mockRejectedValueOnce(new Error('No reply in 15 seconds.'));
+  sendCommand.mockRejectedValueOnce(new DOMException('No reply from the Nano.', 'TimeoutError'));
   await user.click(await button('Dispense snack'));
-  expect(await screen.findByRole('alert')).toHaveTextContent('No reply');
+  const alert = await screen.findByRole('alert');
+  expect(screen.getByRole('region', { name: 'Nano connection' })).toContainElement(alert);
+  expect(alert).toHaveTextContent('Snack request timed out.');
+  expect(alert).toHaveTextContent('Check the bowl before sending another snack.');
+  expect(screen.getByText('No reply')).toBeVisible();
   expect(screen.getByText(time)).toBeVisible();
+
+  sendCommand.mockResolvedValueOnce({ status: 'acknowledged' });
+  await user.click(await button('Test LED'));
+  expect(await screen.findByText('Verified')).toBeVisible();
+  expect(sendCommand).toHaveBeenLastCalledWith(1, 'blink', expect.any(AbortSignal));
+  expect(screen.getByText(time)).toBeVisible();
+});
+
+test('keeps server errors distinct from a Nano timeout', async () => {
+  const user = userEvent.setup();
+  listFeeders.mockResolvedValue([kitchen]);
+  sendCommand.mockRejectedValueOnce(new Error('A command is already pending.'));
+  renderWithProviders(<HomePage />);
+  await user.click(await button('Test LED'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('A command is already pending.');
+  expect(screen.queryByText('No reply')).not.toBeInTheDocument();
+});
+
+test('loads the dashboard again after a failed request', async () => {
+  const user = userEvent.setup();
+  listFeeders.mockRejectedValueOnce(new Error('Offline')).mockResolvedValueOnce([kitchen]);
+  renderWithProviders(<HomePage />);
+  expect(screen.getByRole('status')).toHaveTextContent('Loading your feeder…');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t load your feeder.');
+  await user.click(await button('Try again'));
+  expect(await button('Edit Kitchen')).toBeVisible();
 });
