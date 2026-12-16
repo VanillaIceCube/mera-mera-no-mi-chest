@@ -4,7 +4,10 @@
 #include <cJSON.h>
 #include <time.h>
 
+#include "certificates.h"
 #include "secrets.h"
+
+constexpr char SERVER_ORIGIN[] = "https://sabo.judeandrewalaba.com";
 
 constexpr unsigned long POLL_TIMEOUT_MS = 30000;  // Server returns idle after 20 s.
 constexpr int COMMAND_LIFETIME_SECONDS = 15;

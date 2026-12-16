@@ -9,6 +9,7 @@
 
 ### Changed
 
+- The [Nano ESP32 sketch](firmware/README.md) includes the Sabo's Galley address and public HTTPS certificates. Setup now requires only Wi-Fi credentials, a feeder ID and a feeder password.
 - A dispense request now updates the snack timestamp only after the Nano confirms receipt. Motor control is still pending.
 - Each account can have one feeder. Existing boards need a [feeder password and a fresh upload](firmware/README.md#-pair-the-board) to replace their old device token.
 - Uvicorn now serves Django with MCP on or off, so the Arduino can long poll without enabling the connector.
