@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../test-helpers/utils';
 import { submitFeedback } from '../../services/feedback/feedbackClient';
 import FeedbackEntry from './FeedbackEntry';
+import appTheme from '../../theme';
 import { clearSession, startSession } from '../../services/authentication/sessionState';
 import AppNavigationDrawer from './AppNavigationDrawer';
 
@@ -40,7 +41,10 @@ test('validates a keyboard-opened form and keeps the draft after a network error
   await user.type(description, report.description);
   const types = within(dialog.getByRole('group', { name: 'Feedback type' }));
   expect(types.getByRole('button', { name: 'General', pressed: true })).toBeVisible();
-  await user.click(types.getByRole('button', { name: 'Bug' }));
+  const bug = types.getByRole('button', { name: 'Bug' });
+  await user.click(bug);
+  expect(bug).toHaveFocus();
+  expect(description).toHaveValue(report.description);
   expect(types.getByRole('button', { name: 'Bug', pressed: true })).toBeVisible();
 
   const pending = Promise.withResolvers();
@@ -66,9 +70,22 @@ test('validates a keyboard-opened form and keeps the draft after a network error
     'href',
     'https://github.com/VanillaIceCube/mera-mera-no-mi-chest/issues/42',
   );
-  expect(screen.getByRole('alert')).toHaveTextContent('Feedback posted.');
+  const confirmation = screen.getByRole('alert');
+  expect(confirmation).toHaveTextContent('Feedback posted.');
+  expect(confirmation).toHaveStyle({
+    backgroundColor: appTheme.palette.background.paper,
+    color: appTheme.palette.text.primary,
+  });
+  expect(link).toHaveStyle({ color: appTheme.palette.primary.main });
+  expect(link).toHaveAttribute('target', '_blank');
+  expect(link).toHaveAttribute('rel', 'noreferrer');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(entry).toHaveFocus();
+
+  await user.click(entry);
+  expect(screen.queryByRole('link', { name: 'View last issue' })).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'GitHub Issues' })).toBeVisible();
+  expect(screen.getByRole('textbox', { name: 'Description' })).toHaveValue('');
 });
 
 test('editing a failed draft starts a new submission and reopening clears it', async () => {
@@ -157,12 +174,27 @@ describe.runIf(import.meta.env.MODE === 'phone')('feedback dialog layout', () =>
     expect(Math.abs(bounds.left - rightGap)).toBeLessThanOrEqual(1);
     expect(Math.abs(bounds.top - bottomGap)).toBeLessThanOrEqual(1);
 
-    const types = within(screen.getByRole('group', { name: 'Feedback type' }));
+    const group = screen.getByRole('group', { name: 'Feedback type' });
+    const types = within(group);
     const feature = types.getByRole('button', { name: 'Feature' });
+    const general = types.getByRole('button', { name: 'General' });
+    const labelColor = getComputedStyle(feature).color;
+    const selectedLabel = types.getByText('Feature', { selector: 'span' });
+    const transitions = [];
+    group.addEventListener('transitionrun', (event) => transitions.push(event.propertyName));
+
     await browserUser.click(feature);
     await expect.element(feature).toHaveAttribute('aria-pressed', 'true');
     expect(types.getAllByRole('button', { pressed: true })).toHaveLength(1);
-    expect(feature.getBoundingClientRect().right).toBeLessThanOrEqual(bounds.right);
+    const selected = feature.getBoundingClientRect();
+    expect(selected.right).toBeLessThanOrEqual(bounds.right);
+    expect(getComputedStyle(feature).color).toBe(labelColor);
+    expect(getComputedStyle(general).color).toBe(labelColor);
+    expect(selectedLabel.getBoundingClientRect().left).toBeCloseTo(selected.left, 0);
+    expect(getComputedStyle(selectedLabel).color).not.toBe(labelColor);
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      await vi.waitFor(() => expect(transitions).toEqual(['clip-path']));
+    }
 
     await browserUser.click(screen.getByRole('button', { name: 'Close feedback' }));
     await expect.element(dialog).not.toBeInTheDocument();
