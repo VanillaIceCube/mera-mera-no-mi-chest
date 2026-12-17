@@ -8,6 +8,7 @@
 
 ### Changed
 
+- Obi-Wan receives the vulnerability and malware results when reviewing Dependabot lockfile updates.
 - On phones, Connected Apps shows Revoke below the client ID so long app names have the full row.
 - Settings and Send feedback use the same header spacing and icon treatment.
 - Sign-in, registration and password recovery forms sit in the center of the screen when space allows.
@@ -16,6 +17,10 @@
 ### Fixed
 
 - Long confirmation messages wrap on narrow screens, and a previous page message no longer covers pairing confirmations.
+
+### Removed
+
+- The frontend lint tools now resolve `minimatch` 11.0.10 without a temporary npm override.
 
 ## 2026-12-15
 

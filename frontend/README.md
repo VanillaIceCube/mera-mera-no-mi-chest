@@ -133,23 +133,6 @@ To check Connected Apps and the feedback dialog in touch-enabled Chromium, insta
 
 Use `package.json` for supported dependency ranges and `package-lock.json` for installed versions. Keep shared React dependencies aligned across FullStackTemplate and its applications and product-specific packages in their owning app. [Package manifest](package.json) · [Lockfile](package-lock.json)
 
-<a id="minimatch-override"></a>
-
-The frontend temporarily overrides `minimatch@>=9 <11.0.1` to `^11.0.1` for
-[GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249).
-ESLint, its config-array, the JSX accessibility plugin and typescript-estree
-still request older majors; upgrading ESLint alone does not remove the advisory.
-These are build/lint dependencies, not
-browser globbing APIs. Keep the version selector scoped to the affected modern
-API family; do not apply it to legacy callable minimatch 3 consumers.
-
-Minimatch 11 removes `makeRe`, `AST` and internal matcher methods. The current
-parents use the retained matching API. Validate a clean `npm ci`, `npm ls
-minimatch glob --all`, strict lint, tests and the production build whenever a
-parent or override changes. Review upstream API changes before widening the
-selector. Remove overrides once all parent ranges natively accept patched
-versions, regenerate the lockfile and repeat those checks.
-
 Keep Material UI and icons on compatible versions and regenerate the lockfile
 together. Prefer `sx` and `slotProps`; preserve accessible control labels. Vitest loads sibling `.module.css` files in jsdom. Assert computed styles in the component suite and verify responsive geometry in a browser. Follow the Node range in `package.json`,
 and verify clean installs, strict lint, formatting, tests and production builds.
