@@ -2,11 +2,17 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 
+const phoneTestFiles = [
+  'src/components/app-core/FeedbackEntry.test.jsx',
+  'src/pages/connections/Connections.test.jsx',
+];
+
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   optimizeDeps:
     mode === 'phone'
       ? {
+          entries: phoneTestFiles,
           include: [
             '@testing-library/react',
             '@testing-library/user-event',
@@ -23,10 +29,7 @@ export default defineConfig(({ mode }) => ({
   },
   build: { outDir: 'dist', target: ['chrome117', 'edge121', 'firefox121', 'safari17'] },
   test: {
-    include:
-      mode === 'phone'
-        ? ['src/components/app-core/FeedbackEntry.test.jsx']
-        : ['src/**/*.test.{js,jsx}'],
+    include: mode === 'phone' ? phoneTestFiles : ['src/**/*.test.{js,jsx}'],
     clearMocks: true,
     environment: 'jsdom',
     css: { include: [/\.module\.css$/] },
