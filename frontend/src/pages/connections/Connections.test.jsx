@@ -159,6 +159,27 @@ test('Connected apps lists and revokes an application', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('App disconnected.');
 });
 
+test.runIf(import.meta.env.MODE === 'phone')(
+  'phone connections show the full client ID above Revoke',
+  async () => {
+    const clientId = 'client-' + 'a'.repeat(190);
+    connections.loadConnections.mockResolvedValue({
+      applications: [{ id: 7, name: 'Calendar integration', client_id: clientId }],
+    });
+    renderFlow('/connections');
+    const identifier = await screen.findByText(clientId);
+    const revoke = screen.getByRole('button', { name: 'Revoke Calendar integration' });
+    const revokeBounds = revoke.getBoundingClientRect();
+
+    expect(identifier.scrollWidth).toBeLessThanOrEqual(identifier.clientWidth);
+    expect(revokeBounds.top).toBeGreaterThanOrEqual(identifier.getBoundingClientRect().bottom);
+    expect(revokeBounds.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+
+    await userEvent.click(revoke);
+    expect(connections.revokeConnection).toHaveBeenCalledWith(7);
+  },
+);
+
 test('Connected apps can revoke a pending-only authorization before token exchange', async () => {
   connections.loadConnections.mockResolvedValue({
     applications: [{ id: 7, name: 'Pending app', client_id: 'pending-client' }],

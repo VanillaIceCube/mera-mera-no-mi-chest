@@ -126,7 +126,7 @@ npm run format:check
 npm run build
 ```
 
-To check the feedback dialog layout in touch-enabled Chromium, install it once with
+To check Connected Apps and the feedback dialog in touch-enabled Chromium, install it once with
 `npx playwright install chromium` and run `npm run test:browser`.
 
 ## 🛠️ Maintenance
