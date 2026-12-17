@@ -17,6 +17,10 @@
 
 - Long confirmation messages wrap on narrow screens, and a previous page message no longer covers pairing confirmations.
 
+### Removed
+
+- The frontend lint tools now resolve `minimatch` 11.0.10 without a temporary npm override.
+
 ## 2026-12-15
 
 ### Added
