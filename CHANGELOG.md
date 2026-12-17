@@ -8,6 +8,7 @@
 
 ### Changed
 
+- On phones, Connected Apps shows Revoke below the client ID so long app names have the full row.
 - Settings and Send feedback use the same header spacing and icon treatment.
 - Sign-in, registration and password recovery forms sit in the center of the screen when space allows.
 - Choose General, Bug or Feature directly in Send feedback.
