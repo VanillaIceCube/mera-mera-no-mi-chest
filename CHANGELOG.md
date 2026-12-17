@@ -8,6 +8,8 @@
 
 ### Changed
 
+- The selection slides between General, Bug and Feature in Send feedback. With reduced motion enabled, it changes immediately.
+- The feedback confirmation now uses the app’s colors and keeps View issue within reach on narrow screens.
 - Obi-Wan receives the vulnerability and malware results when reviewing Dependabot lockfile updates.
 - On phones, Connected Apps shows Revoke below the client ID so long app names have the full row.
 - Settings and Send feedback use the same header spacing and icon treatment.
