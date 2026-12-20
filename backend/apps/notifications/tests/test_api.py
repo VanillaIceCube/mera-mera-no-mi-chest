@@ -1,6 +1,8 @@
 """Recipient-scoped notification reads, flags and bulk actions."""
 
 from django.contrib.auth import get_user_model
+from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -90,7 +92,62 @@ class NotificationApiTests(APITestCase):
         self.assertEqual(update_response.status_code, status.HTTP_404_NOT_FOUND)
         self.assertEqual(delete_response.status_code, status.HTTP_404_NOT_FOUND)
 
+    def test_admin_and_api_share_read_time(self):
+        admin = User.objects.create_superuser(
+            username="admin", email="admin@example.com", password="local-only"
+        )
+        self.client.force_login(admin)
+        note = self.notification
+        change_url = reverse("admin:notifications_notification_change", args=[note.pk])
+        api_url = f"/api/notifications/{note.pk}/"
+        form = {
+            "recipient": note.recipient_id,
+            "actor": note.actor_id,
+            "title": note.title,
+            "message": note.message,
+            "event_type": note.event_type,
+            "target_path": note.target_path,
+        }
+
+        def save_admin(**changes):
+            response = self.client.post(
+                change_url, {**form, **changes}, format="multipart"
+            )
+            self.assertEqual(response.status_code, 302)
+            note.refresh_from_db()
+
+        self.client.force_authenticate(user=self.recipient)
+        save_admin(is_read="on")
+        first_read = note.read_at
+        self.assertTrue(note.is_read)
+        self.assertIsNotNone(first_read)
+        save_admin(is_read="on", title="Updated title")
+        for patch in ({}, {"is_read": True}):
+            response = self.client.patch(api_url, patch, format="json")
+            self.assertEqual(response.status_code, 200)
+            note.refresh_from_db()
+            self.assertEqual(note.read_at, first_read)
+
+        self.client.patch(api_url, {"is_read": False}, format="json")
+        note.refresh_from_db()
+        self.assertFalse(note.is_read)
+        self.assertIsNone(note.read_at)
+        self.client.patch(api_url, {"is_read": True}, format="json")
+        note.refresh_from_db()
+        self.assertIsNotNone(note.read_at)
+        save_admin()
+        self.assertFalse(note.is_read)
+        self.assertIsNone(note.read_at)
+
     def test_mark_all_read_only_updates_the_current_users_notifications(self):
+        first_read = timezone.now()
+        seen = Notification.objects.create(
+            recipient=self.recipient,
+            title="Seen",
+            message="Earlier",
+            is_read=True,
+            read_at=first_read,
+        )
         Notification.objects.create(
             recipient=self.recipient,
             title="Second notification",
@@ -107,8 +164,13 @@ class NotificationApiTests(APITestCase):
                 recipient=self.recipient, is_read=False
             ).exists()
         )
+        seen.refresh_from_db()
+        self.assertEqual(seen.read_at, first_read)
+        self.notification.refresh_from_db()
+        self.assertIsNotNone(self.notification.read_at)
         self.other_notification.refresh_from_db()
         self.assertFalse(self.other_notification.is_read)
+        self.assertIsNone(self.other_notification.read_at)
 
     def test_clear_all_only_deletes_the_current_users_notifications(self):
         self.client.force_authenticate(user=self.recipient)

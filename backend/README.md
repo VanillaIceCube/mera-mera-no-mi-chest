@@ -115,6 +115,11 @@ always scoped to the authenticated recipient.
 - `PATCH /api/notifications/mark-all-read/`
 - `DELETE /api/notifications/clear-all/`
 
+Admin and API changes record the first read time and clear it on unread.
+Repeated reads keep the original time. Unrelated edits leave both fields alone.
+There is no historical backfill. An explicit API read with a missing time
+records when the read was requested. Marking unread clears a stray timestamp.
+
 Bulk mark-read and clear operations run in atomic transactions and accept empty
 recipient lists. Authentication and recipient scoping apply to both actions.
 

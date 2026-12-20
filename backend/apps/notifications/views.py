@@ -22,14 +22,10 @@ class NotificationViewSet(viewsets.ModelViewSet):
         )
 
     def perform_update(self, serializer):
-        is_read = serializer.validated_data.get("is_read")
-        notification = serializer.instance
-        if is_read is True and not notification.read_at:
-            serializer.save(read_at=timezone.now())
-        elif is_read is False:
-            serializer.save(read_at=None)
-        else:
-            serializer.save()
+        if "is_read" in serializer.validated_data:
+            notification = serializer.instance
+            notification.set_read(serializer.validated_data["is_read"])
+            notification.save(update_fields=["is_read", "read_at"])
 
     @action(detail=False, methods=["patch"], url_path="mark-all-read")
     def mark_all_read(self, request):
