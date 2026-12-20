@@ -13,7 +13,7 @@ import {
   Toolbar,
   Typography,
 } from '@mui/material';
-import { use, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { Link as RouterLink, useLocation } from 'react-router';
 import { logout } from '../../services/http/requestClient';
 import NotificationsMenu from './NotificationsMenu';
@@ -24,6 +24,7 @@ export default function AppHeader({ title, setDrawerOpen }) {
   const connectionsEnabled = use(McpAvailabilityContext) === 'enabled';
   const location = useLocation();
   const [profileAnchorEl, setProfileAnchorEl] = useState(null);
+  useEffect(() => setProfileAnchorEl(null), [location.key]);
   const { username, email } = useSession();
   const profileName = username || email.split('@')[0] || 'Account';
   if (AUTH_PATHS.includes(location.pathname)) return null;
