@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-19
+
+### Fixed
+
+- Marking a notification read or unread in Django admin now updates its read time just as the API does.
+
 ## 2026-12-16
 
 ### Added
