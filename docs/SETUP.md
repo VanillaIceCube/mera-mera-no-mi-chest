@@ -36,14 +36,14 @@ Restart Codex and type `/mcp` to confirm `playwright` is connected. Start the ta
 
 ## Repository configuration
 
-This application uses the [FullStackTemplate GitHub baseline](https://github.com/VanillaIceCube/fullstack-template/blob/main/docs/SETUP.md#-github-settings). AgentHub supplies Obi-Wan for code review, Lint Eastwood for build review and RoboCop for security review. Verify the existing $10 monthly project limit and the approved gateway caps before enabling reviews. Store the three App private keys and their scoped review gateway keys in both Actions and Dependabot. Use the [template’s reviewer identities](https://github.com/VanillaIceCube/fullstack-template/blob/main/docs/SETUP.md#reviewer-identities). Keep upstream model keys on the metering gateway.
+This application uses the [FullStackTemplate GitHub baseline](https://github.com/VanillaIceCube/fullstack-template/blob/main/docs/SETUP.md#-github-settings). AgentHub supplies Obi-Wan for code review, Lint Eastwood for build review and RoboCop for security review. Store the three App private keys and their OpenAI API keys in both Actions and Dependabot. Use the [template’s reviewer identities](https://github.com/VanillaIceCube/fullstack-template/blob/main/docs/SETUP.md#reviewer-identities).
 
 ### Agent switches
 
-Follow the [application settings](https://github.com/VanillaIceCube/fullstack-template/blob/main/docs/SETUP.md#agent-switches) for this repository’s `REVIEW_GATEWAY_HOST`, [job-specific OIDC policy](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/MAINTENANCE.md#agent-workflow-checks) and separate review, publishing and triage switches. Set `GH_AW_OTEL_METRICS=false` before enabling reviews or triage. Keep `ROBOCOP_TRIAGE_KEY` in Actions only. Disabling reviews blocks same-repository PRs. Board intake continues when triage is off.
+Follow the [application settings](https://github.com/VanillaIceCube/fullstack-template/blob/main/docs/SETUP.md#agent-switches) for this repository’s `OPENAI_REVIEWERS_PROJECT_ID`, [job-specific OIDC policy](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/MAINTENANCE.md#agent-workflow-checks) and review and triage switches. RoboCop reuses its Actions key for alerts. Disabling reviews blocks same-repository PRs. Board intake continues when triage is off.
 
 ### Issue intake
 
-Store `JUDEVERSE_PROJECT_TOKEN`, `CLERK_KENT_PRIVATE_KEY` and the dedicated gateway key `CLERK_KENT_TRIAGE_KEY` as Actions secrets. Set `CLERK_KENT_APP_ID` as an Actions variable. [Board setup](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/SETUP.md#judeverse-project-intake) · [Clerk Kent setup](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#github-issue-intake)
+Store `JUDEVERSE_PROJECT_TOKEN`, `CLERK_KENT_PRIVATE_KEY` and `CLERK_KENT_OPENAI_API_KEY` as Actions secrets. Set `CLERK_KENT_APP_ID` as an Actions variable. [Board setup](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/SETUP.md#judeverse-project-intake) · [Clerk Kent setup](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#github-issue-intake)
 
 The web app and MCP feedback tool link to the repository's [Feedback Board](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/issues/views/MDQ6VmlldzM5Mjk4). The [production release guide](../deploy/README.md#-production-releases) covers `sabo.judeandrewalaba.com`.
