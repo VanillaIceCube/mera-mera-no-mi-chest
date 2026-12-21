@@ -9,7 +9,7 @@
 
 ### Changed
 
-- Infrastructure verifies PR identity and all six gates before accepting skipped reviews on forks. Agent Hub uses separate credentials and switches for reviews, publication and triage.
+- Infrastructure verifies PR identity and all six gates before accepting skipped reviews on forks. Agent Hub uses separate credentials and switches for reviews, publication and triage. Set `GH_AW_OTEL_METRICS=false` before enabling inference.
 
 ## 2026-12-19
 
