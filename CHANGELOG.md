@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22
+
+### Changed
+
+- Dependabot Policy now listens for the renamed CI orchestrator. The previous CI title is retired.
+
 ## 2026-12-21
 
 ### Changed
