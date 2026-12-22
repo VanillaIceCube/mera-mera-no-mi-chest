@@ -2,6 +2,10 @@
 
 ## 2026-12-22
 
+### Fixed
+
+- The maintenance guide now links to Agent Hub’s AI review instructions for inspecting evidence and previewing verdicts.
+
 ### Changed
 
 - Dependabot Policy now listens for the renamed CI orchestrator. The previous CI title is retired.
