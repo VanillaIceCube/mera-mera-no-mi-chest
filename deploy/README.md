@@ -168,11 +168,11 @@ If the frontend is stopped, use `run --rm --no-deps frontend npm ci` with the sa
 
 Public issue reporting uses Clerk Kent. Configure its repository variables and secret before enabling it in a release. [Feedback deployment](../docs/FEEDBACK.md#production-release)
 
-With owner authorization, review the full diff and merge a promotion PR from `main` into `env-prod`. The push to `env-prod` triggers **Deploy**. A merge to `main` alone leaves production unchanged. [Promotion policy](../docs/MAINTENANCE.md#main-first-releases) · [Shared release guide](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md)
+With owner authorization, review the full diff and merge a promotion PR from `main` into `env-prod`. The push to `env-prod` triggers **CD · Deploy**. A merge to `main` alone leaves production unchanged. [Promotion policy](../docs/MAINTENANCE.md#main-first-releases) · [Shared release guide](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md)
 
 ### Release sequence
 
-The [deployment workflow](../.github/workflows/ci-deploy.yml) uploads the app’s Compose file, configuration and environment into a private incoming directory for each attempt. Infrastructure promotes the shared gateway separately and verifies the reviewed source, the executing workflow, and the identities of the original and retrying actors. [Gateway promotion policy](https://github.com/VanillaIceCube/infrastructure/blob/main/gateway/README.md#operations)
+The [deployment workflow](../.github/workflows/cd-deploy.yml) uploads the app’s Compose file, configuration and environment into a private incoming directory for each attempt. Infrastructure promotes the shared gateway separately and verifies the reviewed source, the executing workflow, and the identities of the original and retrying actors. [Gateway promotion policy](https://github.com/VanillaIceCube/infrastructure/blob/main/gateway/README.md#operations)
 
 ```mermaid
 flowchart TD
@@ -190,7 +190,7 @@ The launcher checks the backend directly and exercises the public routes. A fail
 
 ### GitHub Deployment records
 
-The [deployment reporter](../.github/workflows/ci-record-deployment.yml) links each production deployment to its Actions attempt and image digests. Check **Deployments → production** and the [Deploy run](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/actions/workflows/ci-deploy.yml) before [closing the ticket](../docs/TICKETS.md#status-and-completion). [Deployment reporting and recovery](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md#github-deployment-records)
+The [deployment reporter](../.github/workflows/cd-record-deployment.yml) links each production deployment to its Actions attempt and image digests. Check **Deployments → production** and the [Deploy run](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/actions/workflows/cd-deploy.yml) before [closing the ticket](../docs/TICKETS.md#status-and-completion). [Deployment reporting and recovery](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md#github-deployment-records)
 
 ### Host preparation and activation
 
