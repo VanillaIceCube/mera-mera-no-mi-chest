@@ -8,6 +8,8 @@
 
 FullStackTemplate owns the application blueprint and the example pipelines inherited by Mera Mera no Mi Chest, Notoli and MacroMapper. Infrastructure maintains shared CI, scanners, release tooling and project membership. AgentHub handles PR reviews, issue classification and security alert triage. Each adopting app owns its triggers, permissions, credentials and required checks. [Shared CI contracts](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/MAINTENANCE.md#shared-ci-for-applications) · [Reviewer contracts](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#-reviewers-and-alert-triage)
 
+The [CI orchestrator](../.github/workflows/ci-orchestrator.yml) calls each reviewer directly. All three jobs wait for the same applicable checks and receive identical gate results and filtered reports. Match the repository read permissions on all review and AI triage callers. Keep each publisher’s credentials separate. Agent Hub owns [evidence collection and dry runs](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/WORKFLOWS.md#ai-reviews).
+
 <a id="shared-changes"></a>
 
 ## 🔄 Shared changes
