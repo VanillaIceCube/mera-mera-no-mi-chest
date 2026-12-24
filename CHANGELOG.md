@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24
+
+### Added
+
+- Pull requests now show independent build results and a Clerk Kent review of linked issues, PR details, documentation and changelogs.
+
 ## 2026-12-22
 
 ### Fixed
