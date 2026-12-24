@@ -38,6 +38,8 @@ Restart Codex and type `/mcp` to confirm `playwright` is connected. Start the ta
 
 This application uses the [FullStackTemplate GitHub baseline](https://github.com/VanillaIceCube/fullstack-template/blob/main/docs/SETUP.md#-github-settings). AgentHub supplies Obi-Wan for code review, Lint Eastwood for build review, RoboCop for security review and Clerk Kent for bookkeeping. The four reviewers use separate restricted Responses API keys in the Mera Mera no Mi Chest OpenAI project. In the OpenAI project's **Limits** settings, **Enforce a hard limit** is enabled at $10 per month. New requests begin failing with HTTP 429 when enforcement takes effect. When rotating a reviewer credential, update both the Actions and Dependabot secrets. [Reviewer identities and credential names](https://github.com/VanillaIceCube/fullstack-template/blob/main/docs/SETUP.md#reviewer-identities)
 
+Store the separate [triage keys](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#ai-reviews) in Actions only.
+
 ### Agent switches
 
 Set `AGENT_HUB_PR_REVIEW_ENABLED=true` to run and publish all four PR reviews and `AGENT_HUB_SECURITY_TRIAGE_ENABLED=true` to maintain alert tickets. Enable Clerk Kent with `AGENT_HUB_ISSUE_TRIAGE_ENABLED=true` after configuring access and retiring any Django feedback worker. Each task defaults to `gpt-6-luna` with `medium` reasoning. [Configure model and effort independently](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#agent-switches).
